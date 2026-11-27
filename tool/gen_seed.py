@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate supabase/seed.sql from config/rules/*.json.
+"""Generate supabase/seed.sql from config/rules/*.json and the catalogs in config/*.json.
 
 `supabase db reset` cannot read repo files at runtime, so the seed is generated and
 committed. CI runs `python3 tool/gen_seed.py --check` and fails if it is out of date.
@@ -39,6 +39,34 @@ for path in sorted((root / "config" / "rules").glob("*.json")):
         "  set json = excluded.json, active_from = excluded.active_from;",
         "",
     ]
+
+# Catalogs: every other top-level config/*.json becomes a row in public.catalogs, and
+# skills.json also fills public.skills.
+def q(v):
+    return "'" + str(v).replace("'", "''") + "'"
+
+
+for path in sorted((root / "config").glob("*.json")):
+    data = json.loads(path.read_text())
+    body = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+    if TAG in body:
+        sys.exit(f"{path.name}: contains the dollar-quote tag {TAG}")
+    parts += [
+        f"-- {path.relative_to(root)}",
+        "insert into public.catalogs (name, version, json)",
+        f"values ({q(path.stem)}, {int(data['version'])}, {TAG}{body}{TAG}::jsonb)",
+        "on conflict (name) do update set version = excluded.version, json = excluded.json;",
+        "",
+    ]
+    if path.stem == "skills":
+        for sk in data["skills"]:
+            w = json.dumps(sk["attr_weights"], separators=(",", ":"))
+            parts += [
+                "insert into public.skills (id, name, family, attr_weights)",
+                f"values ({q(sk['id'])}, {q(sk['name'])}, {q(sk['family'])}, {q(w)}::jsonb)",
+                "on conflict (id) do update set name = excluded.name, family = excluded.family, attr_weights = excluded.attr_weights;",
+                "",
+            ]
 
 text = "\n".join(parts)
 if "--check" in sys.argv:
