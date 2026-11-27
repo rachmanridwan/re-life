@@ -40,7 +40,7 @@ export interface Rules {
     [k: string]: number;
   };
   double_count_guard: { walking_workouts_earn_minute_xp: boolean };
-  sleep: { target_window_required: boolean };
+  sleep: { target_window_required: boolean; night_boundary_hours: number };
   dedupe: { min_overlap: number };
   plausibility_holds: {
     steps_per_day_max: number;
@@ -60,13 +60,15 @@ export interface Rules {
       INT: { w_eff: number; w_consistency: number; E_ref: number };
       DEX: { w_eff: number; w_consistency: number; E_ref: number };
       consistency_min_minutes_per_day: number;
+      event_equivalent_minutes: { pr_merged: number; review: number };
     };
     WIL: { ios: { adherence: number; rhythm: number } };
     credential_bonus: { max_per_attribute: number; full_months: number; after_ratio: number; photo_ratio_before_review: number };
     capability_aging: { full_days: number; min_weight: number; min_weight_at_days: number };
-    rhythm: { max_stddev_minutes: number };
+    rhythm: { max_stddev_minutes: number; min_nights: number };
+    recompute_local_time: string;
   };
-  decline: { grace_days: number; max_drop_per_7_days: number; floor_ratio_of_peak: number; floor_includes_day0: boolean };
+  decline: { grace_days: number; max_drop_per_7_days: number; floor_ratio_of_peak: number; floor_includes_day0: boolean; at_risk_days: number };
   inn: { days_per_rolling_year: number; min_stay_days: number };
   newcomer_boost: { multiplier: number; duration_days: number };
   rested_xp: { multiplier: number };

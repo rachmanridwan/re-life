@@ -4,17 +4,17 @@ import type { AttrCode, MeasuredAttr, Rules } from './rules.ts';
  * Effort (GAME_DESIGN §5.1): exponentially weighted 90-day attribute XP, scaled to a 90-day sum,
  * then min(1, sqrt(E90 / E_ref)).
  *
- * `history` is the daily attribute XP, oldest first, ending today. The scale factor uses ALL
+ * `history` is the daily attribute XP, oldest first; `end` (exclusive, default all) is the index after today. The scale factor uses ALL
  * window weights even when fewer days exist (exactly as the reference simulation does).
  */
-export function effort(history: number[], eRef: number, r: Rules): number {
+export function effort(history: number[], eRef: number, r: Rules, end = history.length): number {
   const w = r.attributes.window_days;
   const decay = 0.5 ** (1 / r.attributes.effort_half_life_days);
   let sumAll = 0;
   for (let k = 0; k < w; k++) sumAll += decay ** k;
   let e = 0;
-  const n = Math.min(w, history.length);
-  for (let k = 0; k < n; k++) e += history[history.length - 1 - k] * decay ** k;
+  const n = Math.min(w, end);
+  for (let k = 0; k < n; k++) e += history[end - 1 - k] * decay ** k;
   e *= w / sumAll;
   return Math.min(1, Math.sqrt(e / eRef));
 }
@@ -82,8 +82,6 @@ export interface SmoothOut {
   atRisk: boolean;
 }
 
-const AT_RISK_DAYS = 3; // GAME_DESIGN §6: marker 3 days before the grace period ends
-
 export const initialSmoothState = (): SmoothState => ({ shown: null, peak: 0, day0: null, lastActive: 0 });
 
 /**
@@ -123,7 +121,7 @@ export function smooth(prev: SmoothState, inp: SmoothInput, r: Rules): SmoothOut
 
   const sinceActive = inp.dayIndex - lastActive;
   const graceLeft = d.grace_days - sinceActive;
-  const atRisk = prev.shown !== null && !inp.inn && inp.raw < val && graceLeft > 0 && graceLeft <= AT_RISK_DAYS;
+  const atRisk = prev.shown !== null && !inp.inn && inp.raw < val && graceLeft > 0 && graceLeft <= d.at_risk_days;
 
   return {
     state: { shown: val, peak: Math.max(prev.peak, val), day0, lastActive },

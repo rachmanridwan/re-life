@@ -6,6 +6,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 import { ingest, refOf } from '../_shared/engine/ingest.ts';
+import { loadRules, recomputeUser } from '../_shared/recompute.ts';
 import { normalizeHealthKit } from '../_shared/engine/normalize.ts';
 import type { HealthKitPoint, IngestConfig, IngestedEvent, RawEvent } from '../_shared/engine/types.ts';
 
@@ -28,14 +29,17 @@ Deno.serve(async (req) => {
   if (authErr || !auth.user) return json({ error: 'unauthorized' }, 401);
   const userId = auth.user.id;
 
-  let body: { points?: HealthKitPoint[] };
+  // `final: true` on the last batch of a sync rebuilds the user's skills, level and attributes now
+  // (PRD §8.4: skills and level update on ingestion). Earlier batches skip it: a 365-day import is many batches.
+  let body: { points?: HealthKitPoint[]; final?: boolean };
   try {
     body = await req.json();
   } catch {
     return json({ error: 'bad_json' }, 400);
   }
   const points = body.points;
-  if (!Array.isArray(points) || points.length === 0) return json({ error: 'no_points' }, 400);
+  const final = body.final === true;
+  if (!Array.isArray(points) || (points.length === 0 && !final)) return json({ error: 'no_points' }, 400);
   if (points.length > MAX_POINTS) return json({ error: 'too_many_points', max: MAX_POINTS }, 413);
   if (!points.every(validPoint)) return json({ error: 'bad_point' }, 400);
 
@@ -45,12 +49,15 @@ Deno.serve(async (req) => {
   const { data: consent } = await db.from('consents').select('id').eq('user_id', userId).eq('kind', 'healthkit').is('revoked_at', null).limit(1);
   if (!consent?.length) return json({ error: 'consent_required' }, 403);
 
-  const [{ data: profile }, cfg] = await Promise.all([db.from('profiles').select('tz').eq('id', userId).maybeSingle(), loadConfig(db)]);
+  const [{ data: profile }, cfg] = await Promise.all([db.from('profiles').select('tz, birth_year').eq('id', userId).maybeSingle(), loadConfig(db)]);
   if (!cfg) return json({ error: 'config_missing' }, 500);
   const tz = profile?.tz ?? 'UTC';
 
   const raw = points.map((p) => normalizeHealthKit(p, cfg)).filter((e): e is RawEvent => e !== null);
-  if (raw.length === 0) return json({ received: points.length, stored: 0, merged: 0, held: 0 });
+  if (raw.length === 0) {
+    const projected = final && (await project(db, userId, profile?.tz ?? 'UTC', profile?.birth_year ?? null));
+    return json({ received: points.length, stored: 0, merged: 0, held: 0, projected });
+  }
 
   const lo = new Date(Math.min(...raw.map((e) => Date.parse(e.start_at))) - WINDOW_MS).toISOString();
   const hi = new Date(Math.max(...raw.map((e) => Date.parse(e.end_at))) + WINDOW_MS).toISOString();
@@ -104,13 +111,28 @@ Deno.serve(async (req) => {
 
   await db.from('sources').update({ last_sync_at: new Date().toISOString() }).eq('id', source.id);
 
+  const projected = final && (await project(db, userId, tz, profile?.birth_year ?? null));
   return json({
     received: points.length,
     stored: result.events.length,
     merged: result.links.length,
     held: result.events.filter((e) => e.hold_reason !== null).length,
+    projected,
   });
 });
+
+/** Rebuilds the user's projection with the active rules; a failure here never fails the upload. */
+// deno-lint-ignore no-explicit-any
+async function project(db: any, userId: string, tz: string, birthYear: number | null): Promise<boolean> {
+  try {
+    const rules = await loadRules(db);
+    if (!rules) return false;
+    await recomputeUser(db, rules, { id: userId, tz, birth_year: birthYear }, new Date(), false);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 function validPoint(p: HealthKitPoint): boolean {
   return (

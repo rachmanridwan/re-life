@@ -44,6 +44,10 @@ abstract class HealthBackend {
 
   Future<IngestSummary> upload(List<HkPoint> points);
 
+  /// Tells the server the sync is complete so it rebuilds skills, level and attributes now
+  /// (otherwise they only refresh at the daily run). Never throws: a failed refresh is retried daily.
+  Future<bool> finish();
+
   /// Removes the source and, by cascade, all its events (PRD §8.6).
   Future<void> disconnect();
 }
@@ -105,6 +109,22 @@ class SupabaseHealthBackend implements HealthBackend {
       merged: data['merged'] as int? ?? 0,
       held: data['held'] as int? ?? 0,
     );
+  }
+
+  @override
+  Future<bool> finish() async {
+    try {
+      final res = await _client.functions.invoke(
+        'ingest',
+        body: {'points': <Object>[], 'final': true},
+      );
+      final data = res.data is String
+          ? jsonDecode(res.data as String)
+          : res.data;
+      return data is Map && data['projected'] == true;
+    } catch (_) {
+      return false;
+    }
   }
 
   @override

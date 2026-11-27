@@ -75,6 +75,14 @@ class FakeHealthBackend implements HealthBackend {
     return IngestSummary(received: points.length, stored: points.length);
   }
 
+  int finishes = 0;
+
+  @override
+  Future<bool> finish() async {
+    finishes++;
+    return true;
+  }
+
   @override
   Future<void> disconnect() async => calls.add('disconnect');
 }

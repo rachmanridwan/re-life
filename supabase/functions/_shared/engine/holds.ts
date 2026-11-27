@@ -1,10 +1,14 @@
 import type { IngestedEvent, IngestRules } from './types.ts';
 
 /** Local calendar day (YYYY-MM-DD) of an instant in an IANA time zone. */
+const dayFormatters = new Map<string, Intl.DateTimeFormat>();
 export function localDay(iso: string, tz: string): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(
-    new Date(iso),
-  );
+  let f = dayFormatters.get(tz);
+  if (!f) {
+    f = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' });
+    dayFormatters.set(tz, f);
+  }
+  return f.format(new Date(iso));
 }
 
 function num(v: unknown): number | null {
@@ -18,7 +22,9 @@ function num(v: unknown): number | null {
  */
 export function applyHolds(events: IngestedEvent[], rules: IngestRules, tz: string): IngestedEvent[] {
   const h = rules.plausibility_holds;
-  const live = events.filter((e) => e.hold_reason === null);
+  // Day totals are judged on events that can earn XP only: self-reported (tier C) entries must
+  // never push a verified day over a limit (AGENTS.md rule 1).
+  const live = events.filter((e) => e.hold_reason === null && rules.tiers[e.tier].xp_weight > 0);
 
   const stepsByDay = new Map<string, number>();
   const hoursByDaySkill = new Map<string, number>();

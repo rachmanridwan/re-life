@@ -59,8 +59,15 @@ for i in range(1, 46):  # 45 days of 40 min runs, 7 km each (5:43/km: plausible)
 d = today - datetime.timedelta(days=3, hours=-5)
 points.append({"uuid": "typed1", "type": "WORKOUT", "value": None, "unit": None, "date_from": d.isoformat(), "date_to": (d + datetime.timedelta(minutes=120)).isoformat(),
                "source_id": WATCH, "recording_method": "manual", "workout": {"type": "BIKING", "distance_m": 20000}})
-st, r = call("POST", "/functions/v1/ingest", {"points": points}, tok)
+st, r = call("POST", "/functions/v1/ingest", {"points": points, "final": True}, tok)
 check("ingest stored the batch", st == 200 and r["stored"] == 46)
+check("the final batch refreshed the projection (PRD 8.4)", r["projected"] is True)
+_, early = admin("GET", f"/rest/v1/user_skills?user_id=eq.{uid}&skill_id=eq.running")
+check("skills are filled right after ingest, without an explicit recompute", len(early) == 1 and early[0]["total_xp"] > 1000)
+st, r = call("POST", "/functions/v1/ingest", {"points": [], "final": True}, tok)
+check("an empty final call just refreshes", st == 200 and r["stored"] == 0 and r["projected"] is True)
+st, r = call("POST", "/functions/v1/ingest", {"points": []}, tok)
+check("an empty non-final call is refused", st == 400)
 
 
 def recompute(mode="user", **kw):
@@ -144,7 +151,7 @@ check("exceeding the days per rolling year is refused", stay("2026-03-01", "2026
 
 # ---- daily job -------------------------------------------------------------------------------------------------------
 st, r = call("POST", "/functions/v1/recompute", {"mode": "daily"}, key=SERVICE)
-check("daily mode recomputes users that are due", st == 200 and r["users"] >= 1)
+check("daily mode recomputes users that are due", st == 200 and r["users"] >= 1 and r["remaining"] is False)
 st, r = call("POST", "/functions/v1/recompute", {"mode": "daily"}, key=SERVICE)
 check("and is idempotent: nobody is due the second time", st == 200 and r["users"] == 0)
 

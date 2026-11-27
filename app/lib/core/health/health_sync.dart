@@ -109,6 +109,8 @@ class HealthSyncService {
         summary: total,
       );
     }
+    // Everything is uploaded: let the server rebuild skills, level and attributes now.
+    await _backend.finish();
   }
 
   /// A daily steps bucket is only final once the day is over; a partial bucket would be stored once
