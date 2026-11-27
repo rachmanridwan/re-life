@@ -16,8 +16,8 @@ create policy "catalogs are readable by signed-in users" on public.catalogs
 create table public.skills (
   id           text  primary key,
   name         text  not null,
-  family       text  not null check (family in ('body', 'mind', 'craft')),
-  attr_weights jsonb not null
+  family       text  not null check (family in ('body', 'mind', 'craft'))
+  -- Skill -> attribute weights are versioned with the rules (rules.json.skill_attribute_weights).
 );
 alter table public.skills enable row level security;
 create policy "skills are readable by signed-in users" on public.skills

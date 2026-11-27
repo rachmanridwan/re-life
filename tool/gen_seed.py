@@ -60,13 +60,12 @@ for path in sorted((root / "config").glob("*.json")):
     ]
     if path.stem == "skills":
         for sk in data["skills"]:
-            w = json.dumps(sk["attr_weights"], separators=(",", ":"))
             parts += [
-                "insert into public.skills (id, name, family, attr_weights)",
-                f"values ({q(sk['id'])}, {q(sk['name'])}, {q(sk['family'])}, {q(w)}::jsonb)",
-                "on conflict (id) do update set name = excluded.name, family = excluded.family, attr_weights = excluded.attr_weights;",
+                "insert into public.skills (id, name, family)",
+                f"values ({q(sk['id'])}, {q(sk['name'])}, {q(sk['family'])})",
+                "on conflict (id) do update set name = excluded.name, family = excluded.family;",
                 "",
-            ]
+        ]
 
 text = "\n".join(parts)
 if "--check" in sys.argv:

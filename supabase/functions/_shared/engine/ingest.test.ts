@@ -118,10 +118,13 @@ test('every workout_map target is a known skill', () => {
   }
 });
 
-test('skills config: every row sums to 1.0', () => {
-  for (const s of read('skills.json').skills) {
-    const sum = Object.values(s.attr_weights as Record<string, number>).reduce((a, b) => a + b, 0);
-    assert.ok(Math.abs(sum - 1) < 1e-9, s.id);
+test('rules skill_attribute_weights: keys are exactly the skill ids and every row sums to 1.0', () => {
+  const ids = read('skills.json').skills.map((s: { id: string }) => s.id).sort();
+  const weights = cfg.rules as unknown as { skill_attribute_weights: Record<string, Record<string, number>> };
+  assert.deepEqual(Object.keys(weights.skill_attribute_weights).sort(), ids);
+  for (const [skill, row] of Object.entries(weights.skill_attribute_weights)) {
+    const sum = Object.values(row).reduce((a, b) => a + b, 0);
+    assert.ok(Math.abs(sum - 1) < 1e-9, skill);
   }
 });
 

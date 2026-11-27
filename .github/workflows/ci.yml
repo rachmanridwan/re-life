@@ -41,7 +41,7 @@ jobs:
         with:
           node-version: 24
       - run: python3 tool/gen_seed.py --check
-      - run: node --test supabase/functions/_shared/engine/ingest.test.ts
+      - run: node --test supabase/functions/_shared/engine/*.test.ts
 
   supabase:
     name: Supabase reset and tests
