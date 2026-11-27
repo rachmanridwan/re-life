@@ -167,9 +167,47 @@
   "quests": {
     "daily_count": 3,
     "weekly_count": 2,
+    "history_days": 14,
     "steps_target_ratio_of_14d_median": 1.1,
     "steps_target_cap": 15000,
-    "bonus_ratio": 0.2
+    "steps_round_to": 100,
+    "default_steps_target": 6000,
+    "minutes_target_ratio": 1.1,
+    "minutes_round_to": 5,
+    "min_minutes": 15,
+    "default_minutes": 30,
+    "easy_win_min_rate": 0.8,
+    "sleep_hours_target": 7,
+    "weekly_active_days_default": 3,
+    "weekly_active_days_min": 2,
+    "weekly_active_days_max": 6,
+    "weekly_minutes_default": 150,
+    "weekly_minutes_cap": 300,
+    "active_day_min_minutes": 20,
+    "focus_quests": {
+      "STR": {
+        "skill": "strength"
+      },
+      "AGI": {
+        "skill": "running"
+      },
+      "VIT": {
+        "type": "sleep_hours"
+      },
+      "INT": {
+        "skill": "study"
+      },
+      "DEX": {
+        "skill": "programming"
+      },
+      "WIL": {
+        "type": "habit"
+      }
+    },
+    "rested_xp": {
+      "daily": 20,
+      "weekly": 100
+    }
   },
   "trials": {
     "retake_cooldown_days": 7,
@@ -280,5 +318,43 @@
   "sleep": {
     "target_window_required": false,
     "night_boundary_hours": 12
-  }
+  },
+  "habits": {
+    "late_sync_days": 2,
+    "history_days": 90
+  },
+  "todo_categories": {
+    "body": [
+      "walking",
+      "running",
+      "cycling",
+      "swimming",
+      "strength",
+      "calisthenics",
+      "hiit",
+      "yoga",
+      "martial_arts",
+      "sports"
+    ],
+    "study": [
+      "study",
+      "language",
+      "reading"
+    ],
+    "build": [
+      "programming",
+      "design",
+      "music",
+      "writing"
+    ],
+    "money": [],
+    "life": [],
+    "people": []
+  },
+  "todo_link_kinds": [
+    "pr_merged",
+    "review",
+    "workout",
+    "mindful"
+  ]
 }
