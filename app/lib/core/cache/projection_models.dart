@@ -230,6 +230,108 @@ class LedgerEntry {
   final double ghostXp;
 }
 
+class HabitInfo {
+  const HabitInfo({
+    required this.id,
+    required this.name,
+    required this.verified,
+    required this.rule,
+    required this.weekdays,
+    required this.createdOn,
+    required this.archived,
+  });
+  final String id;
+  final String name;
+  final bool verified;
+  final Map<String, dynamic>? rule;
+  final List<int> weekdays;
+  final String createdOn;
+  final bool archived;
+
+  String get sourceLabel => switch (rule?['type']) {
+    'sleep_before' => 'Sleep data',
+    'steps_min' => 'Steps',
+    'workouts_per_week' => 'Workouts',
+    'active_minutes' => 'Workouts',
+    'mindful_min' => 'Mindfulness',
+    'coding_min' => 'Coding time',
+    _ => 'Self-logged',
+  };
+}
+
+class HabitCheckInfo {
+  const HabitCheckInfo({
+    required this.habitId,
+    required this.date,
+    required this.passed,
+    required this.source,
+  });
+  final String habitId;
+  final String date;
+  final bool passed;
+  final String source;
+}
+
+class QuestInfo {
+  const QuestInfo({
+    required this.id,
+    required this.scope,
+    required this.periodStart,
+    required this.periodEnd,
+    required this.slot,
+    required this.type,
+    required this.title,
+    required this.params,
+    required this.target,
+    required this.progress,
+    required this.status,
+    required this.completedOn,
+  });
+  final String id;
+  final String scope;
+  final String periodStart;
+  final String periodEnd;
+  final int slot;
+  final String type;
+  final String title;
+  final Map<String, dynamic> params;
+  final double target;
+  final double progress;
+  final String status;
+  final String? completedOn;
+
+  bool get done => status == 'done';
+  double get fraction => target <= 0 ? 0 : (progress / target).clamp(0.0, 1.0);
+}
+
+class TodoInfo {
+  const TodoInfo({
+    required this.id,
+    required this.title,
+    required this.category,
+    required this.size,
+    required this.kind,
+    required this.skillId,
+    required this.linkRule,
+    required this.dueOn,
+    required this.doneAt,
+    required this.createdAt,
+  });
+  final String id;
+  final String title;
+  final String category;
+  final String size;
+  final String kind;
+  final String? skillId;
+  final Map<String, dynamic>? linkRule;
+  final String? dueOn;
+  final DateTime? doneAt;
+  final DateTime createdAt;
+
+  bool get done => doneAt != null;
+  bool get isPlain => kind == 'plain';
+}
+
 /// Everything the core screens need, as last cached.
 class ProjectionData {
   const ProjectionData({
@@ -246,6 +348,10 @@ class ProjectionData {
     required this.sources,
     required this.events,
     required this.ledger,
+    this.habits = const [],
+    this.habitChecks = const [],
+    this.quests = const [],
+    this.todos = const [],
   });
 
   final String ownerUserId;
@@ -261,6 +367,10 @@ class ProjectionData {
   final List<SourceInfo> sources;
   final List<EventRecord> events;
   final List<LedgerEntry> ledger;
+  final List<HabitInfo> habits;
+  final List<HabitCheckInfo> habitChecks;
+  final List<QuestInfo> quests;
+  final List<TodoInfo> todos;
 
   bool get isEmpty =>
       character == null || (skills.isEmpty && snapshots.isEmpty);

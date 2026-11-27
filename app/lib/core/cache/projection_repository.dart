@@ -54,6 +54,17 @@ class ProjectionRepository {
       _db.cachedEvents,
     )..orderBy([(t) => OrderingTerm.asc(t.startAt)])).get();
     final ledger = await _db.select(_db.cachedLedger).get();
+    final habits = await _db.select(_db.cachedHabits).get();
+    final habitChecks = await _db.select(_db.cachedHabitChecks).get();
+    final quests =
+        await (_db.select(_db.cachedQuests)..orderBy([
+              (t) => OrderingTerm.asc(t.periodStart),
+              (t) => OrderingTerm.asc(t.slot),
+            ]))
+            .get();
+    final todos = await (_db.select(
+      _db.cachedTodos,
+    )..orderBy([(t) => OrderingTerm.asc(t.createdAt)])).get();
 
     return ProjectionData(
       ownerUserId: state.ownerUserId,
@@ -140,6 +151,64 @@ class ProjectionRepository {
             sourceKind: e.sourceKind,
           ),
       ],
+      habits: [
+        for (final h in habits)
+          HabitInfo(
+            id: h.id,
+            name: h.name,
+            verified: h.verified,
+            rule: h.ruleJson == null ? null : decodeMap(h.ruleJson!),
+            weekdays: [
+              for (final d in (jsonDecode(h.weekdaysJson) as List))
+                (d as num).toInt(),
+            ],
+            createdOn: h.createdOn,
+            archived: h.archived,
+          ),
+      ],
+      habitChecks: [
+        for (final c in habitChecks)
+          HabitCheckInfo(
+            habitId: c.habitId,
+            date: c.date,
+            passed: c.passed,
+            source: c.source,
+          ),
+      ],
+      quests: [
+        for (final q in quests)
+          QuestInfo(
+            id: q.id,
+            scope: q.scope,
+            periodStart: q.periodStart,
+            periodEnd: q.periodEnd,
+            slot: q.slot,
+            type: q.type,
+            title: q.title,
+            params: decodeMap(q.paramsJson),
+            target: q.target,
+            progress: q.progress,
+            status: q.status,
+            completedOn: q.completedOn,
+          ),
+      ],
+      todos: [
+        for (final t in todos)
+          TodoInfo(
+            id: t.id,
+            title: t.title,
+            category: t.category,
+            size: t.size,
+            kind: t.kind,
+            skillId: t.skillId,
+            linkRule: t.linkRuleJson == null
+                ? null
+                : decodeMap(t.linkRuleJson!),
+            dueOn: t.dueOn,
+            doneAt: t.doneAt == null ? null : DateTime.parse(t.doneAt!),
+            createdAt: DateTime.parse(t.createdAt),
+          ),
+      ],
       ledger: [
         for (final l in ledger)
           LedgerEntry(
@@ -196,6 +265,10 @@ class ProjectionRepository {
         _db.cachedSources,
         _db.cachedEvents,
         _db.cachedLedger,
+        _db.cachedHabits,
+        _db.cachedHabitChecks,
+        _db.cachedQuests,
+        _db.cachedTodos,
       ]) {
         await _db.customStatement('DELETE FROM ${t.actualTableName}');
       }
@@ -352,6 +425,61 @@ class ProjectionRepository {
             merged: e['event_links'] != null,
             proofRef: Value(e['proof_ref'] as String?),
             sourceKind: Value((e['sources'] as Map?)?['kind'] as String?),
+          ),
+      ]);
+      b.insertAll(_db.cachedHabits, [
+        for (final h in r.habits)
+          CachedHabitsCompanion.insert(
+            id: h['id'] as String,
+            name: h['name'] as String,
+            verified: h['verified'] as bool,
+            ruleJson: Value(h['rule'] == null ? null : jsonEncode(h['rule'])),
+            weekdaysJson: jsonEncode(h['weekdays']),
+            createdOn: h['created_on'] as String,
+            archived: h['archived_at'] != null,
+          ),
+      ]);
+      b.insertAll(_db.cachedHabitChecks, [
+        for (final c in r.habitChecks)
+          CachedHabitChecksCompanion.insert(
+            habitId: c['habit_id'] as String,
+            date: c['date'] as String,
+            passed: c['passed'] as bool,
+            source: c['source'] as String,
+          ),
+      ]);
+      b.insertAll(_db.cachedQuests, [
+        for (final q in r.quests)
+          CachedQuestsCompanion.insert(
+            id: q['id'] as String,
+            scope: q['scope'] as String,
+            periodStart: q['period_start'] as String,
+            periodEnd: q['period_end'] as String,
+            slot: (q['slot'] as num).toInt(),
+            type: q['type'] as String,
+            title: q['title'] as String,
+            paramsJson: jsonEncode(q['params'] ?? const {}),
+            target: _d(q['target']),
+            progress: _d(q['progress']),
+            status: q['status'] as String,
+            completedOn: Value(q['completed_on'] as String?),
+          ),
+      ]);
+      b.insertAll(_db.cachedTodos, [
+        for (final t in r.todos)
+          CachedTodosCompanion.insert(
+            id: t['id'] as String,
+            title: t['title'] as String,
+            category: t['category'] as String,
+            size: t['size'] as String,
+            kind: t['kind'] as String,
+            skillId: Value(t['skill_id'] as String?),
+            linkRuleJson: Value(
+              t['link_rule'] == null ? null : jsonEncode(t['link_rule']),
+            ),
+            dueOn: Value(t['due_on'] as String?),
+            doneAt: Value(t['done_at'] as String?),
+            createdAt: t['created_at'] as String,
           ),
       ]);
       b.insertAll(_db.cachedLedger, [
