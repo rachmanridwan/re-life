@@ -79,6 +79,11 @@ Welcome, sign up/log in, create character, equip gear, history import moment, st
 
 **Accept:** a new user can finish Prologue + all Training chapters in one session (~15 min); first verified XP appears in the first session; skipping Training lands on the status window with chapters available in Settings; First Quests complete from real data.
 
+**Status (2026-11-27): built; chapters 2 and 3 wait for M6 (decision #67).**
+- Server: `prologue` and `training` functions with once-only rewards, cosmetics, class catalog and target class, First Quests, onboarding gate data. `tool/e2e_m5.py` (48 checks): first verified XP in the first session, the Prologue completed twice gives one boost and one set of grants, a replay grants nothing, chapter conditions come from real rows, First Quests complete from ingested data and never from typed entries.
+- App: splash, Create character, Equip, Import, Reveal, Prologue complete, Training hub, chapter intros, checklists, rewards, finale with the Before / Now table, coach marks on the real Status screen, Training chip, Replay in Settings. 18 onboarding tests: skipping Training lands on Status, a mid-Prologue relaunch is sent back to the Prologue, locked chapters cannot be opened, a server refusal is shown.
+- "6 of 6 in one session" becomes true as M6 to M9 add their chapters' actions.
+
 ## M6 — Trials + focus sessions (L)
 Push-up and plank Trials (on-device pose detection, no video stored), Cooper 12-min GPS Trial, capability signals + norm lookup, focus sessions with foreground verification, optional Shield (if entitlement approved).
 

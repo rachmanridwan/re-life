@@ -199,6 +199,40 @@ class CachedTodos extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
+/// Profile, Prologue and Training state (one row), so the onboarding gate works offline.
+class CachedOnboarding extends Table {
+  IntColumn get id => integer()();
+  TextColumn get displayName => text().nullable()();
+  TextColumn get avatarJson => text()();
+  TextColumn get focusGoalsJson => text()();
+  TextColumn get targetClassId => text().nullable()();
+  TextColumn get prologueCompletedAt => text().nullable()();
+  TextColumn get trainingStartedAt => text().nullable()();
+  TextColumn get trainingBeforeJson => text().nullable()();
+  TextColumn get trainingFinishedAt => text().nullable()();
+  TextColumn get trainingDismissedAt => text().nullable()();
+  TextColumn get classesJson => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class CachedTrainingProgress extends Table {
+  IntColumn get chapter => integer()();
+  TextColumn get status => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {chapter};
+}
+
+class CachedCosmetics extends Table {
+  TextColumn get id => text()();
+  TextColumn get kind => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
 @DriftDatabase(
   tables: [
     LocalMeta,
@@ -215,6 +249,9 @@ class CachedTodos extends Table {
     CachedHabitChecks,
     CachedQuests,
     CachedTodos,
+    CachedOnboarding,
+    CachedTrainingProgress,
+    CachedCosmetics,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -232,7 +269,7 @@ class AppDatabase extends _$AppDatabase {
   );
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -259,6 +296,15 @@ class AppDatabase extends _$AppDatabase {
           cachedHabitChecks,
           cachedQuests,
           cachedTodos,
+        ]) {
+          await m.createTable(t);
+        }
+      }
+      if (from < 4) {
+        for (final TableInfo<Table, dynamic> t in <TableInfo<Table, dynamic>>[
+          cachedOnboarding,
+          cachedTrainingProgress,
+          cachedCosmetics,
         ]) {
           await m.createTable(t);
         }

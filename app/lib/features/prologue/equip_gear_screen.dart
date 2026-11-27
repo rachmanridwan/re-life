@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/errors.dart';
+import '../../core/onboarding_gate.dart';
 import '../../core/health/health_providers.dart';
 import '../../design_system/design_system.dart';
 import 'prologue_widgets.dart';
@@ -53,6 +54,10 @@ class _EquipGearScreenState extends ConsumerState<EquipGearScreen> {
       });
     }
   }
+
+  /// Skipping while the Prologue is open goes to the stat reveal; later it just returns to the app.
+  String _nextAfterSkip() =>
+      ref.read(onboardingGateProvider) == GateState.ready ? '/' : '/reveal';
 
   @override
   Widget build(BuildContext context) {
@@ -151,7 +156,7 @@ class _EquipGearScreenState extends ConsumerState<EquipGearScreen> {
             const SizedBox(height: 4),
             Center(
               child: TextButton(
-                onPressed: () => context.go('/'),
+                onPressed: () => context.go(_nextAfterSkip()),
                 child: Text(
                   'Skip for now',
                   style: ReText.ui(14, color: ReColors.darkMuted),

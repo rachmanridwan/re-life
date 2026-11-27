@@ -82,6 +82,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
             ),
             const SizedBox(height: 12),
+            if (env.hasSupabase) ...[
+              ReButton(
+                label: 'Replay Training',
+                variant: ReButtonVariant.secondary,
+                expand: true,
+                onPressed: () => context.push('/training'),
+              ),
+              const SizedBox(height: 10),
+            ],
             if (env.hasSupabase)
               ReButton(
                 label: 'Sign out',

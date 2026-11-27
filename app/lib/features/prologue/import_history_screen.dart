@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/errors.dart';
+import '../../core/onboarding_gate.dart';
 import '../../core/health/health_backend.dart';
 import '../../core/health/health_providers.dart';
 import '../../core/health/health_sync.dart';
@@ -137,7 +138,11 @@ class _ImportHistoryScreenState extends ConsumerState<ImportHistoryScreen> {
               label: _phase == _Phase.running ? 'Importing…' : 'Continue',
               onPressed: _phase == _Phase.running
                   ? null
-                  : () => context.go('/'),
+                  : () => context.go(
+                      ref.read(onboardingGateProvider) == GateState.ready
+                          ? '/'
+                          : '/reveal',
+                    ),
             ),
           ],
         ),

@@ -57,7 +57,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
     );
     if (!mounted) return;
     if (hasSession) {
-      context.go('/equip');
+      context.go('/create');
     } else {
       ref.read(coreConsentPendingProvider.notifier).set(false);
       setState(

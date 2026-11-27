@@ -8,12 +8,18 @@ import '../../core/format.dart';
 import '../../core/skills_ui.dart';
 import '../../design_system/design_system.dart';
 import '../level_up/level_up_dialog.dart';
+import '../../l10n/tutorial_strings.dart';
 import '../shared_widgets.dart';
+import '../training/coach_overlay.dart';
+import '../training/training_common.dart';
 import 'radar_chart.dart';
 
 /// The status window (M3). Paints from the on-device cache, then refreshes in the background.
 class StatusScreen extends ConsumerStatefulWidget {
-  const StatusScreen({super.key});
+  const StatusScreen({super.key, this.tour = false});
+
+  /// Training chapter 1: coach marks on this real screen.
+  final bool tour;
 
   @override
   ConsumerState<StatusScreen> createState() => _StatusScreenState();
@@ -22,6 +28,9 @@ class StatusScreen extends ConsumerStatefulWidget {
 class _StatusScreenState extends ConsumerState<StatusScreen>
     with WidgetsBindingObserver {
   static const _staleAfter = Duration(seconds: 60);
+  final _cardKey = GlobalKey();
+  final _attrKey = GlobalKey();
+  final _skillsKey = GlobalKey();
 
   @override
   void initState() {
@@ -69,7 +78,7 @@ class _StatusScreenState extends ConsumerState<StatusScreen>
       if (next.value != null) _showPendingLevelUp();
     });
 
-    return Scaffold(
+    final scaffold = Scaffold(
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -106,6 +115,21 @@ class _StatusScreenState extends ConsumerState<StatusScreen>
           ],
         ),
       ),
+    );
+    if (!widget.tour || state.value == null || state.value!.isEmpty)
+      return scaffold;
+    return Stack(
+      children: [
+        scaffold,
+        Positioned.fill(
+          child: CoachOverlay(
+            steps: TutorialStrings.tourSteps,
+            targets: [_cardKey, _attrKey, _skillsKey],
+            onFinish: _finishTour,
+            onSkip: () => context.go('/training'),
+          ),
+        ),
+      ],
     );
   }
 
@@ -150,15 +174,67 @@ class _StatusScreenState extends ConsumerState<StatusScreen>
     }
     return Column(
       children: [
-        _characterCard(data),
+        _trainingChip(data),
+        KeyedSubtree(key: _cardKey, child: _characterCard(data)),
         const SizedBox(height: 12),
-        _attributes(data),
+        KeyedSubtree(key: _attrKey, child: _attributes(data)),
         const SizedBox(height: 12),
-        _skills(data),
+        KeyedSubtree(key: _skillsKey, child: _skills(data)),
         const SizedBox(height: 12),
         _gear(data),
       ],
     );
+  }
+
+  /// "Training 3/4 · Continue" until Training is finished or dismissed; reachable again from Settings.
+  Widget _trainingChip(ProjectionData d) {
+    final ob = d.onboarding;
+    if (ob == null || !ob.prologueDone || ob.trainingDone)
+      return const SizedBox.shrink();
+    final playable = d.chapters.where((c) => c.available).toList();
+    final n = playable.where((c) => c.resolved).length;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Semantics(
+        button: true,
+        label: 'Training $n of ${playable.length}. Continue',
+        excludeSemantics: true,
+        onTap: () => context.push('/training'),
+        child: InkWell(
+          onTap: () => context.push('/training'),
+          borderRadius: BorderRadius.circular(14),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 48),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(
+              color: ReColors.ink,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Row(
+              children: [
+                const ReIcon(ReIconId.quests, size: 18, color: Colors.white),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'Training $n/${playable.length}',
+                    style: ReText.ui(13, weight: 600, color: Colors.white),
+                  ),
+                ),
+                Text(
+                  'Continue',
+                  style: ReText.ui(11, color: ReColors.darkMuted),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _finishTour() async {
+    await runTraining(ref, 'clear', chapter: 1);
+    if (mounted) context.go('/training/1/reward');
   }
 
   // ------------------------------------------------------------------ character

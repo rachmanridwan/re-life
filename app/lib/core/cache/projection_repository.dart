@@ -66,6 +66,10 @@ class ProjectionRepository {
       _db.cachedTodos,
     )..orderBy([(t) => OrderingTerm.asc(t.createdAt)])).get();
 
+    final ob = await _db.select(_db.cachedOnboarding).getSingleOrNull();
+    final progress = await _db.select(_db.cachedTrainingProgress).get();
+    final cosmetics = await _db.select(_db.cachedCosmetics).get();
+
     return ProjectionData(
       ownerUserId: state.ownerUserId,
       displayName: state.displayName,
@@ -151,6 +155,40 @@ class ProjectionRepository {
             sourceKind: e.sourceKind,
           ),
       ],
+      onboarding: ob == null
+          ? null
+          : OnboardingInfo(
+              displayName: ob.displayName,
+              avatar: decodeMap(ob.avatarJson),
+              focusGoals: [
+                for (final g in (jsonDecode(ob.focusGoalsJson) as List))
+                  g as String,
+              ],
+              targetClassId: ob.targetClassId,
+              prologueCompletedAt: ob.prologueCompletedAt == null
+                  ? null
+                  : DateTime.parse(ob.prologueCompletedAt!),
+              trainingStartedAt: ob.trainingStartedAt == null
+                  ? null
+                  : DateTime.parse(ob.trainingStartedAt!),
+              trainingBefore: ob.trainingBeforeJson == null
+                  ? const {}
+                  : {
+                      for (final e in decodeMap(ob.trainingBeforeJson!).entries)
+                        e.key: (e.value as num).toDouble(),
+                    },
+              trainingFinishedAt: ob.trainingFinishedAt == null
+                  ? null
+                  : DateTime.parse(ob.trainingFinishedAt!),
+              trainingDismissedAt: ob.trainingDismissedAt == null
+                  ? null
+                  : DateTime.parse(ob.trainingDismissedAt!),
+              classes: ob.classesJson == null
+                  ? null
+                  : decodeMap(ob.classesJson!),
+            ),
+      trainingProgress: {for (final p in progress) p.chapter: p.status},
+      cosmetics: {for (final c in cosmetics) c.id: c.kind},
       habits: [
         for (final h in habits)
           HabitInfo(
@@ -269,6 +307,9 @@ class ProjectionRepository {
         _db.cachedHabitChecks,
         _db.cachedQuests,
         _db.cachedTodos,
+        _db.cachedOnboarding,
+        _db.cachedTrainingProgress,
+        _db.cachedCosmetics,
       ]) {
         await _db.customStatement('DELETE FROM ${t.actualTableName}');
       }
@@ -480,6 +521,42 @@ class ProjectionRepository {
             dueOn: Value(t['due_on'] as String?),
             doneAt: Value(t['done_at'] as String?),
             createdAt: t['created_at'] as String,
+          ),
+      ]);
+      final p = r.profile;
+      final st = r.state;
+      b.insert(
+        _db.cachedOnboarding,
+        CachedOnboardingCompanion.insert(
+          id: const Value(1),
+          displayName: Value(p?['display_name'] as String?),
+          avatarJson: jsonEncode(p?['avatar'] ?? const {}),
+          focusGoalsJson: jsonEncode(p?['focus_goals'] ?? const []),
+          targetClassId: Value(p?['target_class_id'] as String?),
+          prologueCompletedAt: Value(st?['prologue_completed_at'] as String?),
+          trainingStartedAt: Value(st?['training_started_at'] as String?),
+          trainingBeforeJson: Value(
+            st?['training_before'] == null
+                ? null
+                : jsonEncode(st!['training_before']),
+          ),
+          trainingFinishedAt: Value(st?['training_finished_at'] as String?),
+          trainingDismissedAt: Value(st?['training_dismissed_at'] as String?),
+          classesJson: Value(r.classes == null ? null : jsonEncode(r.classes)),
+        ),
+      );
+      b.insertAll(_db.cachedTrainingProgress, [
+        for (final t in r.trainingProgress)
+          CachedTrainingProgressCompanion.insert(
+            chapter: Value((t['chapter'] as num).toInt()),
+            status: t['status'] as String,
+          ),
+      ]);
+      b.insertAll(_db.cachedCosmetics, [
+        for (final c in r.cosmetics)
+          CachedCosmeticsCompanion.insert(
+            id: c['id'] as String,
+            kind: c['kind'] as String,
           ),
       ]);
       b.insertAll(_db.cachedLedger, [

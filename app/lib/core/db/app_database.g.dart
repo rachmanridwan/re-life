@@ -6500,6 +6500,1152 @@ class CachedTodosCompanion extends UpdateCompanion<CachedTodo> {
   }
 }
 
+class $CachedOnboardingTable extends CachedOnboarding
+    with TableInfo<$CachedOnboardingTable, CachedOnboardingData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CachedOnboardingTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _displayNameMeta = const VerificationMeta(
+    'displayName',
+  );
+  @override
+  late final GeneratedColumn<String> displayName = GeneratedColumn<String>(
+    'display_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _avatarJsonMeta = const VerificationMeta(
+    'avatarJson',
+  );
+  @override
+  late final GeneratedColumn<String> avatarJson = GeneratedColumn<String>(
+    'avatar_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _focusGoalsJsonMeta = const VerificationMeta(
+    'focusGoalsJson',
+  );
+  @override
+  late final GeneratedColumn<String> focusGoalsJson = GeneratedColumn<String>(
+    'focus_goals_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _targetClassIdMeta = const VerificationMeta(
+    'targetClassId',
+  );
+  @override
+  late final GeneratedColumn<String> targetClassId = GeneratedColumn<String>(
+    'target_class_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _prologueCompletedAtMeta =
+      const VerificationMeta('prologueCompletedAt');
+  @override
+  late final GeneratedColumn<String> prologueCompletedAt =
+      GeneratedColumn<String>(
+        'prologue_completed_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _trainingStartedAtMeta = const VerificationMeta(
+    'trainingStartedAt',
+  );
+  @override
+  late final GeneratedColumn<String> trainingStartedAt =
+      GeneratedColumn<String>(
+        'training_started_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _trainingBeforeJsonMeta =
+      const VerificationMeta('trainingBeforeJson');
+  @override
+  late final GeneratedColumn<String> trainingBeforeJson =
+      GeneratedColumn<String>(
+        'training_before_json',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _trainingFinishedAtMeta =
+      const VerificationMeta('trainingFinishedAt');
+  @override
+  late final GeneratedColumn<String> trainingFinishedAt =
+      GeneratedColumn<String>(
+        'training_finished_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _trainingDismissedAtMeta =
+      const VerificationMeta('trainingDismissedAt');
+  @override
+  late final GeneratedColumn<String> trainingDismissedAt =
+      GeneratedColumn<String>(
+        'training_dismissed_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _classesJsonMeta = const VerificationMeta(
+    'classesJson',
+  );
+  @override
+  late final GeneratedColumn<String> classesJson = GeneratedColumn<String>(
+    'classes_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    displayName,
+    avatarJson,
+    focusGoalsJson,
+    targetClassId,
+    prologueCompletedAt,
+    trainingStartedAt,
+    trainingBeforeJson,
+    trainingFinishedAt,
+    trainingDismissedAt,
+    classesJson,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cached_onboarding';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CachedOnboardingData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('display_name')) {
+      context.handle(
+        _displayNameMeta,
+        displayName.isAcceptableOrUnknown(
+          data['display_name']!,
+          _displayNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('avatar_json')) {
+      context.handle(
+        _avatarJsonMeta,
+        avatarJson.isAcceptableOrUnknown(data['avatar_json']!, _avatarJsonMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_avatarJsonMeta);
+    }
+    if (data.containsKey('focus_goals_json')) {
+      context.handle(
+        _focusGoalsJsonMeta,
+        focusGoalsJson.isAcceptableOrUnknown(
+          data['focus_goals_json']!,
+          _focusGoalsJsonMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_focusGoalsJsonMeta);
+    }
+    if (data.containsKey('target_class_id')) {
+      context.handle(
+        _targetClassIdMeta,
+        targetClassId.isAcceptableOrUnknown(
+          data['target_class_id']!,
+          _targetClassIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('prologue_completed_at')) {
+      context.handle(
+        _prologueCompletedAtMeta,
+        prologueCompletedAt.isAcceptableOrUnknown(
+          data['prologue_completed_at']!,
+          _prologueCompletedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('training_started_at')) {
+      context.handle(
+        _trainingStartedAtMeta,
+        trainingStartedAt.isAcceptableOrUnknown(
+          data['training_started_at']!,
+          _trainingStartedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('training_before_json')) {
+      context.handle(
+        _trainingBeforeJsonMeta,
+        trainingBeforeJson.isAcceptableOrUnknown(
+          data['training_before_json']!,
+          _trainingBeforeJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('training_finished_at')) {
+      context.handle(
+        _trainingFinishedAtMeta,
+        trainingFinishedAt.isAcceptableOrUnknown(
+          data['training_finished_at']!,
+          _trainingFinishedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('training_dismissed_at')) {
+      context.handle(
+        _trainingDismissedAtMeta,
+        trainingDismissedAt.isAcceptableOrUnknown(
+          data['training_dismissed_at']!,
+          _trainingDismissedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('classes_json')) {
+      context.handle(
+        _classesJsonMeta,
+        classesJson.isAcceptableOrUnknown(
+          data['classes_json']!,
+          _classesJsonMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CachedOnboardingData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CachedOnboardingData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      displayName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}display_name'],
+      ),
+      avatarJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}avatar_json'],
+      )!,
+      focusGoalsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}focus_goals_json'],
+      )!,
+      targetClassId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}target_class_id'],
+      ),
+      prologueCompletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}prologue_completed_at'],
+      ),
+      trainingStartedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}training_started_at'],
+      ),
+      trainingBeforeJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}training_before_json'],
+      ),
+      trainingFinishedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}training_finished_at'],
+      ),
+      trainingDismissedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}training_dismissed_at'],
+      ),
+      classesJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}classes_json'],
+      ),
+    );
+  }
+
+  @override
+  $CachedOnboardingTable createAlias(String alias) {
+    return $CachedOnboardingTable(attachedDatabase, alias);
+  }
+}
+
+class CachedOnboardingData extends DataClass
+    implements Insertable<CachedOnboardingData> {
+  final int id;
+  final String? displayName;
+  final String avatarJson;
+  final String focusGoalsJson;
+  final String? targetClassId;
+  final String? prologueCompletedAt;
+  final String? trainingStartedAt;
+  final String? trainingBeforeJson;
+  final String? trainingFinishedAt;
+  final String? trainingDismissedAt;
+  final String? classesJson;
+  const CachedOnboardingData({
+    required this.id,
+    this.displayName,
+    required this.avatarJson,
+    required this.focusGoalsJson,
+    this.targetClassId,
+    this.prologueCompletedAt,
+    this.trainingStartedAt,
+    this.trainingBeforeJson,
+    this.trainingFinishedAt,
+    this.trainingDismissedAt,
+    this.classesJson,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    if (!nullToAbsent || displayName != null) {
+      map['display_name'] = Variable<String>(displayName);
+    }
+    map['avatar_json'] = Variable<String>(avatarJson);
+    map['focus_goals_json'] = Variable<String>(focusGoalsJson);
+    if (!nullToAbsent || targetClassId != null) {
+      map['target_class_id'] = Variable<String>(targetClassId);
+    }
+    if (!nullToAbsent || prologueCompletedAt != null) {
+      map['prologue_completed_at'] = Variable<String>(prologueCompletedAt);
+    }
+    if (!nullToAbsent || trainingStartedAt != null) {
+      map['training_started_at'] = Variable<String>(trainingStartedAt);
+    }
+    if (!nullToAbsent || trainingBeforeJson != null) {
+      map['training_before_json'] = Variable<String>(trainingBeforeJson);
+    }
+    if (!nullToAbsent || trainingFinishedAt != null) {
+      map['training_finished_at'] = Variable<String>(trainingFinishedAt);
+    }
+    if (!nullToAbsent || trainingDismissedAt != null) {
+      map['training_dismissed_at'] = Variable<String>(trainingDismissedAt);
+    }
+    if (!nullToAbsent || classesJson != null) {
+      map['classes_json'] = Variable<String>(classesJson);
+    }
+    return map;
+  }
+
+  CachedOnboardingCompanion toCompanion(bool nullToAbsent) {
+    return CachedOnboardingCompanion(
+      id: Value(id),
+      displayName: displayName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(displayName),
+      avatarJson: Value(avatarJson),
+      focusGoalsJson: Value(focusGoalsJson),
+      targetClassId: targetClassId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(targetClassId),
+      prologueCompletedAt: prologueCompletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(prologueCompletedAt),
+      trainingStartedAt: trainingStartedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(trainingStartedAt),
+      trainingBeforeJson: trainingBeforeJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(trainingBeforeJson),
+      trainingFinishedAt: trainingFinishedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(trainingFinishedAt),
+      trainingDismissedAt: trainingDismissedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(trainingDismissedAt),
+      classesJson: classesJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(classesJson),
+    );
+  }
+
+  factory CachedOnboardingData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CachedOnboardingData(
+      id: serializer.fromJson<int>(json['id']),
+      displayName: serializer.fromJson<String?>(json['displayName']),
+      avatarJson: serializer.fromJson<String>(json['avatarJson']),
+      focusGoalsJson: serializer.fromJson<String>(json['focusGoalsJson']),
+      targetClassId: serializer.fromJson<String?>(json['targetClassId']),
+      prologueCompletedAt: serializer.fromJson<String?>(
+        json['prologueCompletedAt'],
+      ),
+      trainingStartedAt: serializer.fromJson<String?>(
+        json['trainingStartedAt'],
+      ),
+      trainingBeforeJson: serializer.fromJson<String?>(
+        json['trainingBeforeJson'],
+      ),
+      trainingFinishedAt: serializer.fromJson<String?>(
+        json['trainingFinishedAt'],
+      ),
+      trainingDismissedAt: serializer.fromJson<String?>(
+        json['trainingDismissedAt'],
+      ),
+      classesJson: serializer.fromJson<String?>(json['classesJson']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'displayName': serializer.toJson<String?>(displayName),
+      'avatarJson': serializer.toJson<String>(avatarJson),
+      'focusGoalsJson': serializer.toJson<String>(focusGoalsJson),
+      'targetClassId': serializer.toJson<String?>(targetClassId),
+      'prologueCompletedAt': serializer.toJson<String?>(prologueCompletedAt),
+      'trainingStartedAt': serializer.toJson<String?>(trainingStartedAt),
+      'trainingBeforeJson': serializer.toJson<String?>(trainingBeforeJson),
+      'trainingFinishedAt': serializer.toJson<String?>(trainingFinishedAt),
+      'trainingDismissedAt': serializer.toJson<String?>(trainingDismissedAt),
+      'classesJson': serializer.toJson<String?>(classesJson),
+    };
+  }
+
+  CachedOnboardingData copyWith({
+    int? id,
+    Value<String?> displayName = const Value.absent(),
+    String? avatarJson,
+    String? focusGoalsJson,
+    Value<String?> targetClassId = const Value.absent(),
+    Value<String?> prologueCompletedAt = const Value.absent(),
+    Value<String?> trainingStartedAt = const Value.absent(),
+    Value<String?> trainingBeforeJson = const Value.absent(),
+    Value<String?> trainingFinishedAt = const Value.absent(),
+    Value<String?> trainingDismissedAt = const Value.absent(),
+    Value<String?> classesJson = const Value.absent(),
+  }) => CachedOnboardingData(
+    id: id ?? this.id,
+    displayName: displayName.present ? displayName.value : this.displayName,
+    avatarJson: avatarJson ?? this.avatarJson,
+    focusGoalsJson: focusGoalsJson ?? this.focusGoalsJson,
+    targetClassId: targetClassId.present
+        ? targetClassId.value
+        : this.targetClassId,
+    prologueCompletedAt: prologueCompletedAt.present
+        ? prologueCompletedAt.value
+        : this.prologueCompletedAt,
+    trainingStartedAt: trainingStartedAt.present
+        ? trainingStartedAt.value
+        : this.trainingStartedAt,
+    trainingBeforeJson: trainingBeforeJson.present
+        ? trainingBeforeJson.value
+        : this.trainingBeforeJson,
+    trainingFinishedAt: trainingFinishedAt.present
+        ? trainingFinishedAt.value
+        : this.trainingFinishedAt,
+    trainingDismissedAt: trainingDismissedAt.present
+        ? trainingDismissedAt.value
+        : this.trainingDismissedAt,
+    classesJson: classesJson.present ? classesJson.value : this.classesJson,
+  );
+  CachedOnboardingData copyWithCompanion(CachedOnboardingCompanion data) {
+    return CachedOnboardingData(
+      id: data.id.present ? data.id.value : this.id,
+      displayName: data.displayName.present
+          ? data.displayName.value
+          : this.displayName,
+      avatarJson: data.avatarJson.present
+          ? data.avatarJson.value
+          : this.avatarJson,
+      focusGoalsJson: data.focusGoalsJson.present
+          ? data.focusGoalsJson.value
+          : this.focusGoalsJson,
+      targetClassId: data.targetClassId.present
+          ? data.targetClassId.value
+          : this.targetClassId,
+      prologueCompletedAt: data.prologueCompletedAt.present
+          ? data.prologueCompletedAt.value
+          : this.prologueCompletedAt,
+      trainingStartedAt: data.trainingStartedAt.present
+          ? data.trainingStartedAt.value
+          : this.trainingStartedAt,
+      trainingBeforeJson: data.trainingBeforeJson.present
+          ? data.trainingBeforeJson.value
+          : this.trainingBeforeJson,
+      trainingFinishedAt: data.trainingFinishedAt.present
+          ? data.trainingFinishedAt.value
+          : this.trainingFinishedAt,
+      trainingDismissedAt: data.trainingDismissedAt.present
+          ? data.trainingDismissedAt.value
+          : this.trainingDismissedAt,
+      classesJson: data.classesJson.present
+          ? data.classesJson.value
+          : this.classesJson,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedOnboardingData(')
+          ..write('id: $id, ')
+          ..write('displayName: $displayName, ')
+          ..write('avatarJson: $avatarJson, ')
+          ..write('focusGoalsJson: $focusGoalsJson, ')
+          ..write('targetClassId: $targetClassId, ')
+          ..write('prologueCompletedAt: $prologueCompletedAt, ')
+          ..write('trainingStartedAt: $trainingStartedAt, ')
+          ..write('trainingBeforeJson: $trainingBeforeJson, ')
+          ..write('trainingFinishedAt: $trainingFinishedAt, ')
+          ..write('trainingDismissedAt: $trainingDismissedAt, ')
+          ..write('classesJson: $classesJson')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    displayName,
+    avatarJson,
+    focusGoalsJson,
+    targetClassId,
+    prologueCompletedAt,
+    trainingStartedAt,
+    trainingBeforeJson,
+    trainingFinishedAt,
+    trainingDismissedAt,
+    classesJson,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CachedOnboardingData &&
+          other.id == this.id &&
+          other.displayName == this.displayName &&
+          other.avatarJson == this.avatarJson &&
+          other.focusGoalsJson == this.focusGoalsJson &&
+          other.targetClassId == this.targetClassId &&
+          other.prologueCompletedAt == this.prologueCompletedAt &&
+          other.trainingStartedAt == this.trainingStartedAt &&
+          other.trainingBeforeJson == this.trainingBeforeJson &&
+          other.trainingFinishedAt == this.trainingFinishedAt &&
+          other.trainingDismissedAt == this.trainingDismissedAt &&
+          other.classesJson == this.classesJson);
+}
+
+class CachedOnboardingCompanion extends UpdateCompanion<CachedOnboardingData> {
+  final Value<int> id;
+  final Value<String?> displayName;
+  final Value<String> avatarJson;
+  final Value<String> focusGoalsJson;
+  final Value<String?> targetClassId;
+  final Value<String?> prologueCompletedAt;
+  final Value<String?> trainingStartedAt;
+  final Value<String?> trainingBeforeJson;
+  final Value<String?> trainingFinishedAt;
+  final Value<String?> trainingDismissedAt;
+  final Value<String?> classesJson;
+  const CachedOnboardingCompanion({
+    this.id = const Value.absent(),
+    this.displayName = const Value.absent(),
+    this.avatarJson = const Value.absent(),
+    this.focusGoalsJson = const Value.absent(),
+    this.targetClassId = const Value.absent(),
+    this.prologueCompletedAt = const Value.absent(),
+    this.trainingStartedAt = const Value.absent(),
+    this.trainingBeforeJson = const Value.absent(),
+    this.trainingFinishedAt = const Value.absent(),
+    this.trainingDismissedAt = const Value.absent(),
+    this.classesJson = const Value.absent(),
+  });
+  CachedOnboardingCompanion.insert({
+    this.id = const Value.absent(),
+    this.displayName = const Value.absent(),
+    required String avatarJson,
+    required String focusGoalsJson,
+    this.targetClassId = const Value.absent(),
+    this.prologueCompletedAt = const Value.absent(),
+    this.trainingStartedAt = const Value.absent(),
+    this.trainingBeforeJson = const Value.absent(),
+    this.trainingFinishedAt = const Value.absent(),
+    this.trainingDismissedAt = const Value.absent(),
+    this.classesJson = const Value.absent(),
+  }) : avatarJson = Value(avatarJson),
+       focusGoalsJson = Value(focusGoalsJson);
+  static Insertable<CachedOnboardingData> custom({
+    Expression<int>? id,
+    Expression<String>? displayName,
+    Expression<String>? avatarJson,
+    Expression<String>? focusGoalsJson,
+    Expression<String>? targetClassId,
+    Expression<String>? prologueCompletedAt,
+    Expression<String>? trainingStartedAt,
+    Expression<String>? trainingBeforeJson,
+    Expression<String>? trainingFinishedAt,
+    Expression<String>? trainingDismissedAt,
+    Expression<String>? classesJson,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (displayName != null) 'display_name': displayName,
+      if (avatarJson != null) 'avatar_json': avatarJson,
+      if (focusGoalsJson != null) 'focus_goals_json': focusGoalsJson,
+      if (targetClassId != null) 'target_class_id': targetClassId,
+      if (prologueCompletedAt != null)
+        'prologue_completed_at': prologueCompletedAt,
+      if (trainingStartedAt != null) 'training_started_at': trainingStartedAt,
+      if (trainingBeforeJson != null)
+        'training_before_json': trainingBeforeJson,
+      if (trainingFinishedAt != null)
+        'training_finished_at': trainingFinishedAt,
+      if (trainingDismissedAt != null)
+        'training_dismissed_at': trainingDismissedAt,
+      if (classesJson != null) 'classes_json': classesJson,
+    });
+  }
+
+  CachedOnboardingCompanion copyWith({
+    Value<int>? id,
+    Value<String?>? displayName,
+    Value<String>? avatarJson,
+    Value<String>? focusGoalsJson,
+    Value<String?>? targetClassId,
+    Value<String?>? prologueCompletedAt,
+    Value<String?>? trainingStartedAt,
+    Value<String?>? trainingBeforeJson,
+    Value<String?>? trainingFinishedAt,
+    Value<String?>? trainingDismissedAt,
+    Value<String?>? classesJson,
+  }) {
+    return CachedOnboardingCompanion(
+      id: id ?? this.id,
+      displayName: displayName ?? this.displayName,
+      avatarJson: avatarJson ?? this.avatarJson,
+      focusGoalsJson: focusGoalsJson ?? this.focusGoalsJson,
+      targetClassId: targetClassId ?? this.targetClassId,
+      prologueCompletedAt: prologueCompletedAt ?? this.prologueCompletedAt,
+      trainingStartedAt: trainingStartedAt ?? this.trainingStartedAt,
+      trainingBeforeJson: trainingBeforeJson ?? this.trainingBeforeJson,
+      trainingFinishedAt: trainingFinishedAt ?? this.trainingFinishedAt,
+      trainingDismissedAt: trainingDismissedAt ?? this.trainingDismissedAt,
+      classesJson: classesJson ?? this.classesJson,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (displayName.present) {
+      map['display_name'] = Variable<String>(displayName.value);
+    }
+    if (avatarJson.present) {
+      map['avatar_json'] = Variable<String>(avatarJson.value);
+    }
+    if (focusGoalsJson.present) {
+      map['focus_goals_json'] = Variable<String>(focusGoalsJson.value);
+    }
+    if (targetClassId.present) {
+      map['target_class_id'] = Variable<String>(targetClassId.value);
+    }
+    if (prologueCompletedAt.present) {
+      map['prologue_completed_at'] = Variable<String>(
+        prologueCompletedAt.value,
+      );
+    }
+    if (trainingStartedAt.present) {
+      map['training_started_at'] = Variable<String>(trainingStartedAt.value);
+    }
+    if (trainingBeforeJson.present) {
+      map['training_before_json'] = Variable<String>(trainingBeforeJson.value);
+    }
+    if (trainingFinishedAt.present) {
+      map['training_finished_at'] = Variable<String>(trainingFinishedAt.value);
+    }
+    if (trainingDismissedAt.present) {
+      map['training_dismissed_at'] = Variable<String>(
+        trainingDismissedAt.value,
+      );
+    }
+    if (classesJson.present) {
+      map['classes_json'] = Variable<String>(classesJson.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedOnboardingCompanion(')
+          ..write('id: $id, ')
+          ..write('displayName: $displayName, ')
+          ..write('avatarJson: $avatarJson, ')
+          ..write('focusGoalsJson: $focusGoalsJson, ')
+          ..write('targetClassId: $targetClassId, ')
+          ..write('prologueCompletedAt: $prologueCompletedAt, ')
+          ..write('trainingStartedAt: $trainingStartedAt, ')
+          ..write('trainingBeforeJson: $trainingBeforeJson, ')
+          ..write('trainingFinishedAt: $trainingFinishedAt, ')
+          ..write('trainingDismissedAt: $trainingDismissedAt, ')
+          ..write('classesJson: $classesJson')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CachedTrainingProgressTable extends CachedTrainingProgress
+    with TableInfo<$CachedTrainingProgressTable, CachedTrainingProgressData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CachedTrainingProgressTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _chapterMeta = const VerificationMeta(
+    'chapter',
+  );
+  @override
+  late final GeneratedColumn<int> chapter = GeneratedColumn<int>(
+    'chapter',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [chapter, status];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cached_training_progress';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CachedTrainingProgressData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('chapter')) {
+      context.handle(
+        _chapterMeta,
+        chapter.isAcceptableOrUnknown(data['chapter']!, _chapterMeta),
+      );
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_statusMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {chapter};
+  @override
+  CachedTrainingProgressData map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CachedTrainingProgressData(
+      chapter: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}chapter'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+    );
+  }
+
+  @override
+  $CachedTrainingProgressTable createAlias(String alias) {
+    return $CachedTrainingProgressTable(attachedDatabase, alias);
+  }
+}
+
+class CachedTrainingProgressData extends DataClass
+    implements Insertable<CachedTrainingProgressData> {
+  final int chapter;
+  final String status;
+  const CachedTrainingProgressData({
+    required this.chapter,
+    required this.status,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['chapter'] = Variable<int>(chapter);
+    map['status'] = Variable<String>(status);
+    return map;
+  }
+
+  CachedTrainingProgressCompanion toCompanion(bool nullToAbsent) {
+    return CachedTrainingProgressCompanion(
+      chapter: Value(chapter),
+      status: Value(status),
+    );
+  }
+
+  factory CachedTrainingProgressData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CachedTrainingProgressData(
+      chapter: serializer.fromJson<int>(json['chapter']),
+      status: serializer.fromJson<String>(json['status']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'chapter': serializer.toJson<int>(chapter),
+      'status': serializer.toJson<String>(status),
+    };
+  }
+
+  CachedTrainingProgressData copyWith({int? chapter, String? status}) =>
+      CachedTrainingProgressData(
+        chapter: chapter ?? this.chapter,
+        status: status ?? this.status,
+      );
+  CachedTrainingProgressData copyWithCompanion(
+    CachedTrainingProgressCompanion data,
+  ) {
+    return CachedTrainingProgressData(
+      chapter: data.chapter.present ? data.chapter.value : this.chapter,
+      status: data.status.present ? data.status.value : this.status,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedTrainingProgressData(')
+          ..write('chapter: $chapter, ')
+          ..write('status: $status')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(chapter, status);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CachedTrainingProgressData &&
+          other.chapter == this.chapter &&
+          other.status == this.status);
+}
+
+class CachedTrainingProgressCompanion
+    extends UpdateCompanion<CachedTrainingProgressData> {
+  final Value<int> chapter;
+  final Value<String> status;
+  const CachedTrainingProgressCompanion({
+    this.chapter = const Value.absent(),
+    this.status = const Value.absent(),
+  });
+  CachedTrainingProgressCompanion.insert({
+    this.chapter = const Value.absent(),
+    required String status,
+  }) : status = Value(status);
+  static Insertable<CachedTrainingProgressData> custom({
+    Expression<int>? chapter,
+    Expression<String>? status,
+  }) {
+    return RawValuesInsertable({
+      if (chapter != null) 'chapter': chapter,
+      if (status != null) 'status': status,
+    });
+  }
+
+  CachedTrainingProgressCompanion copyWith({
+    Value<int>? chapter,
+    Value<String>? status,
+  }) {
+    return CachedTrainingProgressCompanion(
+      chapter: chapter ?? this.chapter,
+      status: status ?? this.status,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (chapter.present) {
+      map['chapter'] = Variable<int>(chapter.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedTrainingProgressCompanion(')
+          ..write('chapter: $chapter, ')
+          ..write('status: $status')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CachedCosmeticsTable extends CachedCosmetics
+    with TableInfo<$CachedCosmeticsTable, CachedCosmetic> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CachedCosmeticsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, kind];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cached_cosmetics';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CachedCosmetic> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CachedCosmetic map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CachedCosmetic(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+    );
+  }
+
+  @override
+  $CachedCosmeticsTable createAlias(String alias) {
+    return $CachedCosmeticsTable(attachedDatabase, alias);
+  }
+}
+
+class CachedCosmetic extends DataClass implements Insertable<CachedCosmetic> {
+  final String id;
+  final String kind;
+  const CachedCosmetic({required this.id, required this.kind});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['kind'] = Variable<String>(kind);
+    return map;
+  }
+
+  CachedCosmeticsCompanion toCompanion(bool nullToAbsent) {
+    return CachedCosmeticsCompanion(id: Value(id), kind: Value(kind));
+  }
+
+  factory CachedCosmetic.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CachedCosmetic(
+      id: serializer.fromJson<String>(json['id']),
+      kind: serializer.fromJson<String>(json['kind']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'kind': serializer.toJson<String>(kind),
+    };
+  }
+
+  CachedCosmetic copyWith({String? id, String? kind}) =>
+      CachedCosmetic(id: id ?? this.id, kind: kind ?? this.kind);
+  CachedCosmetic copyWithCompanion(CachedCosmeticsCompanion data) {
+    return CachedCosmetic(
+      id: data.id.present ? data.id.value : this.id,
+      kind: data.kind.present ? data.kind.value : this.kind,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedCosmetic(')
+          ..write('id: $id, ')
+          ..write('kind: $kind')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, kind);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CachedCosmetic &&
+          other.id == this.id &&
+          other.kind == this.kind);
+}
+
+class CachedCosmeticsCompanion extends UpdateCompanion<CachedCosmetic> {
+  final Value<String> id;
+  final Value<String> kind;
+  final Value<int> rowid;
+  const CachedCosmeticsCompanion({
+    this.id = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CachedCosmeticsCompanion.insert({
+    required String id,
+    required String kind,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       kind = Value(kind);
+  static Insertable<CachedCosmetic> custom({
+    Expression<String>? id,
+    Expression<String>? kind,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (kind != null) 'kind': kind,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CachedCosmeticsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? kind,
+    Value<int>? rowid,
+  }) {
+    return CachedCosmeticsCompanion(
+      id: id ?? this.id,
+      kind: kind ?? this.kind,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedCosmeticsCompanion(')
+          ..write('id: $id, ')
+          ..write('kind: $kind, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -6525,6 +7671,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $CachedHabitChecksTable(this);
   late final $CachedQuestsTable cachedQuests = $CachedQuestsTable(this);
   late final $CachedTodosTable cachedTodos = $CachedTodosTable(this);
+  late final $CachedOnboardingTable cachedOnboarding = $CachedOnboardingTable(
+    this,
+  );
+  late final $CachedTrainingProgressTable cachedTrainingProgress =
+      $CachedTrainingProgressTable(this);
+  late final $CachedCosmeticsTable cachedCosmetics = $CachedCosmeticsTable(
+    this,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -6544,6 +7698,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     cachedHabitChecks,
     cachedQuests,
     cachedTodos,
+    cachedOnboarding,
+    cachedTrainingProgress,
+    cachedCosmetics,
   ];
 }
 
@@ -9957,6 +11114,645 @@ typedef $$CachedTodosTableProcessedTableManager =
       CachedTodo,
       PrefetchHooks Function()
     >;
+typedef $$CachedOnboardingTableCreateCompanionBuilder =
+    CachedOnboardingCompanion Function({
+      Value<int> id,
+      Value<String?> displayName,
+      required String avatarJson,
+      required String focusGoalsJson,
+      Value<String?> targetClassId,
+      Value<String?> prologueCompletedAt,
+      Value<String?> trainingStartedAt,
+      Value<String?> trainingBeforeJson,
+      Value<String?> trainingFinishedAt,
+      Value<String?> trainingDismissedAt,
+      Value<String?> classesJson,
+    });
+typedef $$CachedOnboardingTableUpdateCompanionBuilder =
+    CachedOnboardingCompanion Function({
+      Value<int> id,
+      Value<String?> displayName,
+      Value<String> avatarJson,
+      Value<String> focusGoalsJson,
+      Value<String?> targetClassId,
+      Value<String?> prologueCompletedAt,
+      Value<String?> trainingStartedAt,
+      Value<String?> trainingBeforeJson,
+      Value<String?> trainingFinishedAt,
+      Value<String?> trainingDismissedAt,
+      Value<String?> classesJson,
+    });
+
+class $$CachedOnboardingTableFilterComposer
+    extends Composer<_$AppDatabase, $CachedOnboardingTable> {
+  $$CachedOnboardingTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get avatarJson => $composableBuilder(
+    column: $table.avatarJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get focusGoalsJson => $composableBuilder(
+    column: $table.focusGoalsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get targetClassId => $composableBuilder(
+    column: $table.targetClassId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get prologueCompletedAt => $composableBuilder(
+    column: $table.prologueCompletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get trainingStartedAt => $composableBuilder(
+    column: $table.trainingStartedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get trainingBeforeJson => $composableBuilder(
+    column: $table.trainingBeforeJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get trainingFinishedAt => $composableBuilder(
+    column: $table.trainingFinishedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get trainingDismissedAt => $composableBuilder(
+    column: $table.trainingDismissedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get classesJson => $composableBuilder(
+    column: $table.classesJson,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CachedOnboardingTableOrderingComposer
+    extends Composer<_$AppDatabase, $CachedOnboardingTable> {
+  $$CachedOnboardingTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get avatarJson => $composableBuilder(
+    column: $table.avatarJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get focusGoalsJson => $composableBuilder(
+    column: $table.focusGoalsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get targetClassId => $composableBuilder(
+    column: $table.targetClassId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get prologueCompletedAt => $composableBuilder(
+    column: $table.prologueCompletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get trainingStartedAt => $composableBuilder(
+    column: $table.trainingStartedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get trainingBeforeJson => $composableBuilder(
+    column: $table.trainingBeforeJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get trainingFinishedAt => $composableBuilder(
+    column: $table.trainingFinishedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get trainingDismissedAt => $composableBuilder(
+    column: $table.trainingDismissedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get classesJson => $composableBuilder(
+    column: $table.classesJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CachedOnboardingTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CachedOnboardingTable> {
+  $$CachedOnboardingTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get avatarJson => $composableBuilder(
+    column: $table.avatarJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get focusGoalsJson => $composableBuilder(
+    column: $table.focusGoalsJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get targetClassId => $composableBuilder(
+    column: $table.targetClassId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get prologueCompletedAt => $composableBuilder(
+    column: $table.prologueCompletedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get trainingStartedAt => $composableBuilder(
+    column: $table.trainingStartedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get trainingBeforeJson => $composableBuilder(
+    column: $table.trainingBeforeJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get trainingFinishedAt => $composableBuilder(
+    column: $table.trainingFinishedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get trainingDismissedAt => $composableBuilder(
+    column: $table.trainingDismissedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get classesJson => $composableBuilder(
+    column: $table.classesJson,
+    builder: (column) => column,
+  );
+}
+
+class $$CachedOnboardingTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CachedOnboardingTable,
+          CachedOnboardingData,
+          $$CachedOnboardingTableFilterComposer,
+          $$CachedOnboardingTableOrderingComposer,
+          $$CachedOnboardingTableAnnotationComposer,
+          $$CachedOnboardingTableCreateCompanionBuilder,
+          $$CachedOnboardingTableUpdateCompanionBuilder,
+          (
+            CachedOnboardingData,
+            BaseReferences<
+              _$AppDatabase,
+              $CachedOnboardingTable,
+              CachedOnboardingData
+            >,
+          ),
+          CachedOnboardingData,
+          PrefetchHooks Function()
+        > {
+  $$CachedOnboardingTableTableManager(
+    _$AppDatabase db,
+    $CachedOnboardingTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CachedOnboardingTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CachedOnboardingTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CachedOnboardingTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String?> displayName = const Value.absent(),
+                Value<String> avatarJson = const Value.absent(),
+                Value<String> focusGoalsJson = const Value.absent(),
+                Value<String?> targetClassId = const Value.absent(),
+                Value<String?> prologueCompletedAt = const Value.absent(),
+                Value<String?> trainingStartedAt = const Value.absent(),
+                Value<String?> trainingBeforeJson = const Value.absent(),
+                Value<String?> trainingFinishedAt = const Value.absent(),
+                Value<String?> trainingDismissedAt = const Value.absent(),
+                Value<String?> classesJson = const Value.absent(),
+              }) => CachedOnboardingCompanion(
+                id: id,
+                displayName: displayName,
+                avatarJson: avatarJson,
+                focusGoalsJson: focusGoalsJson,
+                targetClassId: targetClassId,
+                prologueCompletedAt: prologueCompletedAt,
+                trainingStartedAt: trainingStartedAt,
+                trainingBeforeJson: trainingBeforeJson,
+                trainingFinishedAt: trainingFinishedAt,
+                trainingDismissedAt: trainingDismissedAt,
+                classesJson: classesJson,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String?> displayName = const Value.absent(),
+                required String avatarJson,
+                required String focusGoalsJson,
+                Value<String?> targetClassId = const Value.absent(),
+                Value<String?> prologueCompletedAt = const Value.absent(),
+                Value<String?> trainingStartedAt = const Value.absent(),
+                Value<String?> trainingBeforeJson = const Value.absent(),
+                Value<String?> trainingFinishedAt = const Value.absent(),
+                Value<String?> trainingDismissedAt = const Value.absent(),
+                Value<String?> classesJson = const Value.absent(),
+              }) => CachedOnboardingCompanion.insert(
+                id: id,
+                displayName: displayName,
+                avatarJson: avatarJson,
+                focusGoalsJson: focusGoalsJson,
+                targetClassId: targetClassId,
+                prologueCompletedAt: prologueCompletedAt,
+                trainingStartedAt: trainingStartedAt,
+                trainingBeforeJson: trainingBeforeJson,
+                trainingFinishedAt: trainingFinishedAt,
+                trainingDismissedAt: trainingDismissedAt,
+                classesJson: classesJson,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CachedOnboardingTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CachedOnboardingTable,
+      CachedOnboardingData,
+      $$CachedOnboardingTableFilterComposer,
+      $$CachedOnboardingTableOrderingComposer,
+      $$CachedOnboardingTableAnnotationComposer,
+      $$CachedOnboardingTableCreateCompanionBuilder,
+      $$CachedOnboardingTableUpdateCompanionBuilder,
+      (
+        CachedOnboardingData,
+        BaseReferences<
+          _$AppDatabase,
+          $CachedOnboardingTable,
+          CachedOnboardingData
+        >,
+      ),
+      CachedOnboardingData,
+      PrefetchHooks Function()
+    >;
+typedef $$CachedTrainingProgressTableCreateCompanionBuilder =
+    CachedTrainingProgressCompanion Function({
+      Value<int> chapter,
+      required String status,
+    });
+typedef $$CachedTrainingProgressTableUpdateCompanionBuilder =
+    CachedTrainingProgressCompanion Function({
+      Value<int> chapter,
+      Value<String> status,
+    });
+
+class $$CachedTrainingProgressTableFilterComposer
+    extends Composer<_$AppDatabase, $CachedTrainingProgressTable> {
+  $$CachedTrainingProgressTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get chapter => $composableBuilder(
+    column: $table.chapter,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CachedTrainingProgressTableOrderingComposer
+    extends Composer<_$AppDatabase, $CachedTrainingProgressTable> {
+  $$CachedTrainingProgressTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get chapter => $composableBuilder(
+    column: $table.chapter,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CachedTrainingProgressTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CachedTrainingProgressTable> {
+  $$CachedTrainingProgressTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get chapter =>
+      $composableBuilder(column: $table.chapter, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+}
+
+class $$CachedTrainingProgressTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CachedTrainingProgressTable,
+          CachedTrainingProgressData,
+          $$CachedTrainingProgressTableFilterComposer,
+          $$CachedTrainingProgressTableOrderingComposer,
+          $$CachedTrainingProgressTableAnnotationComposer,
+          $$CachedTrainingProgressTableCreateCompanionBuilder,
+          $$CachedTrainingProgressTableUpdateCompanionBuilder,
+          (
+            CachedTrainingProgressData,
+            BaseReferences<
+              _$AppDatabase,
+              $CachedTrainingProgressTable,
+              CachedTrainingProgressData
+            >,
+          ),
+          CachedTrainingProgressData,
+          PrefetchHooks Function()
+        > {
+  $$CachedTrainingProgressTableTableManager(
+    _$AppDatabase db,
+    $CachedTrainingProgressTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CachedTrainingProgressTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$CachedTrainingProgressTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$CachedTrainingProgressTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> chapter = const Value.absent(),
+                Value<String> status = const Value.absent(),
+              }) => CachedTrainingProgressCompanion(
+                chapter: chapter,
+                status: status,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> chapter = const Value.absent(),
+                required String status,
+              }) => CachedTrainingProgressCompanion.insert(
+                chapter: chapter,
+                status: status,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CachedTrainingProgressTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CachedTrainingProgressTable,
+      CachedTrainingProgressData,
+      $$CachedTrainingProgressTableFilterComposer,
+      $$CachedTrainingProgressTableOrderingComposer,
+      $$CachedTrainingProgressTableAnnotationComposer,
+      $$CachedTrainingProgressTableCreateCompanionBuilder,
+      $$CachedTrainingProgressTableUpdateCompanionBuilder,
+      (
+        CachedTrainingProgressData,
+        BaseReferences<
+          _$AppDatabase,
+          $CachedTrainingProgressTable,
+          CachedTrainingProgressData
+        >,
+      ),
+      CachedTrainingProgressData,
+      PrefetchHooks Function()
+    >;
+typedef $$CachedCosmeticsTableCreateCompanionBuilder =
+    CachedCosmeticsCompanion Function({
+      required String id,
+      required String kind,
+      Value<int> rowid,
+    });
+typedef $$CachedCosmeticsTableUpdateCompanionBuilder =
+    CachedCosmeticsCompanion Function({
+      Value<String> id,
+      Value<String> kind,
+      Value<int> rowid,
+    });
+
+class $$CachedCosmeticsTableFilterComposer
+    extends Composer<_$AppDatabase, $CachedCosmeticsTable> {
+  $$CachedCosmeticsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CachedCosmeticsTableOrderingComposer
+    extends Composer<_$AppDatabase, $CachedCosmeticsTable> {
+  $$CachedCosmeticsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CachedCosmeticsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CachedCosmeticsTable> {
+  $$CachedCosmeticsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+}
+
+class $$CachedCosmeticsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CachedCosmeticsTable,
+          CachedCosmetic,
+          $$CachedCosmeticsTableFilterComposer,
+          $$CachedCosmeticsTableOrderingComposer,
+          $$CachedCosmeticsTableAnnotationComposer,
+          $$CachedCosmeticsTableCreateCompanionBuilder,
+          $$CachedCosmeticsTableUpdateCompanionBuilder,
+          (
+            CachedCosmetic,
+            BaseReferences<
+              _$AppDatabase,
+              $CachedCosmeticsTable,
+              CachedCosmetic
+            >,
+          ),
+          CachedCosmetic,
+          PrefetchHooks Function()
+        > {
+  $$CachedCosmeticsTableTableManager(
+    _$AppDatabase db,
+    $CachedCosmeticsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CachedCosmeticsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CachedCosmeticsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CachedCosmeticsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CachedCosmeticsCompanion(id: id, kind: kind, rowid: rowid),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String kind,
+                Value<int> rowid = const Value.absent(),
+              }) => CachedCosmeticsCompanion.insert(
+                id: id,
+                kind: kind,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CachedCosmeticsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CachedCosmeticsTable,
+      CachedCosmetic,
+      $$CachedCosmeticsTableFilterComposer,
+      $$CachedCosmeticsTableOrderingComposer,
+      $$CachedCosmeticsTableAnnotationComposer,
+      $$CachedCosmeticsTableCreateCompanionBuilder,
+      $$CachedCosmeticsTableUpdateCompanionBuilder,
+      (
+        CachedCosmetic,
+        BaseReferences<_$AppDatabase, $CachedCosmeticsTable, CachedCosmetic>,
+      ),
+      CachedCosmetic,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -9989,4 +11785,13 @@ class $AppDatabaseManager {
       $$CachedQuestsTableTableManager(_db, _db.cachedQuests);
   $$CachedTodosTableTableManager get cachedTodos =>
       $$CachedTodosTableTableManager(_db, _db.cachedTodos);
+  $$CachedOnboardingTableTableManager get cachedOnboarding =>
+      $$CachedOnboardingTableTableManager(_db, _db.cachedOnboarding);
+  $$CachedTrainingProgressTableTableManager get cachedTrainingProgress =>
+      $$CachedTrainingProgressTableTableManager(
+        _db,
+        _db.cachedTrainingProgress,
+      );
+  $$CachedCosmeticsTableTableManager get cachedCosmetics =>
+      $$CachedCosmeticsTableTableManager(_db, _db.cachedCosmetics);
 }

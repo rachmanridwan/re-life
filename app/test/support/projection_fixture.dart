@@ -39,6 +39,11 @@ RemoteProjection sampleRemote({
     habitChecks: _rows(j['habit_checks'] ?? []),
     quests: _rows(j['quests'] ?? []),
     todos: _rows(j['todos'] ?? []),
+    profile: (j['profile'] as Map?)?.cast<String, dynamic>(),
+    state: (j['state'] as Map?)?.cast<String, dynamic>(),
+    trainingProgress: _rows(j['training_progress'] ?? []),
+    cosmetics: _rows(j['cosmetics'] ?? []),
+    classes: (j['classes'] as Map?)?.cast<String, dynamic>(),
   );
 }
 
