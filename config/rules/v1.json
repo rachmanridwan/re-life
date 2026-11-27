@@ -356,5 +356,59 @@
     "review",
     "workout",
     "mindful"
-  ]
+  ],
+  "prologue": {
+    "rested_xp": 300
+  },
+  "training": {
+    "rested_xp_per_chapter": 100,
+    "rested_xp_complete": 300,
+    "chapters": [
+      {
+        "n": 1,
+        "id": "status_tour",
+        "available": true
+      },
+      {
+        "n": 2,
+        "id": "prove_it",
+        "available": false,
+        "arrives": "Trials"
+      },
+      {
+        "n": 3,
+        "id": "lock_in",
+        "available": false,
+        "arrives": "focus sessions"
+      },
+      {
+        "n": 4,
+        "id": "make_it_automatic",
+        "available": true
+      },
+      {
+        "n": 5,
+        "id": "pick_a_path",
+        "available": true
+      },
+      {
+        "n": 6,
+        "id": "gear_and_data",
+        "available": true
+      }
+    ]
+  },
+  "first_quests": {
+    "streak_days": 7,
+    "touch_grass_minutes": 20,
+    "rested_xp": 100
+  },
+  "cosmetics": {
+    "prologue_title": "title:prologue_complete",
+    "prologue_frame": "frame:founding",
+    "placed_frame": "frame:placed",
+    "autopilot_badge": "badge:autopilot",
+    "touch_grass_badge": "badge:touch_grass",
+    "streak_frame": "frame:streak_7"
+  }
 }

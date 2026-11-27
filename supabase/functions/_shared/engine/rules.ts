@@ -99,6 +99,10 @@ export interface Rules {
   habits: { late_sync_days: number; history_days: number };
   todo_categories: Record<string, string[]>;
   todo_link_kinds: string[];
+  prologue: { rested_xp: number };
+  training: { rested_xp_per_chapter: number; rested_xp_complete: number; chapters: { n: number; id: string; available: boolean; arrives?: string }[] };
+  first_quests: { streak_days: number; touch_grass_minutes: number; rested_xp: number };
+  cosmetics: Record<string, string>;
 }
 
 /** Throws with every problem found, so a bad rules version never reaches a recompute. */

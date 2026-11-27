@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "_note": "Class families and base classes (GAME_DESIGN \u00a77). Names are placeholders. Rank requirements and dormancy arrive with M7.",
+  "families": [
+    {
+      "id": "body",
+      "name": "Body",
+      "attrs": [
+        "STR",
+        "AGI",
+        "VIT"
+      ],
+      "classes": [
+        {
+          "id": "lifter",
+          "name": "Lifter",
+          "skill": "strength"
+        },
+        {
+          "id": "runner",
+          "name": "Runner",
+          "skill": "running"
+        },
+        {
+          "id": "swimmer",
+          "name": "Swimmer",
+          "skill": "swimming"
+        },
+        {
+          "id": "fighter",
+          "name": "Fighter",
+          "skill": "martial_arts"
+        },
+        {
+          "id": "mover",
+          "name": "Mover",
+          "skill": "yoga"
+        }
+      ]
+    },
+    {
+      "id": "mind",
+      "name": "Mind",
+      "attrs": [
+        "INT"
+      ],
+      "classes": [
+        {
+          "id": "polyglot",
+          "name": "Polyglot",
+          "skill": "language"
+        },
+        {
+          "id": "scholar",
+          "name": "Scholar",
+          "skill": "study"
+        },
+        {
+          "id": "reader",
+          "name": "Reader",
+          "skill": "reading"
+        }
+      ]
+    },
+    {
+      "id": "craft",
+      "name": "Craft",
+      "attrs": [
+        "DEX"
+      ],
+      "classes": [
+        {
+          "id": "builder",
+          "name": "Builder",
+          "skill": "programming"
+        },
+        {
+          "id": "creator",
+          "name": "Creator",
+          "skill": "design"
+        },
+        {
+          "id": "musician",
+          "name": "Musician",
+          "skill": "music"
+        }
+      ]
+    },
+    {
+      "id": "hybrid",
+      "name": "Hybrid",
+      "attrs": [],
+      "classes": [
+        {
+          "id": "coach",
+          "name": "Coach",
+          "skill": null
+        },
+        {
+          "id": "founder",
+          "name": "Founder",
+          "skill": null
+        },
+        {
+          "id": "performer",
+          "name": "Performer",
+          "skill": null
+        }
+      ]
+    },
+    {
+      "id": "rare",
+      "name": "Rare",
+      "attrs": [],
+      "classes": [
+        {
+          "id": "main_character",
+          "name": "Main Character",
+          "skill": null
+        }
+      ]
+    }
+  ]
+}

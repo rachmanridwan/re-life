@@ -231,6 +231,45 @@ test('weekly quests count verified active days and minutes in the ISO week', () 
   assert.equal(planned[0].target, rules.quests.weekly_active_days_default);
 });
 
+// ---- First Quests -----------------------------------------------------------------------------------
+
+test('First Quests appear only after Training is done, once, and cover habit check, touch grass and a streak', () => {
+  assert.equal(automate(input({ trainingDone: false }), rules).newQuests.filter((q) => q.scope === 'first').length, 0);
+  const out = automate(input({ trainingDone: true }), rules);
+  const first = out.newQuests.filter((q) => q.scope === 'first');
+  assert.deepEqual(first.map((q) => q.type), ['first_habit_check', 'touch_grass', 'streak_7']);
+  assert.equal(first[1].target, rules.first_quests.touch_grass_minutes);
+  assert.equal(first[2].target, rules.first_quests.streak_days);
+  const stored = first.map((q, i) => ({ ...q, id: `f${i}`, progress: 0, status: 'open' as const, completed_on: null }));
+  assert.equal(automate(input({ trainingDone: true, quests: stored }), rules).newQuests.filter((q) => q.scope === 'first').length, 0);
+});
+
+const firstQuests = (start: string) => ['first_habit_check', 'touch_grass', 'streak_7'].map((type, i) => ({ id: `f${i}`, scope: 'first' as const, period_start: start, period_end: '2999-12-31', slot: i + 1, type: type as 'streak_7', title: type, params: {}, target: [1, 20, 7][i], progress: 0, status: 'open' as const, completed_on: null }));
+
+test('First Quests complete from verified data after they appeared, never from history, and grant cosmetics once', () => {
+  const start = '2026-11-20';
+  const before = automate(input({ trainingDone: true, quests: firstQuests(start), events: [workoutOn('2026-11-18', 30, 'walking')] }), rules);
+  assert.equal(before.questUpdates.length, 0, 'a walk before the quest existed does not count');
+
+  const days = ['2026-11-20', '2026-11-21', '2026-11-22', '2026-11-23', '2026-11-24', '2026-11-25', '2026-11-26'];
+  const events = [...days.map((d) => workoutOn(d, 25, 'walking')), ...night(TODAY, '22:30', 7)];
+  const out = automate(input({ trainingDone: true, quests: firstQuests(start), events, habits: [habit({ created_on: start })] }), rules);
+  const status = Object.fromEntries(out.questUpdates.map((u) => [u.id, u.status]));
+  assert.deepEqual(status, { f0: 'done', f1: 'done', f2: 'done' });
+  assert.equal(out.restedGrants.length, 3);
+  assert.deepEqual(out.cosmetics.map((c) => c.id).sort(), [rules.cosmetics.streak_frame, rules.cosmetics.touch_grass_badge].sort());
+});
+
+test('PROPERTY: self-reported activity never completes a First Quest', () => {
+  const start = '2026-11-20';
+  const typed: EngineEvent[] = [];
+  for (let d = 20; d <= 26; d++) typed.push(ev({ kind: 'workout', activity: 'walking', tier: 'C', start_at: `2026-11-${d}T01:00:00Z`, end_at: `2026-11-${d}T03:00:00Z`, quantity: { duration_min: 120 } }), steps(`2026-11-${d}`, 20000, 'C'));
+  typed.push(...night(TODAY, '21:00', 9, 'C'));
+  const out = automate(input({ trainingDone: true, quests: firstQuests(start), events: typed, habits: [habit({ created_on: start })] }), rules);
+  assert.equal(out.questUpdates.filter((u) => u.status === 'done').length, 0);
+  assert.equal(out.cosmetics.length, 0);
+});
+
 // ---- tier C can never complete anything -----------------------------------------------------------
 
 test('PROPERTY: self-reported events never change habit checks, quest progress or linked-task closure', () => {

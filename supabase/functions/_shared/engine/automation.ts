@@ -56,11 +56,11 @@ export interface TodoClosure {
   skill_id: string | null;
 }
 
-export type QuestType = 'steps' | 'skill_minutes' | 'sleep_hours' | 'workouts' | 'habit' | 'active_days' | 'active_minutes';
+export type QuestType = 'steps' | 'skill_minutes' | 'sleep_hours' | 'workouts' | 'habit' | 'active_days' | 'active_minutes' | 'first_habit_check' | 'touch_grass' | 'streak_7';
 
 export interface QuestRow {
   id: string;
-  scope: 'daily' | 'weekly';
+  scope: 'daily' | 'weekly' | 'first';
   period_start: string;
   period_end: string;
   slot: number;
@@ -101,6 +101,13 @@ export interface AutomationInput {
   attrShown: Partial<Record<AttrCode, number>>;
   focusGoals: string[];
   skillNames: Record<string, string>;
+  /** Training was finished or dismissed: the optional First Quests may now appear. */
+  trainingDone?: boolean;
+}
+
+export interface CosmeticDraft {
+  id: string;
+  kind: 'title' | 'frame' | 'badge';
 }
 
 export interface AutomationOutput {
@@ -112,6 +119,7 @@ export interface AutomationOutput {
   newQuests: QuestDraft[];
   questUpdates: QuestUpdate[];
   restedGrants: RestedGrantDraft[];
+  cosmetics: CosmeticDraft[];
 }
 
 // ---------------------------------------------------------------- day statistics
@@ -416,7 +424,40 @@ export function planWeekly(inp: AutomationInput, r: Rules, weekStart: string): Q
 }
 
 /** Progress of a quest from verified data, and the day it was reached. */
-export function questProgress(q: Pick<QuestRow, 'scope' | 'type' | 'params' | 'target' | 'period_start' | 'period_end'>, c: { stats: Map<string, DayStats>; nights: Map<string, NightStat>; checks: HabitCheckRow[]; activeDayMinutes: number }): { progress: number; reachedOn: string | null } {
+export function questProgress(q: Pick<QuestRow, 'scope' | 'type' | 'params' | 'target' | 'period_start' | 'period_end'>, c: { stats: Map<string, DayStats>; nights: Map<string, NightStat>; checks: HabitCheckRow[]; activeDayMinutes: number; today?: string }): { progress: number; reachedOn: string | null } {
+  if (q.scope === 'first') {
+    // First Quests only count what happens from the day they appear, never the imported history.
+    const from = dayNumber(q.period_start);
+    const to = dayNumber(c.today ?? q.period_start);
+    if (q.type === 'first_habit_check') {
+      const hit = c.checks.filter((k) => k.passed && dayNumber(k.date) >= from).map((k) => k.date).sort()[0];
+      return { progress: hit ? 1 : 0, reachedOn: hit ?? null };
+    }
+    if (q.type === 'touch_grass') {
+      let best = 0;
+      let on: string | null = null;
+      for (let n = from; n <= to; n++) {
+        const s = c.stats.get(dayString(n));
+        const m = (s?.minutes.walking ?? 0) + (s?.minutes.running ?? 0);
+        best = Math.max(best, m);
+        if (on === null && m >= q.target) on = dayString(n);
+      }
+      return { progress: best, reachedOn: on };
+    }
+    // streak_7: the longest run of consecutive days with any verified activity
+    let run = 0;
+    let longest = 0;
+    let on: string | null = null;
+    for (let n = from; n <= to; n++) {
+      const d = dayString(n);
+      const s = c.stats.get(d);
+      const active = (s?.steps ?? 0) > 0 || (s ? Object.keys(s.minutes).length > 0 : false) || c.nights.has(d);
+      run = active ? run + 1 : 0;
+      longest = Math.max(longest, run);
+      if (on === null && run >= q.target) on = d;
+    }
+    return { progress: longest, reachedOn: on };
+  }
   if (q.scope === 'daily') {
     const s = c.stats.get(q.period_start);
     let p = 0;
@@ -476,17 +517,37 @@ export function automate(inp: AutomationInput, r: Rules): AutomationOutput {
   if (!have('daily', inp.today)) newQuests.push(...planDaily(inp, r, inp.today));
   if (!have('weekly', weekStart)) newQuests.push(...planWeekly(inp, r, weekStart));
 
+  // The optional First Quests appear once Training is finished or dismissed, and only once.
+  const fq = r.first_quests;
+  if (inp.trainingDone && !inp.quests.some((q) => q.scope === 'first')) {
+    const far = '2999-12-31';
+    newQuests.push(
+      { scope: 'first', period_start: inp.today, period_end: far, slot: 1, type: 'first_habit_check', title: 'Pass your first habit check', params: {}, target: 1 },
+      { scope: 'first', period_start: inp.today, period_end: far, slot: 2, type: 'touch_grass', title: 'Touch grass', params: {}, target: fq.touch_grass_minutes },
+      { scope: 'first', period_start: inp.today, period_end: far, slot: 3, type: 'streak_7', title: `First ${fq.streak_days}-day streak`, params: {}, target: fq.streak_days },
+    );
+  }
+
   const cutoff = dayNumber(inp.today) - r.habits.late_sync_days;
   const questUpdates: QuestUpdate[] = [];
   const restedGrants: RestedGrantDraft[] = [];
+  const cosmetics: CosmeticDraft[] = [];
   for (const q of inp.quests) {
-    if (dayNumber(q.period_end) < cutoff && q.status === 'done') continue; // settled
-    if (dayNumber(q.period_end) < cutoff - 7) continue;
-    const { progress, reachedOn } = questProgress(q, { stats, nights, checks: verifiedChecks, activeDayMinutes: r.quests.active_day_min_minutes });
+    if (q.scope === 'first' && q.status === 'done') continue; // done once, rewarded once
+    if (q.scope !== 'first') {
+      if (dayNumber(q.period_end) < cutoff && q.status === 'done') continue; // settled
+      if (dayNumber(q.period_end) < cutoff - 7) continue;
+    }
+    const { progress, reachedOn } = questProgress(q, { stats, nights, checks: verifiedChecks, activeDayMinutes: r.quests.active_day_min_minutes, today: inp.today });
     const done = reachedOn !== null;
     const status = done ? 'done' : 'open';
     if (progress !== q.progress || status !== q.status) questUpdates.push({ id: q.id, progress, status, completed_on: reachedOn });
-    if (done) restedGrants.push({ quest_id: q.id, at: `${reachedOn}T12:00:00Z`, xp: q.scope === 'weekly' ? r.quests.rested_xp.weekly : r.quests.rested_xp.daily, reason: `quest:${q.scope}` });
+    if (done) {
+      const xp = q.scope === 'first' ? fq.rested_xp : q.scope === 'weekly' ? r.quests.rested_xp.weekly : r.quests.rested_xp.daily;
+      restedGrants.push({ quest_id: q.id, at: `${reachedOn}T12:00:00Z`, xp, reason: `quest:${q.scope}` });
+      if (q.type === 'touch_grass') cosmetics.push({ id: r.cosmetics.touch_grass_badge, kind: 'badge' });
+      if (q.type === 'streak_7') cosmetics.push({ id: r.cosmetics.streak_frame, kind: 'frame' });
+    }
   }
-  return { habitChecks: fresh, verifiedChecks, closures, newQuests, questUpdates, restedGrants: restedGrants.filter((g) => g.xp > 0) };
+  return { habitChecks: fresh, verifiedChecks, closures, newQuests, questUpdates, restedGrants: restedGrants.filter((g) => g.xp > 0), cosmetics };
 }
