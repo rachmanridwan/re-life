@@ -14,12 +14,16 @@ class ReButton extends StatelessWidget {
     required this.onPressed,
     this.variant = ReButtonVariant.primary,
     this.icon,
+    this.expand = false,
   });
 
   final String label;
   final VoidCallback? onPressed;
   final ReButtonVariant variant;
   final ReIconId? icon;
+
+  /// Fill the available width (the primary action at the bottom of a screen).
+  final bool expand;
 
   @override
   Widget build(BuildContext context) {
@@ -70,7 +74,7 @@ class ReButton extends StatelessWidget {
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: tonal ? 16 : 22),
               child: Row(
-                mainAxisSize: MainAxisSize.min,
+                mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   if (icon != null) ...[
