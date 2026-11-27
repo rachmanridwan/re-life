@@ -38,6 +38,10 @@ Future<ProviderContainer> pumpScreen(
             builder: (_, _) => const Scaffold(body: Text('EQUIP')),
           ),
           GoRoute(
+            path: '/create',
+            builder: (_, _) => const Scaffold(body: Text('CREATE')),
+          ),
+          GoRoute(
             path: '/login',
             builder: (_, _) => const Scaffold(body: Text('LOGIN')),
           ),
@@ -97,7 +101,7 @@ void main() {
     );
 
     testWidgets(
-      'creating an account with a session flags consent and continues to Equip gear',
+      'creating an account with a session flags consent and continues to Create character',
       (tester) async {
         final auth = FakeAuth();
         final container = await pumpScreen(tester, const SignUpScreen(), auth);
@@ -111,7 +115,11 @@ void main() {
         await tester.pumpAndSettle();
         expect(auth.calls, ['signUp:a@b.co']);
         expect(container.read(coreConsentPendingProvider), isTrue);
-        expect(find.text('EQUIP'), findsOneWidget);
+        expect(
+          find.text('CREATE'),
+          findsOneWidget,
+          reason: 'sign-up leads into the Prologue: Create character',
+        );
       },
     );
 
@@ -129,7 +137,7 @@ void main() {
         await tester.tap(find.text('Create account'));
         await tester.pumpAndSettle();
         expect(find.textContaining('Check your email'), findsOneWidget);
-        expect(find.text('EQUIP'), findsNothing);
+        expect(find.text('CREATE'), findsNothing);
         expect(container.read(coreConsentPendingProvider), isFalse);
       },
     );

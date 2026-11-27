@@ -331,7 +331,9 @@ void main() {
         'link': null,
       });
 
-      await tester.pump(const Duration(seconds: 1)); // let the first sheet close
+      await tester.pump(
+        const Duration(seconds: 1),
+      ); // let the first sheet close
       await tester.tap(find.text('Add to-do'));
       await settle(tester, rounds: 3);
       await tester.pump(const Duration(seconds: 1));

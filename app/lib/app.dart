@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'core/auth/auth_providers.dart';
+import 'core/cache/projection_providers.dart';
+import 'core/onboarding_gate.dart';
 import 'core/providers.dart';
 import 'core/session/session_bootstrap.dart';
 import 'design_system/design_system.dart';
@@ -20,8 +22,56 @@ import 'features/skill/skill_detail_screen.dart';
 import 'features/status/status_screen.dart';
 import 'features/prologue/equip_gear_screen.dart';
 import 'features/prologue/import_history_screen.dart';
+import 'features/prologue/create_character_screen.dart';
+import 'features/prologue/prologue_complete_screen.dart';
+import 'features/prologue/reveal_screen.dart';
+import 'features/prologue/splash_screen.dart';
+import 'features/training/chapter_screens.dart';
+import 'features/training/finale_screen.dart';
+import 'features/training/training_hub_screen.dart';
 
 const _authRoutes = {'/welcome', '/signup', '/login'};
+
+/// Screens a signed-in user may use before the Prologue is complete.
+const _prologueRoutes = {
+  '/create',
+  '/equip',
+  '/import',
+  '/reveal',
+  '/prologue-complete',
+};
+
+/// Where a navigation to [location] should really go. Pure, so the routing rules are testable.
+String? computeRedirect({
+  required bool hasBackend,
+  required bool isDev,
+  required bool signedIn,
+  required GateState gate,
+  required String location,
+}) {
+  if (!hasBackend) return null;
+  if (!signedIn) {
+    return _authRoutes.contains(location) || (isDev && location == '/gallery')
+        ? null
+        : '/welcome';
+  }
+  switch (gate) {
+    case GateState.loading:
+    case GateState.unreachable:
+      return location == '/splash' ? null : '/splash';
+    case GateState.needsCharacter:
+      return location == '/create' ? null : '/create';
+    case GateState.inPrologue:
+      // Back into the Prologue, including after a relaunch; sign-in and auth screens bounce too.
+      return _prologueRoutes.contains(location) ? null : '/equip';
+    case GateState.ready:
+      if (_authRoutes.contains(location) ||
+          location == '/splash' ||
+          location == '/create')
+        return '/';
+      return null;
+  }
+}
 
 /// Builds the router. [isSignedIn] is read on every navigation; [refresh] re-runs redirects when
 /// the session changes. Without Supabase keys (`hasBackend` false) nothing is gated.
@@ -29,28 +79,30 @@ GoRouter buildRouter({
   required bool isDev,
   required bool hasBackend,
   required bool Function() isSignedIn,
+  GateState Function()? gate,
   Listenable? refresh,
 }) => GoRouter(
   initialLocation: hasBackend ? '/' : '/welcome',
   refreshListenable: refresh,
-  redirect: (context, state) {
-    if (!hasBackend) return null;
-    final loc = state.matchedLocation;
-    final signedIn = isSignedIn();
-    if (!signedIn &&
-        !_authRoutes.contains(loc) &&
-        !(isDev && loc == '/gallery')) {
-      return '/welcome';
-    }
-    if (signedIn && _authRoutes.contains(loc)) return '/';
-    return null;
-  },
+  redirect: (context, state) => computeRedirect(
+    hasBackend: hasBackend,
+    isDev: isDev,
+    signedIn: isSignedIn(),
+    gate: gate?.call() ?? GateState.ready,
+    location: state.matchedLocation,
+  ),
   routes: [
     StatefulShellRoute.indexedStack(
       builder: (_, _, shell) => AppShell(shell: shell),
       branches: [
         StatefulShellBranch(
-          routes: [GoRoute(path: '/', builder: (_, _) => const StatusScreen())],
+          routes: [
+            GoRoute(
+              path: '/',
+              builder: (_, state) =>
+                  StatusScreen(tour: state.uri.queryParameters['tour'] == '1'),
+            ),
+          ],
         ),
         StatefulShellBranch(
           routes: [
@@ -99,6 +151,30 @@ GoRouter buildRouter({
     ),
     GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
     GoRoute(path: '/habit/new', builder: (_, _) => const NewHabitScreen()),
+    GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
+    GoRoute(path: '/create', builder: (_, _) => const CreateCharacterScreen()),
+    GoRoute(path: '/reveal', builder: (_, _) => const RevealScreen()),
+    GoRoute(
+      path: '/prologue-complete',
+      builder: (_, _) => const PrologueCompleteScreen(),
+    ),
+    GoRoute(path: '/training', builder: (_, _) => const TrainingHubScreen()),
+    GoRoute(path: '/training/finale', builder: (_, _) => const FinaleScreen()),
+    GoRoute(
+      path: '/training/:n',
+      builder: (_, s) =>
+          ChapterIntroScreen(chapter: int.parse(s.pathParameters['n']!)),
+    ),
+    GoRoute(
+      path: '/training/:n/checklist',
+      builder: (_, s) =>
+          ChapterChecklistScreen(chapter: int.parse(s.pathParameters['n']!)),
+    ),
+    GoRoute(
+      path: '/training/:n/reward',
+      builder: (_, s) =>
+          ChapterRewardScreen(chapter: int.parse(s.pathParameters['n']!)),
+    ),
     GoRoute(path: '/welcome', builder: (_, _) => const WelcomeScreen()),
     GoRoute(path: '/signup', builder: (_, _) => const SignUpScreen()),
     GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
@@ -122,6 +198,7 @@ class ReLifeApp extends ConsumerStatefulWidget {
 
 class _ReLifeAppState extends ConsumerState<ReLifeApp> {
   final _refresh = _RouterRefresh();
+  bool _askedServer = false;
   late final GoRouter _router;
 
   @override
@@ -132,6 +209,7 @@ class _ReLifeAppState extends ConsumerState<ReLifeApp> {
       isDev: env.isDev,
       hasBackend: env.hasSupabase,
       isSignedIn: () => ref.read(signedInProvider).value ?? false,
+      gate: () => ref.read(onboardingGateProvider),
       refresh: _refresh,
     );
   }
@@ -147,6 +225,20 @@ class _ReLifeAppState extends ConsumerState<ReLifeApp> {
   Widget build(BuildContext context) {
     ref.watch(sessionBootstrapProvider);
     ref.listen(signedInProvider, (_, _) => _refresh.ping());
+    ref.listen(onboardingGateProvider, (_, _) => _refresh.ping());
+    // Nothing cached, or the cache says the Prologue is open: ask the server once (another device may have finished it).
+    ref.listen(projectionProvider, (prev, next) {
+      final d = next.value;
+      final needs =
+          next is AsyncData &&
+          ref.read(currentUserIdProvider) != null &&
+          (d == null || !(d.onboarding?.prologueDone ?? false));
+      if (needs && !_askedServer) {
+        _askedServer = true;
+        ref.read(projectionProvider.notifier).refresh();
+      }
+      if (ref.read(currentUserIdProvider) == null) _askedServer = false;
+    });
     return MaterialApp.router(
       title: 'ReLife',
       debugShowCheckedModeBanner: false,

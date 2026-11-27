@@ -332,6 +332,74 @@ class TodoInfo {
   bool get isPlain => kind == 'plain';
 }
 
+/// The profile and the Prologue / Training state.
+class OnboardingInfo {
+  const OnboardingInfo({
+    required this.displayName,
+    required this.avatar,
+    required this.focusGoals,
+    required this.targetClassId,
+    required this.prologueCompletedAt,
+    required this.trainingStartedAt,
+    required this.trainingBefore,
+    required this.trainingFinishedAt,
+    required this.trainingDismissedAt,
+    required this.classes,
+  });
+  final String? displayName;
+  final Map<String, dynamic> avatar;
+  final List<String> focusGoals;
+  final String? targetClassId;
+  final DateTime? prologueCompletedAt;
+  final DateTime? trainingStartedAt;
+  final Map<String, double> trainingBefore;
+  final DateTime? trainingFinishedAt;
+  final DateTime? trainingDismissedAt;
+  final Map<String, dynamic>? classes;
+
+  bool get hasCharacter => (displayName ?? '').trim().isNotEmpty;
+  bool get prologueDone => prologueCompletedAt != null;
+  bool get trainingDone =>
+      trainingFinishedAt != null || trainingDismissedAt != null;
+
+  /// Base classes from the catalog: id, name, family name.
+  List<({String id, String name, String family})> get classChoices => [
+    for (final f in (classes?['families'] as List? ?? const []))
+      for (final c in ((f as Map)['classes'] as List))
+        (
+          id: (c as Map)['id'] as String,
+          name: c['name'] as String,
+          family: f['name'] as String,
+        ),
+  ];
+
+  String? get targetClassName {
+    for (final c in classChoices) {
+      if (c.id == targetClassId) return c.name;
+    }
+    return null;
+  }
+}
+
+class ChapterInfo {
+  const ChapterInfo({
+    required this.n,
+    required this.id,
+    required this.available,
+    required this.arrives,
+    required this.status,
+  });
+  final int n;
+  final String id;
+  final bool available;
+  final String? arrives;
+
+  /// 'cleared', 'skipped' or null (open).
+  final String? status;
+  bool get cleared => status == 'cleared';
+  bool get resolved => status != null;
+}
+
 /// Everything the core screens need, as last cached.
 class ProjectionData {
   const ProjectionData({
@@ -352,6 +420,9 @@ class ProjectionData {
     this.habitChecks = const [],
     this.quests = const [],
     this.todos = const [],
+    this.onboarding,
+    this.trainingProgress = const {},
+    this.cosmetics = const {},
   });
 
   final String ownerUserId;
@@ -371,6 +442,28 @@ class ProjectionData {
   final List<HabitCheckInfo> habitChecks;
   final List<QuestInfo> quests;
   final List<TodoInfo> todos;
+  final OnboardingInfo? onboarding;
+
+  /// chapter number -> 'cleared' | 'skipped'
+  final Map<int, String> trainingProgress;
+
+  /// unlocked cosmetic ids -> kind (title, frame, badge)
+  final Map<String, String> cosmetics;
+
+  /// The six Training chapters from the rules, with this user's progress.
+  List<ChapterInfo> get chapters => [
+    for (final c in (rules['training']?['chapters'] as List? ?? const []))
+      ChapterInfo(
+        n: (c as Map)['n'] as int,
+        id: c['id'] as String,
+        available: c['available'] == true,
+        arrives: c['arrives'] as String?,
+        status: trainingProgress[c['n'] as int],
+      ),
+  ];
+
+  List<QuestInfo> get firstQuests =>
+      quests.where((q) => q.scope == 'first').toList();
 
   bool get isEmpty =>
       character == null || (skills.isEmpty && snapshots.isEmpty);

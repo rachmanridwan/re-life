@@ -20,6 +20,11 @@ class RemoteProjection {
     this.habitChecks = const [],
     this.quests = const [],
     this.todos = const [],
+    this.profile,
+    this.state,
+    this.trainingProgress = const [],
+    this.cosmetics = const [],
+    this.classes,
   });
 
   final String userId;
@@ -39,6 +44,11 @@ class RemoteProjection {
   final List<Map<String, dynamic>> habitChecks;
   final List<Map<String, dynamic>> quests;
   final List<Map<String, dynamic>> todos;
+  final Map<String, dynamic>? profile;
+  final Map<String, dynamic>? state;
+  final List<Map<String, dynamic>> trainingProgress;
+  final List<Map<String, dynamic>> cosmetics;
+  final Map<String, dynamic>? classes;
 }
 
 abstract class ProjectionRemote {
@@ -164,7 +174,13 @@ class SupabaseProjectionRemote implements ProjectionRemote {
       signals: (results[6] as List).cast<Map<String, dynamic>>(),
       sources: (results[7] as List).cast<Map<String, dynamic>>(),
       events: results[8] as List<Map<String, dynamic>>,
-      ledger: results[13] as List<Map<String, dynamic>>,
+      ledger: results[16] as List<Map<String, dynamic>>,
+      profile: profile,
+      state: state,
+      trainingProgress: (results[13] as List).cast<Map<String, dynamic>>(),
+      cosmetics: (results[14] as List).cast<Map<String, dynamic>>(),
+      classes: ((results[15] as Map?)?['json'] as Map?)
+          ?.cast<String, dynamic>(),
       habits: results[9] as List<Map<String, dynamic>>,
       habitChecks: results[10] as List<Map<String, dynamic>>,
       quests: results[11] as List<Map<String, dynamic>>,

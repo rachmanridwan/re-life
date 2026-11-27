@@ -235,3 +235,59 @@ class DarkPrimaryButton extends StatelessWidget {
     );
   }
 }
+
+/// "Future You" speech bubble: a generic older self at level 99 (DECISIONS O5).
+class FutureYouBubble extends StatelessWidget {
+  const FutureYouBubble({super.key, required this.text, this.compact = false});
+  final String text;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: compact ? 40 : 44,
+          height: compact ? 40 : 44,
+          decoration: BoxDecoration(
+            color: const Color(0xFF1E1E36),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: ReColors.accent, width: 2),
+          ),
+          alignment: Alignment.center,
+          child: Text('99', style: ReText.mono(11, color: ReColors.darkIcon)),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Container(
+            padding: const EdgeInsets.all(14),
+            decoration: const BoxDecoration(
+              color: ReColors.darkRaised,
+              borderRadius: BorderRadius.only(
+                topLeft: Radius.circular(4),
+                topRight: Radius.circular(16),
+                bottomLeft: Radius.circular(16),
+                bottomRight: Radius.circular(16),
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Future You',
+                  style: ReText.ui(12, weight: 600, color: ReColors.darkMuted),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  text,
+                  style: ReText.ui(15, color: ReColors.darkText, height: 1.5),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
