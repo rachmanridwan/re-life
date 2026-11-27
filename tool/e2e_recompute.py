@@ -137,7 +137,7 @@ check("recompute is deterministic: v1 again gives the original AGI", abs(agi3["r
 
 # ---- atomic write -------------------------------------------------------------------------------------------
 n_before = len(rows("xp_ledger"))
-st, err = admin("POST", "/rest/v1/rpc/apply_projection", {"p_user": uid, "p_payload": {"rules_version": 1, "ledger": [{"skill_id": "no-such-skill", "day": "2026-11-01", "raw_xp": 0, "eff_xp": 0, "awarded_xp": 0, "ghost_xp": 0, "tier": "S", "counts_to_attr": False}], "skills": [], "character": {"total_xp": 0, "task_xp_today": 0, "level": 1, "rested_pool": 0}, "snapshots": []}})
+st, err = admin("POST", "/rest/v1/rpc/apply_projection", {"p_user": uid, "p_payload": {"rules_version": 1, "ledger": [{"skill_id": "no-such-skill", "day": "2026-11-01", "raw_xp": 0, "eff_xp": 0, "awarded_xp": 0, "ghost_xp": 0, "tier": "S", "counts_to_attr": False}], "skills": [], "character": {"total_xp": 0, "task_xp_today": 0, "level": 1, "rested_pool": 0, "level_floor_xp": 0, "next_level_xp": 2}, "snapshots": []}})
 check("a failing projection write is refused", st >= 400)
 check("and leaves the previous projection untouched (atomic)", len(rows("xp_ledger")) == n_before)
 st, _ = admin("POST", "/rest/v1/xp_ledger", {"user_id": uid, "skill_id": "running", "day": "2026-11-01", "rules_version": 1, "raw_xp": 5, "eff_xp": 5, "awarded_xp": 5, "ghost_xp": 0, "tier": "C", "counts_to_attr": False})

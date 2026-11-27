@@ -28,25 +28,85 @@ export function capabilityAgeWeight(ageDays: number, r: Rules): number {
   return 1 - t * (1 - a.min_weight);
 }
 
-/** Raw (undisplayed) value of a measured attribute. A missing capability counts as 0 and is flagged by the caller. */
-export function measuredRaw(code: 'STR' | 'AGI' | 'VIT', effortValue: number, capabilityPct: number | null, hasWearable: boolean, r: Rules): number {
+/** One weighted input of an attribute, on the 0-99 scale. `weight x value` is its contribution. */
+export interface Part {
+  key: string;
+  label: string;
+  weight: number;
+  value: number;
+}
+
+/** A signed correction applied after the weighted parts (credential bonus, wearable cap, clamp). */
+export interface Adjustment {
+  key: string;
+  label: string;
+  delta: number;
+}
+
+/** raw = sum(weight x value) + sum(delta), exactly: the Breakdown screen shows this arithmetic. */
+export interface Breakdown {
+  raw: number;
+  parts: Part[];
+  adjustments: Adjustment[];
+}
+
+const sumParts = (parts: Part[]) => parts.reduce((a, p) => a + p.weight * p.value, 0);
+
+/**
+ * Measured attribute (STR, AGI, VIT). A missing capability counts as 0 (Unrated, flagged by the
+ * caller). Without a wearable VIT is capped (`cap_without_wearable`), shown as its own adjustment.
+ */
+export function measuredBreakdown(code: 'STR' | 'AGI' | 'VIT', effortValue: number, capabilityPct: number | null, hasWearable: boolean, r: Rules): Breakdown {
   const m: MeasuredAttr = r.attributes.measured[code];
-  const cap = capabilityPct === null ? 0 : Math.min(capabilityPct, 99) / 100;
-  const raw = 99 * (m.w_cap * cap + m.w_eff * effortValue);
-  if (m.cap_without_wearable !== undefined && !hasWearable) return Math.min(raw, m.cap_without_wearable);
-  return raw;
+  const parts: Part[] = [
+    { key: 'capability', label: 'Capability', weight: m.w_cap, value: capabilityPct === null ? 0 : (Math.min(capabilityPct, 99) / 100) * 99 },
+    { key: 'effort', label: 'Effort, 90 days', weight: m.w_eff, value: 99 * effortValue },
+  ];
+  let raw = sumParts(parts);
+  const adjustments: Adjustment[] = [];
+  if (m.cap_without_wearable !== undefined && !hasWearable && raw > m.cap_without_wearable) {
+    adjustments.push({ key: 'wearable_cap', label: 'Capped without a wearable', delta: m.cap_without_wearable - raw });
+    raw = m.cap_without_wearable;
+  }
+  return { raw, parts, adjustments };
 }
 
-export function earnedRaw(code: 'INT' | 'DEX', effortValue: number, consistency: number, credentialBonus: number, r: Rules): number {
+export function earnedBreakdown(code: 'INT' | 'DEX', effortValue: number, consistency: number, credentialBonus: number, r: Rules): Breakdown {
   const e = r.attributes.earned[code];
-  const cap = r.attributes.credential_bonus.max_per_attribute;
-  return Math.min(99, 99 * (e.w_eff * effortValue + e.w_consistency * consistency) + Math.min(credentialBonus, cap));
+  const parts: Part[] = [
+    { key: 'effort', label: 'Effort, 90 days', weight: e.w_eff, value: 99 * effortValue },
+    { key: 'consistency', label: 'Consistency', weight: e.w_consistency, value: 99 * consistency },
+  ];
+  const adjustments: Adjustment[] = [];
+  let raw = sumParts(parts);
+  const bonus = Math.min(credentialBonus, r.attributes.credential_bonus.max_per_attribute);
+  if (bonus > 0) {
+    adjustments.push({ key: 'credential_bonus', label: 'Credentials', delta: bonus });
+    raw += bonus;
+  }
+  if (raw > 99) {
+    adjustments.push({ key: 'max', label: 'Maximum is 99', delta: 99 - raw });
+    raw = 99;
+  }
+  return { raw, parts, adjustments };
 }
 
-export function wilRaw(adherence: number, rhythm: number, r: Rules): number {
+export function wilBreakdown(adherence: number, rhythmValue: number, r: Rules): Breakdown {
   const w = r.attributes.WIL.ios;
-  return 99 * (w.adherence * adherence + w.rhythm * rhythm);
+  const parts: Part[] = [
+    { key: 'adherence', label: 'Habit adherence', weight: w.adherence, value: 99 * adherence },
+    { key: 'rhythm', label: 'Sleep rhythm', weight: w.rhythm, value: 99 * rhythmValue },
+  ];
+  return { raw: sumParts(parts), parts, adjustments: [] };
 }
+
+export const measuredRaw = (code: 'STR' | 'AGI' | 'VIT', effortValue: number, capabilityPct: number | null, hasWearable: boolean, r: Rules): number =>
+  measuredBreakdown(code, effortValue, capabilityPct, hasWearable, r).raw;
+
+export const earnedRaw = (code: 'INT' | 'DEX', effortValue: number, consistency: number, credentialBonus: number, r: Rules): number =>
+  earnedBreakdown(code, effortValue, consistency, credentialBonus, r).raw;
+
+export const wilRaw = (adherence: number, rhythmValue: number, r: Rules): number => wilBreakdown(adherence, rhythmValue, r).raw;
 
 /** Rhythm 0..1 from the spread of sleep onset/wake times (minutes after midnight, circular-safe via caller). */
 export function rhythm(stddevMinutes: number, r: Rules): number {
