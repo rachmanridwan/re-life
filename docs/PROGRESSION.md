@@ -89,4 +89,4 @@ A regular user is Lv 96–99 after a year while AGI sits around 64. Day-0 attrib
 pip install numpy scipy
 python simulation/progression_sim.py
 ```
-Edit `SKILL_TARGETS`, `CHAR_TARGETS`, archetypes or decline constants at the top of the script. Results go to `simulation/results/`.
+Edit `SKILL_TARGETS`, `CHAR_TARGETS`, archetypes or decline constants at the top of the script. Results go to `simulation/results/`; the same run writes `simulation/golden/golden_v1.json`, which the rules engine is tested against (`node --test supabase/functions/_shared/engine/*.test.ts`). Commit the fixture whenever the script's numbers change.

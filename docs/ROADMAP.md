@@ -31,12 +31,26 @@ Each milestone ends with a demo build on TestFlight (from M3 on). A milestone is
 - Done, verified locally: schema + RLS (pgTAP), ingestion engine (26 node tests: tiers, normalization, dedupe, holds), `ingest` Edge Function with an end-to-end script (`tool/e2e_ingest.py`) that checks the acceptance rules: manual entry lands as tier C, non-whitelisted source is tier C, impossible pace is held, a duplicate workout is merged, clients cannot forge events, disconnecting deletes the source's events. App: email auth, Apple/Google (browser OAuth), consent, Welcome / Sign up / Log in / Equip gear / Import screens, HealthKit reader, chunked resumable history import and incremental sync, denied/empty-permission help. 48 app tests.
 - Not done: GitHub + WakaTime (+ Strava) connectors (need OAuth client IDs), native HealthKit background delivery, native VO2max / workout heart-rate read, Apple/Google provider setup in Supabase, any run on a physical iPhone with real Watch data. The "test account with Apple Watch data imports history" criterion therefore remains unverified.
 
+**Deferred to owner (decision #44):** placeholders exist, nothing more is built until the owner picks them up.
+- [ ] GitHub, WakaTime, Strava connectors (server-side OAuth; needs client IDs). App shows "Soon".
+- [ ] Native HealthKit background delivery (Swift observer queries). App syncs on open/manual for now.
+- [ ] Native reads the `health` package lacks: VO2max, workout average heart rate (feeds AGI capability and intensity).
+- [ ] Apple / Google sign-in provider setup in Supabase + redirect allow-list.
+- [ ] M1 acceptance "test account with Apple Watch data imports history" on a physical iPhone.
+
 ## M2 — Rules engine + progression (L)
 - TypeScript engine: XP formula, soft cap, skill/character curves, attribute formulas (measured + earned + WIL), decline (grace, max drop, floor), Inn, Rested XP, task XP cap.
 - Versioned rules; full recompute from ledger when version changes.
 - Daily pg_cron job; golden tests against `simulation/`.
 
 **Accept:** golden tests match simulation outputs within ±1 level/point; property test proves tier C never changes attributes; changing a weight in rules v2 and recomputing updates all projections.
+
+**Status (2026-11-27): engine and server side built and verified locally.**
+- Engine (`supabase/functions/_shared/engine/`): XP formula, soft cap, skill and character curves, measured / earned / WIL attributes, decline (grace, max drop, soft floor), Inn, newcomer boost, Rested XP pool, task XP cap, capability aging, explainable snapshots. Versioned rules with validation; deterministic full recompute.
+- Golden tests vs `simulation/` (levels exact; AGI within 1e-10, Inn 0.29, tolerance is +-1); property test: tier C never changes attributes, skills, levels or character level (40 seeded random cases, including held and merged-away events); a rules-v2 weight change recomputes projections. 68 engine tests.
+- Database: projection tables (RLS read-own, no client writes), atomic `apply_projection`, Inn limits from rules, pgTAP tests. `recompute` Edge Function (user / all / daily) and a 15-minute pg_cron job. `tool/e2e_recompute.py` proves the acceptance flow against the real local stack, including rules v2 recompute, rejection of an invalid rules version, atomic writes and daily idempotency.
+- Not in M2 (inputs are wired, tables arrive later): to-dos and habit checks (M4), credentials (v1.5), capability norm tables and Trial signals (M6), classes (M7). Cron needs the function URL and key in Vault when deployed.
+- **Needs owner decisions:** DECISIONS O15 to O20 (device bonus, Rested XP, HR zones and Rhythm, walking double count, sleep window, unrated). Defaults are neutral so the golden numbers do not move.
 
 ## M3 — Core screens (L)
 Status window, attribute breakdown, skill detail, activity log (filters, upgrade-with-proof), level-up modal, empty/loading/error/sync states.
