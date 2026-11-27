@@ -161,6 +161,52 @@ void main() {
   );
 
   test(
+    'the server is told to refresh once after a complete sync, never after a failed one',
+    () async {
+      final reader = FakeReader(
+        (from, to) => [
+          workout(
+            'w-${from.toIso8601String()}',
+            from.add(const Duration(hours: 6)),
+          ),
+        ],
+      );
+      final ok = FakeHealthBackend();
+      await service(
+        reader,
+        ok,
+        config: const HealthSyncConfig(historyDays: 90, chunkDays: 30),
+      ).importHistory().toList();
+      expect(ok.finishes, 1);
+
+      await db
+          .delete(db.localMeta)
+          .go(); // forget the cursor so this run starts from scratch
+      final broken = FakeHealthBackend()..failUploadAt = 1;
+      await expectLater(
+        service(
+          reader,
+          broken,
+          config: const HealthSyncConfig(historyDays: 90, chunkDays: 30),
+        ).importHistory().toList(),
+        throwsA(isA<IngestFailure>()),
+      );
+      expect(broken.finishes, 0);
+
+      final empty = FakeHealthBackend();
+      await service(
+        FakeReader((_, _) => const []),
+        empty,
+      ).importHistory().toList();
+      expect(
+        empty.finishes,
+        1,
+        reason: 'a sync with nothing new still refreshes the projection',
+      );
+    },
+  );
+
+  test(
     'nothing found yields received == 0 (drives the denied / empty help panel)',
     () async {
       final out = await service(

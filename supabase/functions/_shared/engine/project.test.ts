@@ -289,3 +289,25 @@ test('PROPERTY: tier C (self-reported) data never changes attributes, skill XP, 
     }
   }
 });
+
+// ---- tier C must not leak through shared aggregates (sleep nights, per-day caps) -------------
+
+test('LEAK: typed sleep in the same night does not lift the verified night over a threshold', () => {
+  const seg = (id: string, from: string, to: string, tier: Tier): EngineEvent => ({ id, kind: 'sleep', activity: 'sleep', start_at: from, end_at: to, quantity: {}, tier, hold_reason: null, merged: false });
+  const verifiedOnly = [seg('w', '2026-11-25T16:00:00Z', '2026-11-25T21:00:00Z', 'S')]; // 5 h of watch sleep
+  const withTyped = [...verifiedOnly, seg('t', '2026-11-25T21:30:00Z', '2026-11-26T04:30:00Z', 'C')]; // + 7 h typed in the same night
+  const a = project(base({ events: verifiedOnly }), rules);
+  const b = project(base({ events: withTyped }), rules);
+  assert.equal(xpOf(b, 'sleep')!.verified_xp, xpOf(a, 'sleep')!.verified_xp, 'verified sleep XP must not move');
+  assert.equal(xpOf(b, 'sleep')!.total_xp, xpOf(a, 'sleep')!.total_xp);
+  assert.ok(xpOf(b, 'sleep')!.ghost_xp > 0, 'the typed sleep still shows in the ghost bar');
+});
+
+test('LEAK: typed PRs/reviews do not use up the daily cap of verified ones', () => {
+  const pr = (id: string, hour: number, tier: Tier): EngineEvent => ({ id, kind: 'pr_merged', activity: 'programming', start_at: `2026-11-26T0${hour}:00:00Z`, end_at: `2026-11-26T0${hour}:05:00Z`, quantity: {}, tier, hold_reason: null, merged: false });
+  const real = [1, 2, 3].map((h) => pr(`r${h}`, h + 4, 'A'));
+  const typed = [1, 2, 3, 4, 5].map((h) => pr(`t${h}`, h > 3 ? h - 1 : h, 'C')); // earlier in the day than the real ones
+  const a = project(base({ events: real }), rules);
+  const b = project(base({ events: [...real, ...typed] }), rules);
+  assert.equal(xpOf(b, 'programming')!.verified_xp, xpOf(a, 'programming')!.verified_xp);
+});

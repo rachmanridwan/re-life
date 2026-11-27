@@ -198,6 +198,8 @@ grant execute on function public.apply_projection(uuid, jsonb) to service_role;
 -- URL and service key are stored in Vault:
 --   select vault.create_secret('https://<project>.supabase.co/functions/v1', 'relife_functions_url');
 --   select vault.create_secret('<service role key>', 'relife_service_key');
+-- The key MUST be the project's service-role key: the function compares the caller's key with its own
+-- SUPABASE_SERVICE_ROLE_KEY and answers 403 to anything else (the job then fails silently).
 create function public.invoke_daily_recompute() returns void language plpgsql security definer set search_path = public as $$
 declare
   url text;

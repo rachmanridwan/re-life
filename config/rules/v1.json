@@ -116,7 +116,11 @@
         "w_consistency": 0.25,
         "E_ref": 8000
       },
-      "consistency_min_minutes_per_day": 15
+      "consistency_min_minutes_per_day": 15,
+      "event_equivalent_minutes": {
+        "pr_merged": 15,
+        "review": 15
+      }
     },
     "WIL": {
       "ios": {
@@ -142,14 +146,16 @@
     },
     "recompute_local_time": "04:00",
     "rhythm": {
-      "max_stddev_minutes": 120
+      "max_stddev_minutes": 120,
+      "min_nights": 3
     }
   },
   "decline": {
     "grace_days": 7,
     "max_drop_per_7_days": 2,
     "floor_ratio_of_peak": 0.6,
-    "floor_includes_day0": true
+    "floor_includes_day0": true,
+    "at_risk_days": 3
   },
   "inn": {
     "days_per_rolling_year": 30,
@@ -272,6 +278,7 @@
     "walking_workouts_earn_minute_xp": false
   },
   "sleep": {
-    "target_window_required": false
+    "target_window_required": false,
+    "night_boundary_hours": 12
   }
 }

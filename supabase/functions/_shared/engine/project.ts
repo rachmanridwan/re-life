@@ -149,12 +149,17 @@ function minutesOf(e: EngineEvent): number {
   return num(e.quantity.duration_min) ?? Math.max(0, (Date.parse(e.end_at) - Date.parse(e.start_at)) / 60_000);
 }
 
-/** Sleep segments of one night are credited together (XP depends on the night's total), then split back by minutes. */
+/**
+ * Sleep segments of one night are credited together (XP depends on the night's total), then split
+ * back by minutes. Verified and self-reported segments form SEPARATE totals: typed sleep must never
+ * lift a verified night over a threshold (AGENTS.md rule 1).
+ */
 function sleepCandidates(events: EngineEvent[], r: Rules, tz: string): Candidate[] {
+  const earns = (e: EngineEvent) => r.tiers[e.tier].xp_weight > 0;
   const nights = new Map<string, EngineEvent[]>();
   for (const e of events) {
-    // A night belongs to the evening it started in: shift back 12 h so 23:00 and 03:00 share a key.
-    const key = localDay(new Date(Date.parse(e.start_at) - 12 * 3_600_000).toISOString(), tz);
+    // A night belongs to the evening it started in: shifting back `night_boundary_hours` puts 23:00 and 03:00 under one key.
+    const key = `${earns(e) ? 'v' : 'g'}|${localDay(new Date(Date.parse(e.start_at) - r.sleep.night_boundary_hours * 3_600_000).toISOString(), tz)}`;
     (nights.get(key) ?? nights.set(key, []).get(key)!).push(e);
   }
   const out: Candidate[] = [];
@@ -176,7 +181,9 @@ function candidates(inp: EngineInput, r: Rules): Candidate[] {
   const live = inp.events.filter((e) => !e.merged && e.hold_reason === null && e.activity !== null);
   const out: Candidate[] = [];
   const perDay = new Map<string, number>();
-  const capped = (key: string, max: number): boolean => {
+  // Per-day caps (PRs, reviews) only count events that can earn XP, so a typed entry cannot use up a real one's slot.
+  const capped = (key: string, max: number, tier: Tier): boolean => {
+    if (r.tiers[tier].xp_weight <= 0) return false;
     const n = perDay.get(key) ?? 0;
     perDay.set(key, n + 1);
     return n >= max;
@@ -206,14 +213,14 @@ function candidates(inp: EngineInput, r: Rules): Candidate[] {
         break;
       }
       case 'pr_merged': {
-        if (capped(`pr|${day}`, r.non_minute_xp.github_pr_max_per_day)) break;
+        if (capped(`pr|${day}`, r.non_minute_xp.github_pr_max_per_day, e.tier)) break;
         const bonus = e.quantity.reviewed_by_other === true ? r.non_minute_xp.github_pr_reviewed_bonus : 0;
-        out.push({ event_id: e.id, task_id: null, skill, day, base: r.non_minute_xp.github_pr_merged + bonus, tier: e.tier, reviewed, minutes: 15 });
+        out.push({ event_id: e.id, task_id: null, skill, day, base: r.non_minute_xp.github_pr_merged + bonus, tier: e.tier, reviewed, minutes: r.attributes.earned.event_equivalent_minutes.pr_merged });
         break;
       }
       case 'review': {
-        if (capped(`rev|${day}`, r.non_minute_xp.github_review_max_per_day)) break;
-        out.push({ event_id: e.id, task_id: null, skill, day, base: r.non_minute_xp.github_review_given, tier: e.tier, reviewed, minutes: 15 });
+        if (capped(`rev|${day}`, r.non_minute_xp.github_review_max_per_day, e.tier)) break;
+        out.push({ event_id: e.id, task_id: null, skill, day, base: r.non_minute_xp.github_review_given, tier: e.tier, reviewed, minutes: r.attributes.earned.event_equivalent_minutes.review });
         break;
       }
       case 'trial':
@@ -277,11 +284,13 @@ export function project(inp: EngineInput, r: Rules): Projection {
   const grants = [...inp.restedGrants].sort((a, b) => a.at.localeCompare(b.at));
   let pool = 0;
   let grantIdx = 0;
-  const days = [...new Set(rows.map((x) => x.day))].sort();
+  const byDay = new Map<string, LedgerRow[]>();
+  for (const row of rows) (byDay.get(row.day) ?? byDay.set(row.day, []).get(row.day)!).push(row);
+  const days = [...byDay.keys()].sort();
   for (const day of days) {
     while (grantIdx < grants.length && localDay(grants[grantIdx].at, inp.tz) <= day) pool += grants[grantIdx++].xp;
     const newcomer = prologueDay !== null && dayNumber(day) >= dayNumber(prologueDay) && dayNumber(day) < dayNumber(prologueDay) + r.newcomer_boost.duration_days;
-    for (const row of rows.filter((x) => x.day === day)) {
+    for (const row of byDay.get(day)!) {
       let mult = 1;
       if (newcomer && r.newcomer_boost.multiplier >= r.rested_xp.multiplier) mult = r.newcomer_boost.multiplier;
       else if (pool > 0 && r.rested_xp.multiplier > 1) {
@@ -375,7 +384,11 @@ function snapshotsFor(inp: EngineInput, r: Rules, rows: LedgerRow[], cands: Cand
     if (h.passed) c.passed += 1;
     checks.set(i, c);
   }
-  const sleepSegs = inp.events.filter((e) => e.kind === 'sleep' && !e.merged && e.hold_reason === null && countsToAttributes(e.tier, r));
+  const nights = sleepNights(inp.events.filter((e) => e.kind === 'sleep' && !e.merged && e.hold_reason === null && countsToAttributes(e.tier, r)), inp.tz, r);
+  // "Day N" everywhere below means the USER's local calendar day, not UTC.
+  const localDayNum = (iso: string) => dayNumber(localDay(iso, inp.tz));
+  const signalDay = new Map<string, number>(inp.signals.map((s) => [s.id, localDayNum(s.measured_at)]));
+  const credentialDay = new Map<string, number>(inp.credentials.map((c) => [c.id, localDayNum(c.verified_at)]));
 
   const signalsBy = new Map<string, CapabilitySignal[]>();
   for (const s of [...inp.signals].sort((a, b) => a.measured_at.localeCompare(b.measured_at))) {
@@ -391,7 +404,7 @@ function snapshotsFor(inp: EngineInput, r: Rules, rows: LedgerRow[], cands: Cand
 
   for (let i = 0; i < n; i++) {
     const date = dayString(start + i);
-    const dayEndMs = Date.parse(`${date}T23:59:59Z`);
+    const dayNum = start + i;
     for (const attr of ATTRS) {
       const xp = attrXp.get(attr)!;
       let eff: number | null = null;
@@ -403,11 +416,11 @@ function snapshotsFor(inp: EngineInput, r: Rules, rows: LedgerRow[], cands: Cand
       let floorApplies = true;
 
       if (attr === 'STR' || attr === 'AGI' || attr === 'VIT') {
-        eff = effort(xp.slice(0, i + 1), r.attributes.measured[attr].E_ref, r);
-        const sigs = (signalsBy.get(attr) ?? []).filter((s) => Date.parse(s.measured_at) <= dayEndMs);
+        eff = effort(xp, r.attributes.measured[attr].E_ref, r, i + 1);
+        const sigs = (signalsBy.get(attr) ?? []).filter((s) => signalDay.get(s.id)! <= dayNum);
         const latest = sigs[sigs.length - 1];
         if (latest) {
-          const ageDays = Math.max(0, (dayEndMs - Date.parse(latest.measured_at)) / DAY_MS);
+          const ageDays = Math.max(0, dayNum - signalDay.get(latest.id)!);
           const wAge = capabilityAgeWeight(ageDays, r);
           capPct = latest.percentile * wAge;
           capInfo = { signal_id: latest.id, percentile: latest.percentile, age_days: Math.floor(ageDays), age_weight: wAge };
@@ -416,16 +429,16 @@ function snapshotsFor(inp: EngineInput, r: Rules, rows: LedgerRow[], cands: Cand
         } else unrated = true;
         rawVal = measuredRaw(attr, eff, capPct, inp.hasWearable, r);
       } else if (attr === 'INT' || attr === 'DEX') {
-        eff = effort(xp.slice(0, i + 1), r.attributes.earned[attr].E_ref, r);
+        eff = effort(xp, r.attributes.earned[attr].E_ref, r, i + 1);
         const skillsOf = Object.entries(r.skill_attribute_weights).filter(([, w]) => (w[attr] ?? 0) > 0).map(([s]) => s);
         let activeDays = 0;
         for (let k = Math.max(0, i - window + 1); k <= i; k++) {
           if (skillsOf.reduce((a, s) => a + (minutes.get(s)?.[k] ?? 0), 0) >= minMin) activeDays++;
         }
         const bonus = inp.credentials
-          .filter((c) => c.attr === attr && Date.parse(c.verified_at) <= dayEndMs)
+          .filter((c) => c.attr === attr && credentialDay.get(c.id)! <= dayNum)
           .reduce((a, c) => {
-            const months = (dayEndMs - Date.parse(c.verified_at)) / (DAY_MS * 30.4375);
+            const months = (dayNum - credentialDay.get(c.id)!) / 30.4375;
             const aged = months > r.attributes.credential_bonus.full_months ? r.attributes.credential_bonus.after_ratio : 1;
             return a + c.points * aged * (c.photo_unreviewed ? r.attributes.credential_bonus.photo_ratio_before_review : 1);
           }, 0);
@@ -442,10 +455,10 @@ function snapshotsFor(inp: EngineInput, r: Rules, rows: LedgerRow[], cands: Cand
           }
         }
         const adherence = total > 0 ? passed / total : 0;
-        const lo = dayEndMs - window * DAY_MS;
-        const night = sleepSegs.filter((e) => Date.parse(e.end_at) > lo && Date.parse(e.end_at) <= dayEndMs);
-        const rh = night.length >= 3 ? rhythm(sleepRegularityMinutes(night, inp.tz), r) : 0; // needs a few nights to mean anything
-        unrated = total === 0 && night.length < 3;
+        const inWindow = nights.filter((nt) => nt.wakeDay > dayNum - window && nt.wakeDay <= dayNum);
+        const enough = inWindow.length >= r.attributes.rhythm.min_nights; // a few nights are needed to mean anything
+        const rh = enough ? rhythm(sleepRegularityMinutes(inWindow), r) : 0;
+        unrated = total === 0 && !enough;
         rawVal = wilRaw(adherence, rh, r);
         active = (checks.get(i)?.passed ?? 0) > 0;
       }
@@ -482,26 +495,35 @@ function snapshotsFor(inp: EngineInput, r: Rules, rows: LedgerRow[], cands: Cand
   return out;
 }
 
-/**
- * Standard deviation (minutes) of sleep onset and wake times, one onset/wake pair per night
- * (stage segments of a night are grouped), treating clock times circularly around midnight.
- */
-function sleepRegularityMinutes(segs: EngineEvent[], tz: string): number {
-  const nights = new Map<string, { start: number; end: number }>();
+interface Night {
+  wakeDay: number; // local day number of the wake-up
+  onset: number; // minutes after local midnight
+  wake: number;
+}
+
+/** One entry per night (stage segments grouped by the evening they started), computed once per projection. */
+function sleepNights(segs: EngineEvent[], tz: string, r: Rules): Night[] {
+  const groups = new Map<string, { start: number; end: number }>();
   for (const e of segs) {
-    const key = localDay(new Date(Date.parse(e.start_at) - 12 * 3_600_000).toISOString(), tz);
-    const n = nights.get(key) ?? { start: Infinity, end: -Infinity };
-    n.start = Math.min(n.start, Date.parse(e.start_at));
-    n.end = Math.max(n.end, Date.parse(e.end_at));
-    nights.set(key, n);
+    const key = localDay(new Date(Date.parse(e.start_at) - r.sleep.night_boundary_hours * 3_600_000).toISOString(), tz);
+    const g = groups.get(key) ?? { start: Infinity, end: -Infinity };
+    g.start = Math.min(g.start, Date.parse(e.start_at));
+    g.end = Math.max(g.end, Date.parse(e.end_at));
+    groups.set(key, g);
   }
-  const list = [...nights.values()];
-  if (list.length < 2) return 0;
   const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false });
   const mins = (ms: number) => {
     const [h, m] = fmt.format(new Date(ms)).split(':').map(Number);
     return (h % 24) * 60 + m;
   };
+  return [...groups.values()]
+    .map((g) => ({ wakeDay: dayNumber(localDay(new Date(g.end).toISOString(), tz)), onset: mins(g.start), wake: mins(g.end) }))
+    .sort((a, b) => a.wakeDay - b.wakeDay);
+}
+
+/** Std. dev. (minutes) of sleep onset and wake times, treating clock times circularly around midnight. */
+function sleepRegularityMinutes(nights: Night[]): number {
+  if (nights.length < 2) return 0;
   const circStd = (values: number[]): number => {
     const ang = values.map((v) => (v / 1440) * 2 * Math.PI);
     const c = ang.reduce((a, x) => a + Math.cos(x), 0) / ang.length;
@@ -509,5 +531,5 @@ function sleepRegularityMinutes(segs: EngineEvent[], tz: string): number {
     const rLen = Math.min(1, Math.sqrt(c * c + s * s));
     return (Math.sqrt(-2 * Math.log(Math.max(rLen, 1e-12))) / (2 * Math.PI)) * 1440;
   };
-  return (circStd(list.map((n) => mins(n.start))) + circStd(list.map((n) => mins(n.end)))) / 2;
+  return (circStd(nights.map((n) => n.onset)) + circStd(nights.map((n) => n.wake))) / 2;
 }

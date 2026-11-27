@@ -56,6 +56,7 @@ export interface WorkoutMap {
 
 /** The subset of rules v1 the ingestion engine reads. All values come from config. */
 export interface IngestRules {
+  tiers: Record<Tier, { xp_weight: number }>;
   dedupe: { min_overlap: number };
   plausibility_holds: {
     steps_per_day_max: number;

@@ -256,3 +256,48 @@ test('merged duplicates do not double count toward a hold', () => {
 test('refOf is source:external_id', () => {
   assert.equal(refOf({ source_kind: 'github', external_id: 'pr-1' }), 'github:pr-1');
 });
+
+// ---- tier C must not influence holds or merges of verified events ---------------------------
+
+test('LEAK: typed steps and hours do not trigger holds on verified events', () => {
+  const steps = (id: string, n: number, bundle: string, manual = false) => ev({ external_id: id, kind: 'steps', activity: 'walking', start_at: '2026-11-20T01:00:00Z', end_at: '2026-11-20T10:00:00Z', quantity: { steps: n }, was_user_entered: manual, source_bundle: bundle });
+  const real = ingest([steps('real', 20000, WATCH)], [], cfg, TZ).events[0];
+  assert.equal(real.hold_reason, null);
+  const mixed = ingest([steps('real', 20000, WATCH), steps('typed', 55000, WATCH, true)], [], cfg, TZ).events.find((e) => e.external_id === 'real')!;
+  assert.equal(mixed.hold_reason, null, 'typed steps must not push a verified day over the limit');
+
+  const lift = (id: string, h: number, manual: boolean) => ev({ external_id: id, activity: 'strength', start_at: `2026-11-21T0${h}:00:00Z`, end_at: `2026-11-21T0${h + 1}:00:00Z`, quantity: {}, was_user_entered: manual });
+  const typedLong = ev({ external_id: 'typed11h', activity: 'strength', start_at: '2026-11-21T12:00:00Z', end_at: '2026-11-21T23:00:00Z', quantity: {}, was_user_entered: true });
+  const r = ingest([lift('a', 1, false), lift('b', 3, false), typedLong], [], cfg, TZ);
+  assert.equal(r.events.find((e) => e.external_id === 'a')!.hold_reason, null);
+  assert.equal(r.events.find((e) => e.external_id === 'b')!.hold_reason, null);
+});
+
+test('PROPERTY: adding tier-C raw points never changes the verified events\' holds or links', () => {
+  const rand = (() => { let s = 7; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); })();
+  const acts = ['running', 'cycling', 'strength', 'walking', 'yoga'];
+  for (let round = 0; round < 60; round++) {
+    const verified: RawEvent[] = [];
+    for (let i = 0; i < 6; i++) {
+      const day = 10 + Math.floor(rand() * 5);
+      const hour = Math.floor(rand() * 20);
+      const mins = 20 + Math.floor(rand() * 180);
+      const start = new Date(Date.UTC(2026, 10, day, hour)).toISOString();
+      verified.push(ev({ external_id: `v${i}`, activity: acts[Math.floor(rand() * acts.length)], start_at: start, end_at: new Date(Date.parse(start) + mins * 60_000).toISOString(), quantity: { duration_min: mins, distance_km: rand() * 10 } }));
+    }
+    const typed: RawEvent[] = [];
+    for (let i = 0; i < 8; i++) {
+      const day = 10 + Math.floor(rand() * 5);
+      const hour = Math.floor(rand() * 20);
+      const mins = 30 + Math.floor(rand() * 700);
+      const start = new Date(Date.UTC(2026, 10, day, hour)).toISOString();
+      const steps = rand() < 0.4;
+      typed.push(ev({ external_id: `t${i}`, was_user_entered: true, kind: steps ? 'steps' : 'workout', activity: steps ? 'walking' : acts[Math.floor(rand() * acts.length)], start_at: start, end_at: new Date(Date.parse(start) + mins * 60_000).toISOString(), quantity: steps ? { steps: 90000 } : { duration_min: mins, distance_km: 90, claimed_zone: 5 } }));
+    }
+    const a = ingest(verified, [], cfg, TZ);
+    const b = ingest([...verified, ...typed], [], cfg, TZ);
+    const pick = (r: typeof a) => r.events.filter((e) => e.external_id.startsWith('v')).map((e) => [e.external_id, e.tier, e.hold_reason]);
+    assert.deepEqual(pick(b), pick(a), `round ${round}: verified holds changed`);
+    assert.deepEqual(b.links.filter((l) => l.merged_into.startsWith('healthkit:v') && l.event.startsWith('healthkit:v')), a.links, `round ${round}: verified merges changed`);
+  }
+});
