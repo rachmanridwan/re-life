@@ -1,4 +1,6 @@
 // Shared by the `recompute` and `ingest` Edge Functions: rebuild one user's projection.
+import { automate } from './engine/automation.ts';
+import type { HabitDef, QuestRow, TodoRow } from './engine/automation.ts';
 import { localDay } from './engine/holds.ts';
 import { project } from './engine/project.ts';
 import type { EngineEvent, EngineInput } from './engine/project.ts';
@@ -59,11 +61,20 @@ export async function recomputeUser(db: Db, rules: Rules, u: UserRef, now: Date,
       .order('id')
       .range(a, b),
   );
-  const [signals, inn, grants, { data: state }] = await Promise.all([
+  const today = localDay(now.toISOString(), u.tz);
+  const since14 = new Date(now.getTime() - 14 * 86_400_000).toISOString().slice(0, 10);
+  const [signals, inn, grants, { data: state }, habits, checks, todos, quests, { data: profile }, { data: lastAttrs }, { data: skillRows }] = await Promise.all([
     readAll<Record<string, unknown>>((a, b) => db.from('capability_signals').select('id, attr, kind, value, percentile, measured_at').eq('user_id', u.id).order('id').range(a, b)),
     readAll<Record<string, unknown>>((a, b) => db.from('inn_stays').select('id, start_date, end_date').eq('user_id', u.id).order('id').range(a, b)),
-    readAll<Record<string, unknown>>((a, b) => db.from('rested_grants').select('id, at, xp').eq('user_id', u.id).order('id').range(a, b)),
+    readAll<Record<string, unknown>>((a, b) => db.from('rested_grants').select('id, at, xp, quest_id').eq('user_id', u.id).order('id').range(a, b)),
     db.from('projection_state').select('prologue_completed_at').eq('user_id', u.id).maybeSingle(),
+    readAll<Record<string, unknown>>((a, b) => db.from('habits').select('id, name, verified, rule, weekdays, created_on, archived_at').eq('user_id', u.id).order('id').range(a, b)),
+    readAll<Record<string, unknown>>((a, b) => db.from('habit_checks').select('habit_id, date, passed').eq('user_id', u.id).eq('source', 'auto').order('date').order('habit_id').range(a, b)),
+    readAll<Record<string, unknown>>((a, b) => db.from('todos').select('id, kind, size, category, skill_id, link_rule, created_at, done_at, closed_by_event_id').eq('user_id', u.id).order('id').range(a, b)),
+    readAll<Record<string, unknown>>((a, b) => db.from('quests').select('*').eq('user_id', u.id).gte('period_end', since14).order('id').range(a, b)),
+    db.from('profiles').select('focus_goals').eq('id', u.id).maybeSingle(),
+    db.from('attribute_snapshots').select('attr, shown, date').eq('user_id', u.id).order('date', { ascending: false }).limit(6),
+    db.from('skills').select('id, name'),
   ]);
 
   const engineEvents: EngineEvent[] = events.map((e) => ({
@@ -84,17 +95,54 @@ export async function recomputeUser(db: Db, rules: Rules, u: UserRef, now: Date,
     (e) => e.kind === 'metric' && e.tier === 'S' && Date.parse(e.end_at) >= since && ['RESTING_HEART_RATE', 'HEART_RATE_VARIABILITY_SDNN'].includes(String(e.quantity.metric)),
   );
 
+  const attrShown: Record<string, number> = {};
+  const seen = new Set<string>();
+  for (const r of (lastAttrs ?? []) as { attr: string; shown: number }[]) {
+    if (!seen.has(r.attr)) {
+      seen.add(r.attr);
+      attrShown[r.attr] = r.shown;
+    }
+  }
+  const auto = automate(
+    {
+      tz: u.tz,
+      today,
+      events: engineEvents,
+      habits: habits.map((h) => ({ id: h.id as string, name: h.name as string, verified: h.verified as boolean, rule: h.rule as HabitDef['rule'], weekdays: h.weekdays as number[], created_on: h.created_on as string, archived: h.archived_at != null })),
+      storedChecks: checks as unknown as { habit_id: string; date: string; passed: boolean }[],
+      todos: todos as unknown as TodoRow[],
+      quests: quests as unknown as QuestRow[],
+      attrShown,
+      focusGoals: ((profile?.focus_goals as string[] | null) ?? []),
+      skillNames: Object.fromEntries((skillRows ?? []).map((s: { id: string; name: string }) => [s.id, s.name])),
+    },
+    rules,
+  );
+
+  // Done tasks feed the engine: ticked plain tasks, plus linked tasks this pass just closed.
+  const closure = new Map(auto.closures.map((c) => [c.todo_id, c]));
+  const tasks = (todos as unknown as TodoRow[])
+    .map((t) => ({ t, c: closure.get(t.id) }))
+    .filter(({ t, c }) => t.done_at !== null || c !== undefined)
+    .map(({ t, c }) => ({ id: t.id, completed_at: (c?.done_at ?? t.done_at)!, kind: t.kind, size: t.size, skill_id: c?.skill_id ?? t.skill_id }));
+  // Grants already stored count once; new ones (first completion of a quest) are added.
+  const storedQuestGrants = new Set((grants as { quest_id: string | null }[]).map((g) => g.quest_id).filter(Boolean));
+  const restedGrants = [
+    ...(grants as { at: string; xp: number }[]).map((g) => ({ at: g.at, xp: g.xp })),
+    ...auto.restedGrants.filter((g) => !storedQuestGrants.has(g.quest_id)).map((g) => ({ at: g.at, xp: g.xp })),
+  ];
+
   const input: EngineInput = {
     tz: u.tz,
-    today: localDay(now.toISOString(), u.tz),
+    today,
     birthYear: u.birth_year,
     events: engineEvents,
     signals: signals as unknown as EngineInput['signals'],
-    tasks: [], // TODO(M4): to-dos table
+    tasks,
     innStays: inn as unknown as EngineInput['innStays'],
     prologueCompletedAt: (state?.prologue_completed_at as string | null) ?? null,
-    restedGrants: grants as unknown as EngineInput['restedGrants'],
-    habitChecks: [], // TODO(M4): habit checks
+    restedGrants,
+    habitChecks: auto.verifiedChecks.map((c) => ({ date: c.date, passed: c.passed })),
     credentials: [], // TODO(v1.5): credential vault
     hasWearable,
   };
@@ -102,7 +150,14 @@ export async function recomputeUser(db: Db, rules: Rules, u: UserRef, now: Date,
   const p = project(input, rules);
   const { error } = await db.rpc('apply_projection', {
     p_user: u.id,
-    p_payload: { rules_version: rules.version, ledger: p.ledger, skills: p.skills, character: p.character, snapshots: p.snapshots },
+    p_payload: {
+      rules_version: rules.version,
+      ledger: p.ledger,
+      skills: p.skills,
+      character: p.character,
+      snapshots: p.snapshots,
+      automation: { habit_checks: auto.habitChecks, new_quests: auto.newQuests, quest_updates: auto.questUpdates, closures: auto.closures, rested: auto.restedGrants },
+    },
   });
   if (error) throw new Error('write_failed');
 

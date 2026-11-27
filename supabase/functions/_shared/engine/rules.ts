@@ -73,6 +73,32 @@ export interface Rules {
   newcomer_boost: { multiplier: number; duration_days: number };
   rested_xp: { multiplier: number };
   skill_attribute_weights: Record<string, Partial<Record<AttrCode, number>>>;
+  quests: {
+    daily_count: number;
+    weekly_count: number;
+    history_days: number;
+    steps_target_ratio_of_14d_median: number;
+    steps_target_cap: number;
+    steps_round_to: number;
+    default_steps_target: number;
+    minutes_target_ratio: number;
+    minutes_round_to: number;
+    min_minutes: number;
+    default_minutes: number;
+    easy_win_min_rate: number;
+    sleep_hours_target: number;
+    weekly_active_days_default: number;
+    weekly_active_days_min: number;
+    weekly_active_days_max: number;
+    weekly_minutes_default: number;
+    weekly_minutes_cap: number;
+    active_day_min_minutes: number;
+    focus_quests: Record<AttrCode, { skill?: string; type?: string }>;
+    rested_xp: { daily: number; weekly: number };
+  };
+  habits: { late_sync_days: number; history_days: number };
+  todo_categories: Record<string, string[]>;
+  todo_link_kinds: string[];
 }
 
 /** Throws with every problem found, so a bad rules version never reaches a recompute. */
@@ -92,5 +118,9 @@ export function validateRules(r: Rules, skillIds: string[]): void {
   }
   if (r.tiers.C.xp_weight !== 0 || r.tiers.C.counts_to_attributes) problems.push('tier C must weigh 0 and never count toward attributes (AGENTS rule 1)');
   if (r.rested_xp.multiplier < 1) problems.push('rested_xp.multiplier must be >= 1');
+  for (const [cat, list] of Object.entries(r.todo_categories)) {
+    for (const id of list) if (!ids.has(id)) problems.push(`todo_categories.${cat}: unknown skill '${id}'`);
+  }
+  if (r.quests.daily_count < 1 || r.quests.weekly_count < 1) problems.push('quests: counts must be at least 1');
   if (problems.length) throw new Error(`Invalid rules v${r.version}:\n- ${problems.join('\n- ')}`);
 }
