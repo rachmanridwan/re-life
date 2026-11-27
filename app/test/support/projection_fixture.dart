@@ -35,6 +35,10 @@ RemoteProjection sampleRemote({
     sources: _rows(j['sources']),
     events: _rows(j['events']),
     ledger: _rows(j['xp_ledger']),
+    habits: _rows(j['habits'] ?? []),
+    habitChecks: _rows(j['habit_checks'] ?? []),
+    quests: _rows(j['quests'] ?? []),
+    todos: _rows(j['todos'] ?? []),
   );
 }
 

@@ -142,6 +142,63 @@ class CachedLedger extends Table {
   RealColumn get ghostXp => real()();
 }
 
+class CachedHabits extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  BoolColumn get verified => boolean()();
+  TextColumn get ruleJson => text().nullable()();
+  TextColumn get weekdaysJson => text()();
+  TextColumn get createdOn => text()();
+  BoolColumn get archived => boolean()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class CachedHabitChecks extends Table {
+  TextColumn get habitId => text()();
+  TextColumn get date => text()();
+  BoolColumn get passed => boolean()();
+  TextColumn get source => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {habitId, date};
+}
+
+class CachedQuests extends Table {
+  TextColumn get id => text()();
+  TextColumn get scope => text()();
+  TextColumn get periodStart => text()();
+  TextColumn get periodEnd => text()();
+  IntColumn get slot => integer()();
+  TextColumn get type => text()();
+  TextColumn get title => text()();
+  TextColumn get paramsJson => text()();
+  RealColumn get target => real()();
+  RealColumn get progress => real()();
+  TextColumn get status => text()();
+  TextColumn get completedOn => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class CachedTodos extends Table {
+  TextColumn get id => text()();
+  TextColumn get title => text()();
+  TextColumn get category => text()();
+  TextColumn get size => text()();
+  TextColumn get kind => text()();
+  TextColumn get skillId => text().nullable()();
+  TextColumn get linkRuleJson => text().nullable()();
+  TextColumn get dueOn => text().nullable()();
+  TextColumn get doneAt => text().nullable()();
+  TextColumn get createdAt => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
 @DriftDatabase(
   tables: [
     LocalMeta,
@@ -154,6 +211,10 @@ class CachedLedger extends Table {
     CachedSources,
     CachedEvents,
     CachedLedger,
+    CachedHabits,
+    CachedHabitChecks,
+    CachedQuests,
+    CachedTodos,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -171,7 +232,7 @@ class AppDatabase extends _$AppDatabase {
   );
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -188,6 +249,16 @@ class AppDatabase extends _$AppDatabase {
           cachedSources,
           cachedEvents,
           cachedLedger,
+        ]) {
+          await m.createTable(t);
+        }
+      }
+      if (from < 3) {
+        for (final TableInfo<Table, dynamic> t in <TableInfo<Table, dynamic>>[
+          cachedHabits,
+          cachedHabitChecks,
+          cachedQuests,
+          cachedTodos,
         ]) {
           await m.createTable(t);
         }

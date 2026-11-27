@@ -68,6 +68,12 @@ Quest generation + auto-completion, verified/manual habits, WIL adherence, to-do
 
 **Accept:** a verified sleep habit checks itself next morning; a plain to-do adds task XP but no attribute change; a linked GitHub task closes on merge.
 
+**Status (2026-11-27): built; verified.**
+- Engine: verified habit checks, quest planning and progress, linked-task closure, Rested grants; 21 new engine tests including a property that self-reported events never change any of it.
+- Server: habits, checks, quests and to-dos with RLS and guard triggers; automation stored atomically with the projection; `refresh` function. `tool/e2e_m4.py` (38 checks) proves the three acceptance criteria: a verified sleep habit checks itself the next morning (WIL adherence rises), a plain L to-do adds exactly 50 task XP with no skill or attribute change, a linked task closes when a verified PR arrives and awards its size bonus; plus the forgery attempts.
+- App: Quests tab (Quests / Habits / To-do), New habit screen (only iOS-verifiable checks), add-to-do sheet, task XP bar on Status and in To-do; cache v3. 98 app tests.
+- Real GitHub closure waits for the deferred connector. Trial quests and focus-session habits are M6. Proof to-dos are not offered yet.
+
 ## M5 — Prologue + Training (M)
 Welcome, sign up/log in, create character, equip gear, history import moment, stat reveal, Prologue complete; Training hub (6 chapters, any order, skippable), coach marks, chapter checklists, rewards, instant placement results; First Quests; replay from Settings. All copy in string files (voice still open).
 

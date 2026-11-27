@@ -269,6 +269,26 @@ class _StatusScreenState extends ConsumerState<StatusScreen>
             value: c.progress,
             semanticLabel: 'Experience to next level',
           ),
+          const SizedBox(height: 10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('Task XP today', style: ReText.caption),
+              Text(
+                '${formatInt(c.taskXpToday)} / ${formatInt(d.rule(['task_xp', 'daily_cap'], 100))}',
+                style: ReText.mono(12, weight: 500, color: ReColors.muted),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          ReProgressBar(
+            value:
+                c.taskXpToday /
+                d.rule(['task_xp', 'daily_cap'], 100).toDouble(),
+            height: 4,
+            color: ReColors.ink,
+            semanticLabel: 'Task XP today',
+          ),
           if (restedOn) ...[
             const SizedBox(height: 6),
             Row(

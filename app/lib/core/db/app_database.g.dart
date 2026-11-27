@@ -4401,6 +4401,2105 @@ class CachedLedgerCompanion extends UpdateCompanion<CachedLedgerData> {
   }
 }
 
+class $CachedHabitsTable extends CachedHabits
+    with TableInfo<$CachedHabitsTable, CachedHabit> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CachedHabitsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _verifiedMeta = const VerificationMeta(
+    'verified',
+  );
+  @override
+  late final GeneratedColumn<bool> verified = GeneratedColumn<bool>(
+    'verified',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("verified" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _ruleJsonMeta = const VerificationMeta(
+    'ruleJson',
+  );
+  @override
+  late final GeneratedColumn<String> ruleJson = GeneratedColumn<String>(
+    'rule_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _weekdaysJsonMeta = const VerificationMeta(
+    'weekdaysJson',
+  );
+  @override
+  late final GeneratedColumn<String> weekdaysJson = GeneratedColumn<String>(
+    'weekdays_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdOnMeta = const VerificationMeta(
+    'createdOn',
+  );
+  @override
+  late final GeneratedColumn<String> createdOn = GeneratedColumn<String>(
+    'created_on',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _archivedMeta = const VerificationMeta(
+    'archived',
+  );
+  @override
+  late final GeneratedColumn<bool> archived = GeneratedColumn<bool>(
+    'archived',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("archived" IN (0, 1))',
+    ),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    verified,
+    ruleJson,
+    weekdaysJson,
+    createdOn,
+    archived,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cached_habits';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CachedHabit> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('verified')) {
+      context.handle(
+        _verifiedMeta,
+        verified.isAcceptableOrUnknown(data['verified']!, _verifiedMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_verifiedMeta);
+    }
+    if (data.containsKey('rule_json')) {
+      context.handle(
+        _ruleJsonMeta,
+        ruleJson.isAcceptableOrUnknown(data['rule_json']!, _ruleJsonMeta),
+      );
+    }
+    if (data.containsKey('weekdays_json')) {
+      context.handle(
+        _weekdaysJsonMeta,
+        weekdaysJson.isAcceptableOrUnknown(
+          data['weekdays_json']!,
+          _weekdaysJsonMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_weekdaysJsonMeta);
+    }
+    if (data.containsKey('created_on')) {
+      context.handle(
+        _createdOnMeta,
+        createdOn.isAcceptableOrUnknown(data['created_on']!, _createdOnMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdOnMeta);
+    }
+    if (data.containsKey('archived')) {
+      context.handle(
+        _archivedMeta,
+        archived.isAcceptableOrUnknown(data['archived']!, _archivedMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_archivedMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CachedHabit map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CachedHabit(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      verified: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}verified'],
+      )!,
+      ruleJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}rule_json'],
+      ),
+      weekdaysJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}weekdays_json'],
+      )!,
+      createdOn: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_on'],
+      )!,
+      archived: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}archived'],
+      )!,
+    );
+  }
+
+  @override
+  $CachedHabitsTable createAlias(String alias) {
+    return $CachedHabitsTable(attachedDatabase, alias);
+  }
+}
+
+class CachedHabit extends DataClass implements Insertable<CachedHabit> {
+  final String id;
+  final String name;
+  final bool verified;
+  final String? ruleJson;
+  final String weekdaysJson;
+  final String createdOn;
+  final bool archived;
+  const CachedHabit({
+    required this.id,
+    required this.name,
+    required this.verified,
+    this.ruleJson,
+    required this.weekdaysJson,
+    required this.createdOn,
+    required this.archived,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    map['verified'] = Variable<bool>(verified);
+    if (!nullToAbsent || ruleJson != null) {
+      map['rule_json'] = Variable<String>(ruleJson);
+    }
+    map['weekdays_json'] = Variable<String>(weekdaysJson);
+    map['created_on'] = Variable<String>(createdOn);
+    map['archived'] = Variable<bool>(archived);
+    return map;
+  }
+
+  CachedHabitsCompanion toCompanion(bool nullToAbsent) {
+    return CachedHabitsCompanion(
+      id: Value(id),
+      name: Value(name),
+      verified: Value(verified),
+      ruleJson: ruleJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ruleJson),
+      weekdaysJson: Value(weekdaysJson),
+      createdOn: Value(createdOn),
+      archived: Value(archived),
+    );
+  }
+
+  factory CachedHabit.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CachedHabit(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      verified: serializer.fromJson<bool>(json['verified']),
+      ruleJson: serializer.fromJson<String?>(json['ruleJson']),
+      weekdaysJson: serializer.fromJson<String>(json['weekdaysJson']),
+      createdOn: serializer.fromJson<String>(json['createdOn']),
+      archived: serializer.fromJson<bool>(json['archived']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'verified': serializer.toJson<bool>(verified),
+      'ruleJson': serializer.toJson<String?>(ruleJson),
+      'weekdaysJson': serializer.toJson<String>(weekdaysJson),
+      'createdOn': serializer.toJson<String>(createdOn),
+      'archived': serializer.toJson<bool>(archived),
+    };
+  }
+
+  CachedHabit copyWith({
+    String? id,
+    String? name,
+    bool? verified,
+    Value<String?> ruleJson = const Value.absent(),
+    String? weekdaysJson,
+    String? createdOn,
+    bool? archived,
+  }) => CachedHabit(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    verified: verified ?? this.verified,
+    ruleJson: ruleJson.present ? ruleJson.value : this.ruleJson,
+    weekdaysJson: weekdaysJson ?? this.weekdaysJson,
+    createdOn: createdOn ?? this.createdOn,
+    archived: archived ?? this.archived,
+  );
+  CachedHabit copyWithCompanion(CachedHabitsCompanion data) {
+    return CachedHabit(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      verified: data.verified.present ? data.verified.value : this.verified,
+      ruleJson: data.ruleJson.present ? data.ruleJson.value : this.ruleJson,
+      weekdaysJson: data.weekdaysJson.present
+          ? data.weekdaysJson.value
+          : this.weekdaysJson,
+      createdOn: data.createdOn.present ? data.createdOn.value : this.createdOn,
+      archived: data.archived.present ? data.archived.value : this.archived,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedHabit(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('verified: $verified, ')
+          ..write('ruleJson: $ruleJson, ')
+          ..write('weekdaysJson: $weekdaysJson, ')
+          ..write('createdOn: $createdOn, ')
+          ..write('archived: $archived')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    name,
+    verified,
+    ruleJson,
+    weekdaysJson,
+    createdOn,
+    archived,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CachedHabit &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.verified == this.verified &&
+          other.ruleJson == this.ruleJson &&
+          other.weekdaysJson == this.weekdaysJson &&
+          other.createdOn == this.createdOn &&
+          other.archived == this.archived);
+}
+
+class CachedHabitsCompanion extends UpdateCompanion<CachedHabit> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<bool> verified;
+  final Value<String?> ruleJson;
+  final Value<String> weekdaysJson;
+  final Value<String> createdOn;
+  final Value<bool> archived;
+  final Value<int> rowid;
+  const CachedHabitsCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.verified = const Value.absent(),
+    this.ruleJson = const Value.absent(),
+    this.weekdaysJson = const Value.absent(),
+    this.createdOn = const Value.absent(),
+    this.archived = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CachedHabitsCompanion.insert({
+    required String id,
+    required String name,
+    required bool verified,
+    this.ruleJson = const Value.absent(),
+    required String weekdaysJson,
+    required String createdOn,
+    required bool archived,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name),
+       verified = Value(verified),
+       weekdaysJson = Value(weekdaysJson),
+       createdOn = Value(createdOn),
+       archived = Value(archived);
+  static Insertable<CachedHabit> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<bool>? verified,
+    Expression<String>? ruleJson,
+    Expression<String>? weekdaysJson,
+    Expression<String>? createdOn,
+    Expression<bool>? archived,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (verified != null) 'verified': verified,
+      if (ruleJson != null) 'rule_json': ruleJson,
+      if (weekdaysJson != null) 'weekdays_json': weekdaysJson,
+      if (createdOn != null) 'created_on': createdOn,
+      if (archived != null) 'archived': archived,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CachedHabitsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<bool>? verified,
+    Value<String?>? ruleJson,
+    Value<String>? weekdaysJson,
+    Value<String>? createdOn,
+    Value<bool>? archived,
+    Value<int>? rowid,
+  }) {
+    return CachedHabitsCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      verified: verified ?? this.verified,
+      ruleJson: ruleJson ?? this.ruleJson,
+      weekdaysJson: weekdaysJson ?? this.weekdaysJson,
+      createdOn: createdOn ?? this.createdOn,
+      archived: archived ?? this.archived,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (verified.present) {
+      map['verified'] = Variable<bool>(verified.value);
+    }
+    if (ruleJson.present) {
+      map['rule_json'] = Variable<String>(ruleJson.value);
+    }
+    if (weekdaysJson.present) {
+      map['weekdays_json'] = Variable<String>(weekdaysJson.value);
+    }
+    if (createdOn.present) {
+      map['created_on'] = Variable<String>(createdOn.value);
+    }
+    if (archived.present) {
+      map['archived'] = Variable<bool>(archived.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedHabitsCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('verified: $verified, ')
+          ..write('ruleJson: $ruleJson, ')
+          ..write('weekdaysJson: $weekdaysJson, ')
+          ..write('createdOn: $createdOn, ')
+          ..write('archived: $archived, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CachedHabitChecksTable extends CachedHabitChecks
+    with TableInfo<$CachedHabitChecksTable, CachedHabitCheck> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CachedHabitChecksTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _habitIdMeta = const VerificationMeta(
+    'habitId',
+  );
+  @override
+  late final GeneratedColumn<String> habitId = GeneratedColumn<String>(
+    'habit_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dateMeta = const VerificationMeta('date');
+  @override
+  late final GeneratedColumn<String> date = GeneratedColumn<String>(
+    'date',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _passedMeta = const VerificationMeta('passed');
+  @override
+  late final GeneratedColumn<bool> passed = GeneratedColumn<bool>(
+    'passed',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("passed" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<String> source = GeneratedColumn<String>(
+    'source',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [habitId, date, passed, source];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cached_habit_checks';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CachedHabitCheck> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('habit_id')) {
+      context.handle(
+        _habitIdMeta,
+        habitId.isAcceptableOrUnknown(data['habit_id']!, _habitIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_habitIdMeta);
+    }
+    if (data.containsKey('date')) {
+      context.handle(
+        _dateMeta,
+        date.isAcceptableOrUnknown(data['date']!, _dateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dateMeta);
+    }
+    if (data.containsKey('passed')) {
+      context.handle(
+        _passedMeta,
+        passed.isAcceptableOrUnknown(data['passed']!, _passedMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_passedMeta);
+    }
+    if (data.containsKey('source')) {
+      context.handle(
+        _sourceMeta,
+        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {habitId, date};
+  @override
+  CachedHabitCheck map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CachedHabitCheck(
+      habitId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}habit_id'],
+      )!,
+      date: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}date'],
+      )!,
+      passed: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}passed'],
+      )!,
+      source: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source'],
+      )!,
+    );
+  }
+
+  @override
+  $CachedHabitChecksTable createAlias(String alias) {
+    return $CachedHabitChecksTable(attachedDatabase, alias);
+  }
+}
+
+class CachedHabitCheck extends DataClass
+    implements Insertable<CachedHabitCheck> {
+  final String habitId;
+  final String date;
+  final bool passed;
+  final String source;
+  const CachedHabitCheck({
+    required this.habitId,
+    required this.date,
+    required this.passed,
+    required this.source,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['habit_id'] = Variable<String>(habitId);
+    map['date'] = Variable<String>(date);
+    map['passed'] = Variable<bool>(passed);
+    map['source'] = Variable<String>(source);
+    return map;
+  }
+
+  CachedHabitChecksCompanion toCompanion(bool nullToAbsent) {
+    return CachedHabitChecksCompanion(
+      habitId: Value(habitId),
+      date: Value(date),
+      passed: Value(passed),
+      source: Value(source),
+    );
+  }
+
+  factory CachedHabitCheck.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CachedHabitCheck(
+      habitId: serializer.fromJson<String>(json['habitId']),
+      date: serializer.fromJson<String>(json['date']),
+      passed: serializer.fromJson<bool>(json['passed']),
+      source: serializer.fromJson<String>(json['source']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'habitId': serializer.toJson<String>(habitId),
+      'date': serializer.toJson<String>(date),
+      'passed': serializer.toJson<bool>(passed),
+      'source': serializer.toJson<String>(source),
+    };
+  }
+
+  CachedHabitCheck copyWith({
+    String? habitId,
+    String? date,
+    bool? passed,
+    String? source,
+  }) => CachedHabitCheck(
+    habitId: habitId ?? this.habitId,
+    date: date ?? this.date,
+    passed: passed ?? this.passed,
+    source: source ?? this.source,
+  );
+  CachedHabitCheck copyWithCompanion(CachedHabitChecksCompanion data) {
+    return CachedHabitCheck(
+      habitId: data.habitId.present ? data.habitId.value : this.habitId,
+      date: data.date.present ? data.date.value : this.date,
+      passed: data.passed.present ? data.passed.value : this.passed,
+      source: data.source.present ? data.source.value : this.source,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedHabitCheck(')
+          ..write('habitId: $habitId, ')
+          ..write('date: $date, ')
+          ..write('passed: $passed, ')
+          ..write('source: $source')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(habitId, date, passed, source);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CachedHabitCheck &&
+          other.habitId == this.habitId &&
+          other.date == this.date &&
+          other.passed == this.passed &&
+          other.source == this.source);
+}
+
+class CachedHabitChecksCompanion extends UpdateCompanion<CachedHabitCheck> {
+  final Value<String> habitId;
+  final Value<String> date;
+  final Value<bool> passed;
+  final Value<String> source;
+  final Value<int> rowid;
+  const CachedHabitChecksCompanion({
+    this.habitId = const Value.absent(),
+    this.date = const Value.absent(),
+    this.passed = const Value.absent(),
+    this.source = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CachedHabitChecksCompanion.insert({
+    required String habitId,
+    required String date,
+    required bool passed,
+    required String source,
+    this.rowid = const Value.absent(),
+  }) : habitId = Value(habitId),
+       date = Value(date),
+       passed = Value(passed),
+       source = Value(source);
+  static Insertable<CachedHabitCheck> custom({
+    Expression<String>? habitId,
+    Expression<String>? date,
+    Expression<bool>? passed,
+    Expression<String>? source,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (habitId != null) 'habit_id': habitId,
+      if (date != null) 'date': date,
+      if (passed != null) 'passed': passed,
+      if (source != null) 'source': source,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CachedHabitChecksCompanion copyWith({
+    Value<String>? habitId,
+    Value<String>? date,
+    Value<bool>? passed,
+    Value<String>? source,
+    Value<int>? rowid,
+  }) {
+    return CachedHabitChecksCompanion(
+      habitId: habitId ?? this.habitId,
+      date: date ?? this.date,
+      passed: passed ?? this.passed,
+      source: source ?? this.source,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (habitId.present) {
+      map['habit_id'] = Variable<String>(habitId.value);
+    }
+    if (date.present) {
+      map['date'] = Variable<String>(date.value);
+    }
+    if (passed.present) {
+      map['passed'] = Variable<bool>(passed.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedHabitChecksCompanion(')
+          ..write('habitId: $habitId, ')
+          ..write('date: $date, ')
+          ..write('passed: $passed, ')
+          ..write('source: $source, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CachedQuestsTable extends CachedQuests
+    with TableInfo<$CachedQuestsTable, CachedQuest> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CachedQuestsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _scopeMeta = const VerificationMeta('scope');
+  @override
+  late final GeneratedColumn<String> scope = GeneratedColumn<String>(
+    'scope',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _periodStartMeta = const VerificationMeta(
+    'periodStart',
+  );
+  @override
+  late final GeneratedColumn<String> periodStart = GeneratedColumn<String>(
+    'period_start',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _periodEndMeta = const VerificationMeta(
+    'periodEnd',
+  );
+  @override
+  late final GeneratedColumn<String> periodEnd = GeneratedColumn<String>(
+    'period_end',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _slotMeta = const VerificationMeta('slot');
+  @override
+  late final GeneratedColumn<int> slot = GeneratedColumn<int>(
+    'slot',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _typeMeta = const VerificationMeta('type');
+  @override
+  late final GeneratedColumn<String> type = GeneratedColumn<String>(
+    'type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _paramsJsonMeta = const VerificationMeta(
+    'paramsJson',
+  );
+  @override
+  late final GeneratedColumn<String> paramsJson = GeneratedColumn<String>(
+    'params_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _targetMeta = const VerificationMeta('target');
+  @override
+  late final GeneratedColumn<double> target = GeneratedColumn<double>(
+    'target',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _progressMeta = const VerificationMeta(
+    'progress',
+  );
+  @override
+  late final GeneratedColumn<double> progress = GeneratedColumn<double>(
+    'progress',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _completedOnMeta = const VerificationMeta(
+    'completedOn',
+  );
+  @override
+  late final GeneratedColumn<String> completedOn = GeneratedColumn<String>(
+    'completed_on',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    scope,
+    periodStart,
+    periodEnd,
+    slot,
+    type,
+    title,
+    paramsJson,
+    target,
+    progress,
+    status,
+    completedOn,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cached_quests';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CachedQuest> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('scope')) {
+      context.handle(
+        _scopeMeta,
+        scope.isAcceptableOrUnknown(data['scope']!, _scopeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_scopeMeta);
+    }
+    if (data.containsKey('period_start')) {
+      context.handle(
+        _periodStartMeta,
+        periodStart.isAcceptableOrUnknown(
+          data['period_start']!,
+          _periodStartMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_periodStartMeta);
+    }
+    if (data.containsKey('period_end')) {
+      context.handle(
+        _periodEndMeta,
+        periodEnd.isAcceptableOrUnknown(data['period_end']!, _periodEndMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_periodEndMeta);
+    }
+    if (data.containsKey('slot')) {
+      context.handle(
+        _slotMeta,
+        slot.isAcceptableOrUnknown(data['slot']!, _slotMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_slotMeta);
+    }
+    if (data.containsKey('type')) {
+      context.handle(
+        _typeMeta,
+        type.isAcceptableOrUnknown(data['type']!, _typeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_typeMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('params_json')) {
+      context.handle(
+        _paramsJsonMeta,
+        paramsJson.isAcceptableOrUnknown(data['params_json']!, _paramsJsonMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_paramsJsonMeta);
+    }
+    if (data.containsKey('target')) {
+      context.handle(
+        _targetMeta,
+        target.isAcceptableOrUnknown(data['target']!, _targetMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_targetMeta);
+    }
+    if (data.containsKey('progress')) {
+      context.handle(
+        _progressMeta,
+        progress.isAcceptableOrUnknown(data['progress']!, _progressMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_progressMeta);
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_statusMeta);
+    }
+    if (data.containsKey('completed_on')) {
+      context.handle(
+        _completedOnMeta,
+        completedOn.isAcceptableOrUnknown(
+          data['completed_on']!,
+          _completedOnMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CachedQuest map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CachedQuest(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      scope: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}scope'],
+      )!,
+      periodStart: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}period_start'],
+      )!,
+      periodEnd: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}period_end'],
+      )!,
+      slot: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}slot'],
+      )!,
+      type: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}type'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      paramsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}params_json'],
+      )!,
+      target: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}target'],
+      )!,
+      progress: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}progress'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      completedOn: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}completed_on'],
+      ),
+    );
+  }
+
+  @override
+  $CachedQuestsTable createAlias(String alias) {
+    return $CachedQuestsTable(attachedDatabase, alias);
+  }
+}
+
+class CachedQuest extends DataClass implements Insertable<CachedQuest> {
+  final String id;
+  final String scope;
+  final String periodStart;
+  final String periodEnd;
+  final int slot;
+  final String type;
+  final String title;
+  final String paramsJson;
+  final double target;
+  final double progress;
+  final String status;
+  final String? completedOn;
+  const CachedQuest({
+    required this.id,
+    required this.scope,
+    required this.periodStart,
+    required this.periodEnd,
+    required this.slot,
+    required this.type,
+    required this.title,
+    required this.paramsJson,
+    required this.target,
+    required this.progress,
+    required this.status,
+    this.completedOn,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['scope'] = Variable<String>(scope);
+    map['period_start'] = Variable<String>(periodStart);
+    map['period_end'] = Variable<String>(periodEnd);
+    map['slot'] = Variable<int>(slot);
+    map['type'] = Variable<String>(type);
+    map['title'] = Variable<String>(title);
+    map['params_json'] = Variable<String>(paramsJson);
+    map['target'] = Variable<double>(target);
+    map['progress'] = Variable<double>(progress);
+    map['status'] = Variable<String>(status);
+    if (!nullToAbsent || completedOn != null) {
+      map['completed_on'] = Variable<String>(completedOn);
+    }
+    return map;
+  }
+
+  CachedQuestsCompanion toCompanion(bool nullToAbsent) {
+    return CachedQuestsCompanion(
+      id: Value(id),
+      scope: Value(scope),
+      periodStart: Value(periodStart),
+      periodEnd: Value(periodEnd),
+      slot: Value(slot),
+      type: Value(type),
+      title: Value(title),
+      paramsJson: Value(paramsJson),
+      target: Value(target),
+      progress: Value(progress),
+      status: Value(status),
+      completedOn: completedOn == null && nullToAbsent
+          ? const Value.absent()
+          : Value(completedOn),
+    );
+  }
+
+  factory CachedQuest.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CachedQuest(
+      id: serializer.fromJson<String>(json['id']),
+      scope: serializer.fromJson<String>(json['scope']),
+      periodStart: serializer.fromJson<String>(json['periodStart']),
+      periodEnd: serializer.fromJson<String>(json['periodEnd']),
+      slot: serializer.fromJson<int>(json['slot']),
+      type: serializer.fromJson<String>(json['type']),
+      title: serializer.fromJson<String>(json['title']),
+      paramsJson: serializer.fromJson<String>(json['paramsJson']),
+      target: serializer.fromJson<double>(json['target']),
+      progress: serializer.fromJson<double>(json['progress']),
+      status: serializer.fromJson<String>(json['status']),
+      completedOn: serializer.fromJson<String?>(json['completedOn']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'scope': serializer.toJson<String>(scope),
+      'periodStart': serializer.toJson<String>(periodStart),
+      'periodEnd': serializer.toJson<String>(periodEnd),
+      'slot': serializer.toJson<int>(slot),
+      'type': serializer.toJson<String>(type),
+      'title': serializer.toJson<String>(title),
+      'paramsJson': serializer.toJson<String>(paramsJson),
+      'target': serializer.toJson<double>(target),
+      'progress': serializer.toJson<double>(progress),
+      'status': serializer.toJson<String>(status),
+      'completedOn': serializer.toJson<String?>(completedOn),
+    };
+  }
+
+  CachedQuest copyWith({
+    String? id,
+    String? scope,
+    String? periodStart,
+    String? periodEnd,
+    int? slot,
+    String? type,
+    String? title,
+    String? paramsJson,
+    double? target,
+    double? progress,
+    String? status,
+    Value<String?> completedOn = const Value.absent(),
+  }) => CachedQuest(
+    id: id ?? this.id,
+    scope: scope ?? this.scope,
+    periodStart: periodStart ?? this.periodStart,
+    periodEnd: periodEnd ?? this.periodEnd,
+    slot: slot ?? this.slot,
+    type: type ?? this.type,
+    title: title ?? this.title,
+    paramsJson: paramsJson ?? this.paramsJson,
+    target: target ?? this.target,
+    progress: progress ?? this.progress,
+    status: status ?? this.status,
+    completedOn: completedOn.present ? completedOn.value : this.completedOn,
+  );
+  CachedQuest copyWithCompanion(CachedQuestsCompanion data) {
+    return CachedQuest(
+      id: data.id.present ? data.id.value : this.id,
+      scope: data.scope.present ? data.scope.value : this.scope,
+      periodStart: data.periodStart.present
+          ? data.periodStart.value
+          : this.periodStart,
+      periodEnd: data.periodEnd.present ? data.periodEnd.value : this.periodEnd,
+      slot: data.slot.present ? data.slot.value : this.slot,
+      type: data.type.present ? data.type.value : this.type,
+      title: data.title.present ? data.title.value : this.title,
+      paramsJson: data.paramsJson.present
+          ? data.paramsJson.value
+          : this.paramsJson,
+      target: data.target.present ? data.target.value : this.target,
+      progress: data.progress.present ? data.progress.value : this.progress,
+      status: data.status.present ? data.status.value : this.status,
+      completedOn: data.completedOn.present
+          ? data.completedOn.value
+          : this.completedOn,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedQuest(')
+          ..write('id: $id, ')
+          ..write('scope: $scope, ')
+          ..write('periodStart: $periodStart, ')
+          ..write('periodEnd: $periodEnd, ')
+          ..write('slot: $slot, ')
+          ..write('type: $type, ')
+          ..write('title: $title, ')
+          ..write('paramsJson: $paramsJson, ')
+          ..write('target: $target, ')
+          ..write('progress: $progress, ')
+          ..write('status: $status, ')
+          ..write('completedOn: $completedOn')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    scope,
+    periodStart,
+    periodEnd,
+    slot,
+    type,
+    title,
+    paramsJson,
+    target,
+    progress,
+    status,
+    completedOn,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CachedQuest &&
+          other.id == this.id &&
+          other.scope == this.scope &&
+          other.periodStart == this.periodStart &&
+          other.periodEnd == this.periodEnd &&
+          other.slot == this.slot &&
+          other.type == this.type &&
+          other.title == this.title &&
+          other.paramsJson == this.paramsJson &&
+          other.target == this.target &&
+          other.progress == this.progress &&
+          other.status == this.status &&
+          other.completedOn == this.completedOn);
+}
+
+class CachedQuestsCompanion extends UpdateCompanion<CachedQuest> {
+  final Value<String> id;
+  final Value<String> scope;
+  final Value<String> periodStart;
+  final Value<String> periodEnd;
+  final Value<int> slot;
+  final Value<String> type;
+  final Value<String> title;
+  final Value<String> paramsJson;
+  final Value<double> target;
+  final Value<double> progress;
+  final Value<String> status;
+  final Value<String?> completedOn;
+  final Value<int> rowid;
+  const CachedQuestsCompanion({
+    this.id = const Value.absent(),
+    this.scope = const Value.absent(),
+    this.periodStart = const Value.absent(),
+    this.periodEnd = const Value.absent(),
+    this.slot = const Value.absent(),
+    this.type = const Value.absent(),
+    this.title = const Value.absent(),
+    this.paramsJson = const Value.absent(),
+    this.target = const Value.absent(),
+    this.progress = const Value.absent(),
+    this.status = const Value.absent(),
+    this.completedOn = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CachedQuestsCompanion.insert({
+    required String id,
+    required String scope,
+    required String periodStart,
+    required String periodEnd,
+    required int slot,
+    required String type,
+    required String title,
+    required String paramsJson,
+    required double target,
+    required double progress,
+    required String status,
+    this.completedOn = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       scope = Value(scope),
+       periodStart = Value(periodStart),
+       periodEnd = Value(periodEnd),
+       slot = Value(slot),
+       type = Value(type),
+       title = Value(title),
+       paramsJson = Value(paramsJson),
+       target = Value(target),
+       progress = Value(progress),
+       status = Value(status);
+  static Insertable<CachedQuest> custom({
+    Expression<String>? id,
+    Expression<String>? scope,
+    Expression<String>? periodStart,
+    Expression<String>? periodEnd,
+    Expression<int>? slot,
+    Expression<String>? type,
+    Expression<String>? title,
+    Expression<String>? paramsJson,
+    Expression<double>? target,
+    Expression<double>? progress,
+    Expression<String>? status,
+    Expression<String>? completedOn,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (scope != null) 'scope': scope,
+      if (periodStart != null) 'period_start': periodStart,
+      if (periodEnd != null) 'period_end': periodEnd,
+      if (slot != null) 'slot': slot,
+      if (type != null) 'type': type,
+      if (title != null) 'title': title,
+      if (paramsJson != null) 'params_json': paramsJson,
+      if (target != null) 'target': target,
+      if (progress != null) 'progress': progress,
+      if (status != null) 'status': status,
+      if (completedOn != null) 'completed_on': completedOn,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CachedQuestsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? scope,
+    Value<String>? periodStart,
+    Value<String>? periodEnd,
+    Value<int>? slot,
+    Value<String>? type,
+    Value<String>? title,
+    Value<String>? paramsJson,
+    Value<double>? target,
+    Value<double>? progress,
+    Value<String>? status,
+    Value<String?>? completedOn,
+    Value<int>? rowid,
+  }) {
+    return CachedQuestsCompanion(
+      id: id ?? this.id,
+      scope: scope ?? this.scope,
+      periodStart: periodStart ?? this.periodStart,
+      periodEnd: periodEnd ?? this.periodEnd,
+      slot: slot ?? this.slot,
+      type: type ?? this.type,
+      title: title ?? this.title,
+      paramsJson: paramsJson ?? this.paramsJson,
+      target: target ?? this.target,
+      progress: progress ?? this.progress,
+      status: status ?? this.status,
+      completedOn: completedOn ?? this.completedOn,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (scope.present) {
+      map['scope'] = Variable<String>(scope.value);
+    }
+    if (periodStart.present) {
+      map['period_start'] = Variable<String>(periodStart.value);
+    }
+    if (periodEnd.present) {
+      map['period_end'] = Variable<String>(periodEnd.value);
+    }
+    if (slot.present) {
+      map['slot'] = Variable<int>(slot.value);
+    }
+    if (type.present) {
+      map['type'] = Variable<String>(type.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (paramsJson.present) {
+      map['params_json'] = Variable<String>(paramsJson.value);
+    }
+    if (target.present) {
+      map['target'] = Variable<double>(target.value);
+    }
+    if (progress.present) {
+      map['progress'] = Variable<double>(progress.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (completedOn.present) {
+      map['completed_on'] = Variable<String>(completedOn.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedQuestsCompanion(')
+          ..write('id: $id, ')
+          ..write('scope: $scope, ')
+          ..write('periodStart: $periodStart, ')
+          ..write('periodEnd: $periodEnd, ')
+          ..write('slot: $slot, ')
+          ..write('type: $type, ')
+          ..write('title: $title, ')
+          ..write('paramsJson: $paramsJson, ')
+          ..write('target: $target, ')
+          ..write('progress: $progress, ')
+          ..write('status: $status, ')
+          ..write('completedOn: $completedOn, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CachedTodosTable extends CachedTodos
+    with TableInfo<$CachedTodosTable, CachedTodo> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CachedTodosTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _categoryMeta = const VerificationMeta(
+    'category',
+  );
+  @override
+  late final GeneratedColumn<String> category = GeneratedColumn<String>(
+    'category',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sizeMeta = const VerificationMeta('size');
+  @override
+  late final GeneratedColumn<String> size = GeneratedColumn<String>(
+    'size',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _skillIdMeta = const VerificationMeta(
+    'skillId',
+  );
+  @override
+  late final GeneratedColumn<String> skillId = GeneratedColumn<String>(
+    'skill_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _linkRuleJsonMeta = const VerificationMeta(
+    'linkRuleJson',
+  );
+  @override
+  late final GeneratedColumn<String> linkRuleJson = GeneratedColumn<String>(
+    'link_rule_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dueOnMeta = const VerificationMeta('dueOn');
+  @override
+  late final GeneratedColumn<String> dueOn = GeneratedColumn<String>(
+    'due_on',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _doneAtMeta = const VerificationMeta('doneAt');
+  @override
+  late final GeneratedColumn<String> doneAt = GeneratedColumn<String>(
+    'done_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<String> createdAt = GeneratedColumn<String>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    title,
+    category,
+    size,
+    kind,
+    skillId,
+    linkRuleJson,
+    dueOn,
+    doneAt,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cached_todos';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CachedTodo> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('category')) {
+      context.handle(
+        _categoryMeta,
+        category.isAcceptableOrUnknown(data['category']!, _categoryMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_categoryMeta);
+    }
+    if (data.containsKey('size')) {
+      context.handle(
+        _sizeMeta,
+        size.isAcceptableOrUnknown(data['size']!, _sizeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sizeMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('skill_id')) {
+      context.handle(
+        _skillIdMeta,
+        skillId.isAcceptableOrUnknown(data['skill_id']!, _skillIdMeta),
+      );
+    }
+    if (data.containsKey('link_rule_json')) {
+      context.handle(
+        _linkRuleJsonMeta,
+        linkRuleJson.isAcceptableOrUnknown(
+          data['link_rule_json']!,
+          _linkRuleJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('due_on')) {
+      context.handle(
+        _dueOnMeta,
+        dueOn.isAcceptableOrUnknown(data['due_on']!, _dueOnMeta),
+      );
+    }
+    if (data.containsKey('done_at')) {
+      context.handle(
+        _doneAtMeta,
+        doneAt.isAcceptableOrUnknown(data['done_at']!, _doneAtMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CachedTodo map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CachedTodo(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      category: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category'],
+      )!,
+      size: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}size'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      skillId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}skill_id'],
+      ),
+      linkRuleJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}link_rule_json'],
+      ),
+      dueOn: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}due_on'],
+      ),
+      doneAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}done_at'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $CachedTodosTable createAlias(String alias) {
+    return $CachedTodosTable(attachedDatabase, alias);
+  }
+}
+
+class CachedTodo extends DataClass implements Insertable<CachedTodo> {
+  final String id;
+  final String title;
+  final String category;
+  final String size;
+  final String kind;
+  final String? skillId;
+  final String? linkRuleJson;
+  final String? dueOn;
+  final String? doneAt;
+  final String createdAt;
+  const CachedTodo({
+    required this.id,
+    required this.title,
+    required this.category,
+    required this.size,
+    required this.kind,
+    this.skillId,
+    this.linkRuleJson,
+    this.dueOn,
+    this.doneAt,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['title'] = Variable<String>(title);
+    map['category'] = Variable<String>(category);
+    map['size'] = Variable<String>(size);
+    map['kind'] = Variable<String>(kind);
+    if (!nullToAbsent || skillId != null) {
+      map['skill_id'] = Variable<String>(skillId);
+    }
+    if (!nullToAbsent || linkRuleJson != null) {
+      map['link_rule_json'] = Variable<String>(linkRuleJson);
+    }
+    if (!nullToAbsent || dueOn != null) {
+      map['due_on'] = Variable<String>(dueOn);
+    }
+    if (!nullToAbsent || doneAt != null) {
+      map['done_at'] = Variable<String>(doneAt);
+    }
+    map['created_at'] = Variable<String>(createdAt);
+    return map;
+  }
+
+  CachedTodosCompanion toCompanion(bool nullToAbsent) {
+    return CachedTodosCompanion(
+      id: Value(id),
+      title: Value(title),
+      category: Value(category),
+      size: Value(size),
+      kind: Value(kind),
+      skillId: skillId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(skillId),
+      linkRuleJson: linkRuleJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(linkRuleJson),
+      dueOn: dueOn == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dueOn),
+      doneAt: doneAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(doneAt),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory CachedTodo.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CachedTodo(
+      id: serializer.fromJson<String>(json['id']),
+      title: serializer.fromJson<String>(json['title']),
+      category: serializer.fromJson<String>(json['category']),
+      size: serializer.fromJson<String>(json['size']),
+      kind: serializer.fromJson<String>(json['kind']),
+      skillId: serializer.fromJson<String?>(json['skillId']),
+      linkRuleJson: serializer.fromJson<String?>(json['linkRuleJson']),
+      dueOn: serializer.fromJson<String?>(json['dueOn']),
+      doneAt: serializer.fromJson<String?>(json['doneAt']),
+      createdAt: serializer.fromJson<String>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'title': serializer.toJson<String>(title),
+      'category': serializer.toJson<String>(category),
+      'size': serializer.toJson<String>(size),
+      'kind': serializer.toJson<String>(kind),
+      'skillId': serializer.toJson<String?>(skillId),
+      'linkRuleJson': serializer.toJson<String?>(linkRuleJson),
+      'dueOn': serializer.toJson<String?>(dueOn),
+      'doneAt': serializer.toJson<String?>(doneAt),
+      'createdAt': serializer.toJson<String>(createdAt),
+    };
+  }
+
+  CachedTodo copyWith({
+    String? id,
+    String? title,
+    String? category,
+    String? size,
+    String? kind,
+    Value<String?> skillId = const Value.absent(),
+    Value<String?> linkRuleJson = const Value.absent(),
+    Value<String?> dueOn = const Value.absent(),
+    Value<String?> doneAt = const Value.absent(),
+    String? createdAt,
+  }) => CachedTodo(
+    id: id ?? this.id,
+    title: title ?? this.title,
+    category: category ?? this.category,
+    size: size ?? this.size,
+    kind: kind ?? this.kind,
+    skillId: skillId.present ? skillId.value : this.skillId,
+    linkRuleJson: linkRuleJson.present ? linkRuleJson.value : this.linkRuleJson,
+    dueOn: dueOn.present ? dueOn.value : this.dueOn,
+    doneAt: doneAt.present ? doneAt.value : this.doneAt,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  CachedTodo copyWithCompanion(CachedTodosCompanion data) {
+    return CachedTodo(
+      id: data.id.present ? data.id.value : this.id,
+      title: data.title.present ? data.title.value : this.title,
+      category: data.category.present ? data.category.value : this.category,
+      size: data.size.present ? data.size.value : this.size,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      skillId: data.skillId.present ? data.skillId.value : this.skillId,
+      linkRuleJson: data.linkRuleJson.present
+          ? data.linkRuleJson.value
+          : this.linkRuleJson,
+      dueOn: data.dueOn.present ? data.dueOn.value : this.dueOn,
+      doneAt: data.doneAt.present ? data.doneAt.value : this.doneAt,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedTodo(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('category: $category, ')
+          ..write('size: $size, ')
+          ..write('kind: $kind, ')
+          ..write('skillId: $skillId, ')
+          ..write('linkRuleJson: $linkRuleJson, ')
+          ..write('dueOn: $dueOn, ')
+          ..write('doneAt: $doneAt, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    title,
+    category,
+    size,
+    kind,
+    skillId,
+    linkRuleJson,
+    dueOn,
+    doneAt,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CachedTodo &&
+          other.id == this.id &&
+          other.title == this.title &&
+          other.category == this.category &&
+          other.size == this.size &&
+          other.kind == this.kind &&
+          other.skillId == this.skillId &&
+          other.linkRuleJson == this.linkRuleJson &&
+          other.dueOn == this.dueOn &&
+          other.doneAt == this.doneAt &&
+          other.createdAt == this.createdAt);
+}
+
+class CachedTodosCompanion extends UpdateCompanion<CachedTodo> {
+  final Value<String> id;
+  final Value<String> title;
+  final Value<String> category;
+  final Value<String> size;
+  final Value<String> kind;
+  final Value<String?> skillId;
+  final Value<String?> linkRuleJson;
+  final Value<String?> dueOn;
+  final Value<String?> doneAt;
+  final Value<String> createdAt;
+  final Value<int> rowid;
+  const CachedTodosCompanion({
+    this.id = const Value.absent(),
+    this.title = const Value.absent(),
+    this.category = const Value.absent(),
+    this.size = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.skillId = const Value.absent(),
+    this.linkRuleJson = const Value.absent(),
+    this.dueOn = const Value.absent(),
+    this.doneAt = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CachedTodosCompanion.insert({
+    required String id,
+    required String title,
+    required String category,
+    required String size,
+    required String kind,
+    this.skillId = const Value.absent(),
+    this.linkRuleJson = const Value.absent(),
+    this.dueOn = const Value.absent(),
+    this.doneAt = const Value.absent(),
+    required String createdAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       title = Value(title),
+       category = Value(category),
+       size = Value(size),
+       kind = Value(kind),
+       createdAt = Value(createdAt);
+  static Insertable<CachedTodo> custom({
+    Expression<String>? id,
+    Expression<String>? title,
+    Expression<String>? category,
+    Expression<String>? size,
+    Expression<String>? kind,
+    Expression<String>? skillId,
+    Expression<String>? linkRuleJson,
+    Expression<String>? dueOn,
+    Expression<String>? doneAt,
+    Expression<String>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (title != null) 'title': title,
+      if (category != null) 'category': category,
+      if (size != null) 'size': size,
+      if (kind != null) 'kind': kind,
+      if (skillId != null) 'skill_id': skillId,
+      if (linkRuleJson != null) 'link_rule_json': linkRuleJson,
+      if (dueOn != null) 'due_on': dueOn,
+      if (doneAt != null) 'done_at': doneAt,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CachedTodosCompanion copyWith({
+    Value<String>? id,
+    Value<String>? title,
+    Value<String>? category,
+    Value<String>? size,
+    Value<String>? kind,
+    Value<String?>? skillId,
+    Value<String?>? linkRuleJson,
+    Value<String?>? dueOn,
+    Value<String?>? doneAt,
+    Value<String>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return CachedTodosCompanion(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      category: category ?? this.category,
+      size: size ?? this.size,
+      kind: kind ?? this.kind,
+      skillId: skillId ?? this.skillId,
+      linkRuleJson: linkRuleJson ?? this.linkRuleJson,
+      dueOn: dueOn ?? this.dueOn,
+      doneAt: doneAt ?? this.doneAt,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (category.present) {
+      map['category'] = Variable<String>(category.value);
+    }
+    if (size.present) {
+      map['size'] = Variable<String>(size.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (skillId.present) {
+      map['skill_id'] = Variable<String>(skillId.value);
+    }
+    if (linkRuleJson.present) {
+      map['link_rule_json'] = Variable<String>(linkRuleJson.value);
+    }
+    if (dueOn.present) {
+      map['due_on'] = Variable<String>(dueOn.value);
+    }
+    if (doneAt.present) {
+      map['done_at'] = Variable<String>(doneAt.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<String>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedTodosCompanion(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('category: $category, ')
+          ..write('size: $size, ')
+          ..write('kind: $kind, ')
+          ..write('skillId: $skillId, ')
+          ..write('linkRuleJson: $linkRuleJson, ')
+          ..write('dueOn: $dueOn, ')
+          ..write('doneAt: $doneAt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -4421,6 +6520,11 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $CachedSourcesTable cachedSources = $CachedSourcesTable(this);
   late final $CachedEventsTable cachedEvents = $CachedEventsTable(this);
   late final $CachedLedgerTable cachedLedger = $CachedLedgerTable(this);
+  late final $CachedHabitsTable cachedHabits = $CachedHabitsTable(this);
+  late final $CachedHabitChecksTable cachedHabitChecks =
+      $CachedHabitChecksTable(this);
+  late final $CachedQuestsTable cachedQuests = $CachedQuestsTable(this);
+  late final $CachedTodosTable cachedTodos = $CachedTodosTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -4436,6 +6540,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     cachedSources,
     cachedEvents,
     cachedLedger,
+    cachedHabits,
+    cachedHabitChecks,
+    cachedQuests,
+    cachedTodos,
   ];
 }
 
@@ -6779,6 +8887,1076 @@ typedef $$CachedLedgerTableProcessedTableManager =
       CachedLedgerData,
       PrefetchHooks Function()
     >;
+typedef $$CachedHabitsTableCreateCompanionBuilder =
+    CachedHabitsCompanion Function({
+      required String id,
+      required String name,
+      required bool verified,
+      Value<String?> ruleJson,
+      required String weekdaysJson,
+      required String createdOn,
+      required bool archived,
+      Value<int> rowid,
+    });
+typedef $$CachedHabitsTableUpdateCompanionBuilder =
+    CachedHabitsCompanion Function({
+      Value<String> id,
+      Value<String> name,
+      Value<bool> verified,
+      Value<String?> ruleJson,
+      Value<String> weekdaysJson,
+      Value<String> createdOn,
+      Value<bool> archived,
+      Value<int> rowid,
+    });
+
+class $$CachedHabitsTableFilterComposer
+    extends Composer<_$AppDatabase, $CachedHabitsTable> {
+  $$CachedHabitsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get verified => $composableBuilder(
+    column: $table.verified,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ruleJson => $composableBuilder(
+    column: $table.ruleJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get weekdaysJson => $composableBuilder(
+    column: $table.weekdaysJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdOn => $composableBuilder(
+    column: $table.createdOn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get archived => $composableBuilder(
+    column: $table.archived,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CachedHabitsTableOrderingComposer
+    extends Composer<_$AppDatabase, $CachedHabitsTable> {
+  $$CachedHabitsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get verified => $composableBuilder(
+    column: $table.verified,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ruleJson => $composableBuilder(
+    column: $table.ruleJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get weekdaysJson => $composableBuilder(
+    column: $table.weekdaysJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdOn => $composableBuilder(
+    column: $table.createdOn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get archived => $composableBuilder(
+    column: $table.archived,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CachedHabitsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CachedHabitsTable> {
+  $$CachedHabitsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<bool> get verified =>
+      $composableBuilder(column: $table.verified, builder: (column) => column);
+
+  GeneratedColumn<String> get ruleJson =>
+      $composableBuilder(column: $table.ruleJson, builder: (column) => column);
+
+  GeneratedColumn<String> get weekdaysJson => $composableBuilder(
+    column: $table.weekdaysJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get createdOn =>
+      $composableBuilder(column: $table.createdOn, builder: (column) => column);
+
+  GeneratedColumn<bool> get archived =>
+      $composableBuilder(column: $table.archived, builder: (column) => column);
+}
+
+class $$CachedHabitsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CachedHabitsTable,
+          CachedHabit,
+          $$CachedHabitsTableFilterComposer,
+          $$CachedHabitsTableOrderingComposer,
+          $$CachedHabitsTableAnnotationComposer,
+          $$CachedHabitsTableCreateCompanionBuilder,
+          $$CachedHabitsTableUpdateCompanionBuilder,
+          (
+            CachedHabit,
+            BaseReferences<_$AppDatabase, $CachedHabitsTable, CachedHabit>,
+          ),
+          CachedHabit,
+          PrefetchHooks Function()
+        > {
+  $$CachedHabitsTableTableManager(_$AppDatabase db, $CachedHabitsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CachedHabitsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CachedHabitsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CachedHabitsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<bool> verified = const Value.absent(),
+                Value<String?> ruleJson = const Value.absent(),
+                Value<String> weekdaysJson = const Value.absent(),
+                Value<String> createdOn = const Value.absent(),
+                Value<bool> archived = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CachedHabitsCompanion(
+                id: id,
+                name: name,
+                verified: verified,
+                ruleJson: ruleJson,
+                weekdaysJson: weekdaysJson,
+                createdOn: createdOn,
+                archived: archived,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String name,
+                required bool verified,
+                Value<String?> ruleJson = const Value.absent(),
+                required String weekdaysJson,
+                required String createdOn,
+                required bool archived,
+                Value<int> rowid = const Value.absent(),
+              }) => CachedHabitsCompanion.insert(
+                id: id,
+                name: name,
+                verified: verified,
+                ruleJson: ruleJson,
+                weekdaysJson: weekdaysJson,
+                createdOn: createdOn,
+                archived: archived,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CachedHabitsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CachedHabitsTable,
+      CachedHabit,
+      $$CachedHabitsTableFilterComposer,
+      $$CachedHabitsTableOrderingComposer,
+      $$CachedHabitsTableAnnotationComposer,
+      $$CachedHabitsTableCreateCompanionBuilder,
+      $$CachedHabitsTableUpdateCompanionBuilder,
+      (
+        CachedHabit,
+        BaseReferences<_$AppDatabase, $CachedHabitsTable, CachedHabit>,
+      ),
+      CachedHabit,
+      PrefetchHooks Function()
+    >;
+typedef $$CachedHabitChecksTableCreateCompanionBuilder =
+    CachedHabitChecksCompanion Function({
+      required String habitId,
+      required String date,
+      required bool passed,
+      required String source,
+      Value<int> rowid,
+    });
+typedef $$CachedHabitChecksTableUpdateCompanionBuilder =
+    CachedHabitChecksCompanion Function({
+      Value<String> habitId,
+      Value<String> date,
+      Value<bool> passed,
+      Value<String> source,
+      Value<int> rowid,
+    });
+
+class $$CachedHabitChecksTableFilterComposer
+    extends Composer<_$AppDatabase, $CachedHabitChecksTable> {
+  $$CachedHabitChecksTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get habitId => $composableBuilder(
+    column: $table.habitId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get passed => $composableBuilder(
+    column: $table.passed,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CachedHabitChecksTableOrderingComposer
+    extends Composer<_$AppDatabase, $CachedHabitChecksTable> {
+  $$CachedHabitChecksTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get habitId => $composableBuilder(
+    column: $table.habitId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get passed => $composableBuilder(
+    column: $table.passed,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CachedHabitChecksTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CachedHabitChecksTable> {
+  $$CachedHabitChecksTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get habitId =>
+      $composableBuilder(column: $table.habitId, builder: (column) => column);
+
+  GeneratedColumn<String> get date =>
+      $composableBuilder(column: $table.date, builder: (column) => column);
+
+  GeneratedColumn<bool> get passed =>
+      $composableBuilder(column: $table.passed, builder: (column) => column);
+
+  GeneratedColumn<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
+}
+
+class $$CachedHabitChecksTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CachedHabitChecksTable,
+          CachedHabitCheck,
+          $$CachedHabitChecksTableFilterComposer,
+          $$CachedHabitChecksTableOrderingComposer,
+          $$CachedHabitChecksTableAnnotationComposer,
+          $$CachedHabitChecksTableCreateCompanionBuilder,
+          $$CachedHabitChecksTableUpdateCompanionBuilder,
+          (
+            CachedHabitCheck,
+            BaseReferences<
+              _$AppDatabase,
+              $CachedHabitChecksTable,
+              CachedHabitCheck
+            >,
+          ),
+          CachedHabitCheck,
+          PrefetchHooks Function()
+        > {
+  $$CachedHabitChecksTableTableManager(
+    _$AppDatabase db,
+    $CachedHabitChecksTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CachedHabitChecksTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CachedHabitChecksTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CachedHabitChecksTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> habitId = const Value.absent(),
+                Value<String> date = const Value.absent(),
+                Value<bool> passed = const Value.absent(),
+                Value<String> source = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CachedHabitChecksCompanion(
+                habitId: habitId,
+                date: date,
+                passed: passed,
+                source: source,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String habitId,
+                required String date,
+                required bool passed,
+                required String source,
+                Value<int> rowid = const Value.absent(),
+              }) => CachedHabitChecksCompanion.insert(
+                habitId: habitId,
+                date: date,
+                passed: passed,
+                source: source,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CachedHabitChecksTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CachedHabitChecksTable,
+      CachedHabitCheck,
+      $$CachedHabitChecksTableFilterComposer,
+      $$CachedHabitChecksTableOrderingComposer,
+      $$CachedHabitChecksTableAnnotationComposer,
+      $$CachedHabitChecksTableCreateCompanionBuilder,
+      $$CachedHabitChecksTableUpdateCompanionBuilder,
+      (
+        CachedHabitCheck,
+        BaseReferences<
+          _$AppDatabase,
+          $CachedHabitChecksTable,
+          CachedHabitCheck
+        >,
+      ),
+      CachedHabitCheck,
+      PrefetchHooks Function()
+    >;
+typedef $$CachedQuestsTableCreateCompanionBuilder =
+    CachedQuestsCompanion Function({
+      required String id,
+      required String scope,
+      required String periodStart,
+      required String periodEnd,
+      required int slot,
+      required String type,
+      required String title,
+      required String paramsJson,
+      required double target,
+      required double progress,
+      required String status,
+      Value<String?> completedOn,
+      Value<int> rowid,
+    });
+typedef $$CachedQuestsTableUpdateCompanionBuilder =
+    CachedQuestsCompanion Function({
+      Value<String> id,
+      Value<String> scope,
+      Value<String> periodStart,
+      Value<String> periodEnd,
+      Value<int> slot,
+      Value<String> type,
+      Value<String> title,
+      Value<String> paramsJson,
+      Value<double> target,
+      Value<double> progress,
+      Value<String> status,
+      Value<String?> completedOn,
+      Value<int> rowid,
+    });
+
+class $$CachedQuestsTableFilterComposer
+    extends Composer<_$AppDatabase, $CachedQuestsTable> {
+  $$CachedQuestsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get scope => $composableBuilder(
+    column: $table.scope,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get periodStart => $composableBuilder(
+    column: $table.periodStart,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get periodEnd => $composableBuilder(
+    column: $table.periodEnd,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get slot => $composableBuilder(
+    column: $table.slot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get paramsJson => $composableBuilder(
+    column: $table.paramsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get target => $composableBuilder(
+    column: $table.target,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get progress => $composableBuilder(
+    column: $table.progress,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get completedOn => $composableBuilder(
+    column: $table.completedOn,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CachedQuestsTableOrderingComposer
+    extends Composer<_$AppDatabase, $CachedQuestsTable> {
+  $$CachedQuestsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get scope => $composableBuilder(
+    column: $table.scope,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get periodStart => $composableBuilder(
+    column: $table.periodStart,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get periodEnd => $composableBuilder(
+    column: $table.periodEnd,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get slot => $composableBuilder(
+    column: $table.slot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get paramsJson => $composableBuilder(
+    column: $table.paramsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get target => $composableBuilder(
+    column: $table.target,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get progress => $composableBuilder(
+    column: $table.progress,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get completedOn => $composableBuilder(
+    column: $table.completedOn,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CachedQuestsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CachedQuestsTable> {
+  $$CachedQuestsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get scope =>
+      $composableBuilder(column: $table.scope, builder: (column) => column);
+
+  GeneratedColumn<String> get periodStart => $composableBuilder(
+    column: $table.periodStart,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get periodEnd =>
+      $composableBuilder(column: $table.periodEnd, builder: (column) => column);
+
+  GeneratedColumn<int> get slot =>
+      $composableBuilder(column: $table.slot, builder: (column) => column);
+
+  GeneratedColumn<String> get type =>
+      $composableBuilder(column: $table.type, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get paramsJson => $composableBuilder(
+    column: $table.paramsJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get target =>
+      $composableBuilder(column: $table.target, builder: (column) => column);
+
+  GeneratedColumn<double> get progress =>
+      $composableBuilder(column: $table.progress, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get completedOn => $composableBuilder(
+    column: $table.completedOn,
+    builder: (column) => column,
+  );
+}
+
+class $$CachedQuestsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CachedQuestsTable,
+          CachedQuest,
+          $$CachedQuestsTableFilterComposer,
+          $$CachedQuestsTableOrderingComposer,
+          $$CachedQuestsTableAnnotationComposer,
+          $$CachedQuestsTableCreateCompanionBuilder,
+          $$CachedQuestsTableUpdateCompanionBuilder,
+          (
+            CachedQuest,
+            BaseReferences<_$AppDatabase, $CachedQuestsTable, CachedQuest>,
+          ),
+          CachedQuest,
+          PrefetchHooks Function()
+        > {
+  $$CachedQuestsTableTableManager(_$AppDatabase db, $CachedQuestsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CachedQuestsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CachedQuestsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CachedQuestsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> scope = const Value.absent(),
+                Value<String> periodStart = const Value.absent(),
+                Value<String> periodEnd = const Value.absent(),
+                Value<int> slot = const Value.absent(),
+                Value<String> type = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String> paramsJson = const Value.absent(),
+                Value<double> target = const Value.absent(),
+                Value<double> progress = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String?> completedOn = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CachedQuestsCompanion(
+                id: id,
+                scope: scope,
+                periodStart: periodStart,
+                periodEnd: periodEnd,
+                slot: slot,
+                type: type,
+                title: title,
+                paramsJson: paramsJson,
+                target: target,
+                progress: progress,
+                status: status,
+                completedOn: completedOn,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String scope,
+                required String periodStart,
+                required String periodEnd,
+                required int slot,
+                required String type,
+                required String title,
+                required String paramsJson,
+                required double target,
+                required double progress,
+                required String status,
+                Value<String?> completedOn = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CachedQuestsCompanion.insert(
+                id: id,
+                scope: scope,
+                periodStart: periodStart,
+                periodEnd: periodEnd,
+                slot: slot,
+                type: type,
+                title: title,
+                paramsJson: paramsJson,
+                target: target,
+                progress: progress,
+                status: status,
+                completedOn: completedOn,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CachedQuestsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CachedQuestsTable,
+      CachedQuest,
+      $$CachedQuestsTableFilterComposer,
+      $$CachedQuestsTableOrderingComposer,
+      $$CachedQuestsTableAnnotationComposer,
+      $$CachedQuestsTableCreateCompanionBuilder,
+      $$CachedQuestsTableUpdateCompanionBuilder,
+      (
+        CachedQuest,
+        BaseReferences<_$AppDatabase, $CachedQuestsTable, CachedQuest>,
+      ),
+      CachedQuest,
+      PrefetchHooks Function()
+    >;
+typedef $$CachedTodosTableCreateCompanionBuilder =
+    CachedTodosCompanion Function({
+      required String id,
+      required String title,
+      required String category,
+      required String size,
+      required String kind,
+      Value<String?> skillId,
+      Value<String?> linkRuleJson,
+      Value<String?> dueOn,
+      Value<String?> doneAt,
+      required String createdAt,
+      Value<int> rowid,
+    });
+typedef $$CachedTodosTableUpdateCompanionBuilder =
+    CachedTodosCompanion Function({
+      Value<String> id,
+      Value<String> title,
+      Value<String> category,
+      Value<String> size,
+      Value<String> kind,
+      Value<String?> skillId,
+      Value<String?> linkRuleJson,
+      Value<String?> dueOn,
+      Value<String?> doneAt,
+      Value<String> createdAt,
+      Value<int> rowid,
+    });
+
+class $$CachedTodosTableFilterComposer
+    extends Composer<_$AppDatabase, $CachedTodosTable> {
+  $$CachedTodosTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get size => $composableBuilder(
+    column: $table.size,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get skillId => $composableBuilder(
+    column: $table.skillId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get linkRuleJson => $composableBuilder(
+    column: $table.linkRuleJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get dueOn => $composableBuilder(
+    column: $table.dueOn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get doneAt => $composableBuilder(
+    column: $table.doneAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CachedTodosTableOrderingComposer
+    extends Composer<_$AppDatabase, $CachedTodosTable> {
+  $$CachedTodosTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get size => $composableBuilder(
+    column: $table.size,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get skillId => $composableBuilder(
+    column: $table.skillId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get linkRuleJson => $composableBuilder(
+    column: $table.linkRuleJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get dueOn => $composableBuilder(
+    column: $table.dueOn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get doneAt => $composableBuilder(
+    column: $table.doneAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CachedTodosTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CachedTodosTable> {
+  $$CachedTodosTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get category =>
+      $composableBuilder(column: $table.category, builder: (column) => column);
+
+  GeneratedColumn<String> get size =>
+      $composableBuilder(column: $table.size, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get skillId =>
+      $composableBuilder(column: $table.skillId, builder: (column) => column);
+
+  GeneratedColumn<String> get linkRuleJson => $composableBuilder(
+    column: $table.linkRuleJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get dueOn =>
+      $composableBuilder(column: $table.dueOn, builder: (column) => column);
+
+  GeneratedColumn<String> get doneAt =>
+      $composableBuilder(column: $table.doneAt, builder: (column) => column);
+
+  GeneratedColumn<String> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$CachedTodosTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CachedTodosTable,
+          CachedTodo,
+          $$CachedTodosTableFilterComposer,
+          $$CachedTodosTableOrderingComposer,
+          $$CachedTodosTableAnnotationComposer,
+          $$CachedTodosTableCreateCompanionBuilder,
+          $$CachedTodosTableUpdateCompanionBuilder,
+          (
+            CachedTodo,
+            BaseReferences<_$AppDatabase, $CachedTodosTable, CachedTodo>,
+          ),
+          CachedTodo,
+          PrefetchHooks Function()
+        > {
+  $$CachedTodosTableTableManager(_$AppDatabase db, $CachedTodosTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CachedTodosTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CachedTodosTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CachedTodosTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String> category = const Value.absent(),
+                Value<String> size = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String?> skillId = const Value.absent(),
+                Value<String?> linkRuleJson = const Value.absent(),
+                Value<String?> dueOn = const Value.absent(),
+                Value<String?> doneAt = const Value.absent(),
+                Value<String> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CachedTodosCompanion(
+                id: id,
+                title: title,
+                category: category,
+                size: size,
+                kind: kind,
+                skillId: skillId,
+                linkRuleJson: linkRuleJson,
+                dueOn: dueOn,
+                doneAt: doneAt,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String title,
+                required String category,
+                required String size,
+                required String kind,
+                Value<String?> skillId = const Value.absent(),
+                Value<String?> linkRuleJson = const Value.absent(),
+                Value<String?> dueOn = const Value.absent(),
+                Value<String?> doneAt = const Value.absent(),
+                required String createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => CachedTodosCompanion.insert(
+                id: id,
+                title: title,
+                category: category,
+                size: size,
+                kind: kind,
+                skillId: skillId,
+                linkRuleJson: linkRuleJson,
+                dueOn: dueOn,
+                doneAt: doneAt,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CachedTodosTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CachedTodosTable,
+      CachedTodo,
+      $$CachedTodosTableFilterComposer,
+      $$CachedTodosTableOrderingComposer,
+      $$CachedTodosTableAnnotationComposer,
+      $$CachedTodosTableCreateCompanionBuilder,
+      $$CachedTodosTableUpdateCompanionBuilder,
+      (
+        CachedTodo,
+        BaseReferences<_$AppDatabase, $CachedTodosTable, CachedTodo>,
+      ),
+      CachedTodo,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -6803,4 +9981,12 @@ class $AppDatabaseManager {
       $$CachedEventsTableTableManager(_db, _db.cachedEvents);
   $$CachedLedgerTableTableManager get cachedLedger =>
       $$CachedLedgerTableTableManager(_db, _db.cachedLedger);
+  $$CachedHabitsTableTableManager get cachedHabits =>
+      $$CachedHabitsTableTableManager(_db, _db.cachedHabits);
+  $$CachedHabitChecksTableTableManager get cachedHabitChecks =>
+      $$CachedHabitChecksTableTableManager(_db, _db.cachedHabitChecks);
+  $$CachedQuestsTableTableManager get cachedQuests =>
+      $$CachedQuestsTableTableManager(_db, _db.cachedQuests);
+  $$CachedTodosTableTableManager get cachedTodos =>
+      $$CachedTodosTableTableManager(_db, _db.cachedTodos);
 }

@@ -12,6 +12,8 @@ import 'features/auth/welcome_screen.dart';
 import 'features/gallery/gallery_screen.dart';
 import 'features/breakdown/breakdown_screen.dart';
 import 'features/log/log_screen.dart';
+import 'features/quests/new_habit_screen.dart';
+import 'features/quests/quests_screen.dart';
 import 'features/settings/settings_screen.dart';
 import 'features/shell/app_shell.dart';
 import 'features/skill/skill_detail_screen.dart';
@@ -67,15 +69,7 @@ GoRouter buildRouter({
         ),
         StatefulShellBranch(
           routes: [
-            GoRoute(
-              path: '/quests',
-              builder: (_, _) => const ComingSoonScreen(
-                title: 'Quests',
-                icon: ReIconId.quests,
-                body:
-                    'Daily and weekly quests, habits and to-dos arrive in the next milestone.',
-              ),
-            ),
+            GoRoute(path: '/quests', builder: (_, _) => const QuestsScreen()),
           ],
         ),
         StatefulShellBranch(
@@ -104,6 +98,7 @@ GoRouter buildRouter({
           SkillDetailScreen(skillId: state.pathParameters['id']!),
     ),
     GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
+    GoRoute(path: '/habit/new', builder: (_, _) => const NewHabitScreen()),
     GoRoute(path: '/welcome', builder: (_, _) => const WelcomeScreen()),
     GoRoute(path: '/signup', builder: (_, _) => const SignUpScreen()),
     GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),

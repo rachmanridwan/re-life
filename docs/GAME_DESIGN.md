@@ -251,7 +251,7 @@ Three kinds of task:
 - Composition: 1 for the lowest *focus* attribute, 1 from an existing habit, 1 easy win (≥ 80% likely from history).
 - Targets relative to the user's 14-day median (e.g. steps = 110% of median, rounded, capped at 15,000).
 - Quests auto-complete from data. No manual completion.
-- Reward: quest XP bonus = 20% of the underlying event XP (same tier rules) + Rested XP for weekly quests.
+- Reward: **Rested XP only** (daily and weekly amounts in rules, TUNABLE). The earlier idea of a 20% XP bonus was dropped: AGENTS rule 4 says quests never grant stats, and bonus XP would feed attributes (DECISIONS #61).
 
 **Trials** [DECIDED concept · PROPOSAL protocols]
 | Trial | Protocol | Verification | Updates |

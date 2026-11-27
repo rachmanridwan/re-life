@@ -10,6 +10,7 @@ import 'level_up.dart';
 import 'projection_models.dart';
 import 'projection_remote.dart';
 import 'proof_service.dart';
+import 'quests_service.dart';
 import 'projection_repository.dart';
 
 final projectionRemoteProvider = Provider<ProjectionRemote>(
@@ -102,4 +103,8 @@ final pendingLevelUpProvider = FutureProvider<LevelUp?>((ref) async {
 
 final proofServiceProvider = Provider<ProofService>(
   (ref) => SupabaseProofService(ref.watch(supabaseClientProvider)),
+);
+
+final questsServiceProvider = Provider<QuestsService>(
+  (ref) => SupabaseQuestsService(ref.watch(supabaseClientProvider)),
 );
