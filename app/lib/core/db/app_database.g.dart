@@ -211,15 +211,4232 @@ class LocalMetaCompanion extends UpdateCompanion<LocalMetaData> {
   }
 }
 
+class $CacheStateTable extends CacheState
+    with TableInfo<$CacheStateTable, CacheStateData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CacheStateTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _ownerUserIdMeta = const VerificationMeta(
+    'ownerUserId',
+  );
+  @override
+  late final GeneratedColumn<String> ownerUserId = GeneratedColumn<String>(
+    'owner_user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _displayNameMeta = const VerificationMeta(
+    'displayName',
+  );
+  @override
+  late final GeneratedColumn<String> displayName = GeneratedColumn<String>(
+    'display_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _projectedAtMeta = const VerificationMeta(
+    'projectedAt',
+  );
+  @override
+  late final GeneratedColumn<String> projectedAt = GeneratedColumn<String>(
+    'projected_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncedAtMeta = const VerificationMeta(
+    'syncedAt',
+  );
+  @override
+  late final GeneratedColumn<String> syncedAt = GeneratedColumn<String>(
+    'synced_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _rulesVersionMeta = const VerificationMeta(
+    'rulesVersion',
+  );
+  @override
+  late final GeneratedColumn<int> rulesVersion = GeneratedColumn<int>(
+    'rules_version',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _rulesJsonMeta = const VerificationMeta(
+    'rulesJson',
+  );
+  @override
+  late final GeneratedColumn<String> rulesJson = GeneratedColumn<String>(
+    'rules_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _acknowledgedLevelMeta = const VerificationMeta(
+    'acknowledgedLevel',
+  );
+  @override
+  late final GeneratedColumn<int> acknowledgedLevel = GeneratedColumn<int>(
+    'acknowledged_level',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _pendingLevelUpJsonMeta =
+      const VerificationMeta('pendingLevelUpJson');
+  @override
+  late final GeneratedColumn<String> pendingLevelUpJson =
+      GeneratedColumn<String>(
+        'pending_level_up_json',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    ownerUserId,
+    displayName,
+    projectedAt,
+    syncedAt,
+    rulesVersion,
+    rulesJson,
+    acknowledgedLevel,
+    pendingLevelUpJson,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cache_state';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CacheStateData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('owner_user_id')) {
+      context.handle(
+        _ownerUserIdMeta,
+        ownerUserId.isAcceptableOrUnknown(
+          data['owner_user_id']!,
+          _ownerUserIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_ownerUserIdMeta);
+    }
+    if (data.containsKey('display_name')) {
+      context.handle(
+        _displayNameMeta,
+        displayName.isAcceptableOrUnknown(
+          data['display_name']!,
+          _displayNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('projected_at')) {
+      context.handle(
+        _projectedAtMeta,
+        projectedAt.isAcceptableOrUnknown(
+          data['projected_at']!,
+          _projectedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('synced_at')) {
+      context.handle(
+        _syncedAtMeta,
+        syncedAt.isAcceptableOrUnknown(data['synced_at']!, _syncedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_syncedAtMeta);
+    }
+    if (data.containsKey('rules_version')) {
+      context.handle(
+        _rulesVersionMeta,
+        rulesVersion.isAcceptableOrUnknown(
+          data['rules_version']!,
+          _rulesVersionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('rules_json')) {
+      context.handle(
+        _rulesJsonMeta,
+        rulesJson.isAcceptableOrUnknown(data['rules_json']!, _rulesJsonMeta),
+      );
+    }
+    if (data.containsKey('acknowledged_level')) {
+      context.handle(
+        _acknowledgedLevelMeta,
+        acknowledgedLevel.isAcceptableOrUnknown(
+          data['acknowledged_level']!,
+          _acknowledgedLevelMeta,
+        ),
+      );
+    }
+    if (data.containsKey('pending_level_up_json')) {
+      context.handle(
+        _pendingLevelUpJsonMeta,
+        pendingLevelUpJson.isAcceptableOrUnknown(
+          data['pending_level_up_json']!,
+          _pendingLevelUpJsonMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CacheStateData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CacheStateData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      ownerUserId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}owner_user_id'],
+      )!,
+      displayName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}display_name'],
+      ),
+      projectedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}projected_at'],
+      ),
+      syncedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}synced_at'],
+      )!,
+      rulesVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}rules_version'],
+      ),
+      rulesJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}rules_json'],
+      ),
+      acknowledgedLevel: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}acknowledged_level'],
+      ),
+      pendingLevelUpJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pending_level_up_json'],
+      ),
+    );
+  }
+
+  @override
+  $CacheStateTable createAlias(String alias) {
+    return $CacheStateTable(attachedDatabase, alias);
+  }
+}
+
+class CacheStateData extends DataClass implements Insertable<CacheStateData> {
+  final int id;
+  final String ownerUserId;
+  final String? displayName;
+  final String? projectedAt;
+  final String syncedAt;
+  final int? rulesVersion;
+
+  /// The rules JSON at `rulesVersion` (never "latest"), so weights always match the numbers.
+  final String? rulesJson;
+
+  /// Highest character level the user has seen celebrated; null until the first sync, so the very
+  /// first import never pops a level-up.
+  final int? acknowledgedLevel;
+  final String? pendingLevelUpJson;
+  const CacheStateData({
+    required this.id,
+    required this.ownerUserId,
+    this.displayName,
+    this.projectedAt,
+    required this.syncedAt,
+    this.rulesVersion,
+    this.rulesJson,
+    this.acknowledgedLevel,
+    this.pendingLevelUpJson,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['owner_user_id'] = Variable<String>(ownerUserId);
+    if (!nullToAbsent || displayName != null) {
+      map['display_name'] = Variable<String>(displayName);
+    }
+    if (!nullToAbsent || projectedAt != null) {
+      map['projected_at'] = Variable<String>(projectedAt);
+    }
+    map['synced_at'] = Variable<String>(syncedAt);
+    if (!nullToAbsent || rulesVersion != null) {
+      map['rules_version'] = Variable<int>(rulesVersion);
+    }
+    if (!nullToAbsent || rulesJson != null) {
+      map['rules_json'] = Variable<String>(rulesJson);
+    }
+    if (!nullToAbsent || acknowledgedLevel != null) {
+      map['acknowledged_level'] = Variable<int>(acknowledgedLevel);
+    }
+    if (!nullToAbsent || pendingLevelUpJson != null) {
+      map['pending_level_up_json'] = Variable<String>(pendingLevelUpJson);
+    }
+    return map;
+  }
+
+  CacheStateCompanion toCompanion(bool nullToAbsent) {
+    return CacheStateCompanion(
+      id: Value(id),
+      ownerUserId: Value(ownerUserId),
+      displayName: displayName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(displayName),
+      projectedAt: projectedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(projectedAt),
+      syncedAt: Value(syncedAt),
+      rulesVersion: rulesVersion == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rulesVersion),
+      rulesJson: rulesJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rulesJson),
+      acknowledgedLevel: acknowledgedLevel == null && nullToAbsent
+          ? const Value.absent()
+          : Value(acknowledgedLevel),
+      pendingLevelUpJson: pendingLevelUpJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pendingLevelUpJson),
+    );
+  }
+
+  factory CacheStateData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CacheStateData(
+      id: serializer.fromJson<int>(json['id']),
+      ownerUserId: serializer.fromJson<String>(json['ownerUserId']),
+      displayName: serializer.fromJson<String?>(json['displayName']),
+      projectedAt: serializer.fromJson<String?>(json['projectedAt']),
+      syncedAt: serializer.fromJson<String>(json['syncedAt']),
+      rulesVersion: serializer.fromJson<int?>(json['rulesVersion']),
+      rulesJson: serializer.fromJson<String?>(json['rulesJson']),
+      acknowledgedLevel: serializer.fromJson<int?>(json['acknowledgedLevel']),
+      pendingLevelUpJson: serializer.fromJson<String?>(
+        json['pendingLevelUpJson'],
+      ),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'ownerUserId': serializer.toJson<String>(ownerUserId),
+      'displayName': serializer.toJson<String?>(displayName),
+      'projectedAt': serializer.toJson<String?>(projectedAt),
+      'syncedAt': serializer.toJson<String>(syncedAt),
+      'rulesVersion': serializer.toJson<int?>(rulesVersion),
+      'rulesJson': serializer.toJson<String?>(rulesJson),
+      'acknowledgedLevel': serializer.toJson<int?>(acknowledgedLevel),
+      'pendingLevelUpJson': serializer.toJson<String?>(pendingLevelUpJson),
+    };
+  }
+
+  CacheStateData copyWith({
+    int? id,
+    String? ownerUserId,
+    Value<String?> displayName = const Value.absent(),
+    Value<String?> projectedAt = const Value.absent(),
+    String? syncedAt,
+    Value<int?> rulesVersion = const Value.absent(),
+    Value<String?> rulesJson = const Value.absent(),
+    Value<int?> acknowledgedLevel = const Value.absent(),
+    Value<String?> pendingLevelUpJson = const Value.absent(),
+  }) => CacheStateData(
+    id: id ?? this.id,
+    ownerUserId: ownerUserId ?? this.ownerUserId,
+    displayName: displayName.present ? displayName.value : this.displayName,
+    projectedAt: projectedAt.present ? projectedAt.value : this.projectedAt,
+    syncedAt: syncedAt ?? this.syncedAt,
+    rulesVersion: rulesVersion.present ? rulesVersion.value : this.rulesVersion,
+    rulesJson: rulesJson.present ? rulesJson.value : this.rulesJson,
+    acknowledgedLevel: acknowledgedLevel.present
+        ? acknowledgedLevel.value
+        : this.acknowledgedLevel,
+    pendingLevelUpJson: pendingLevelUpJson.present
+        ? pendingLevelUpJson.value
+        : this.pendingLevelUpJson,
+  );
+  CacheStateData copyWithCompanion(CacheStateCompanion data) {
+    return CacheStateData(
+      id: data.id.present ? data.id.value : this.id,
+      ownerUserId: data.ownerUserId.present
+          ? data.ownerUserId.value
+          : this.ownerUserId,
+      displayName: data.displayName.present
+          ? data.displayName.value
+          : this.displayName,
+      projectedAt: data.projectedAt.present
+          ? data.projectedAt.value
+          : this.projectedAt,
+      syncedAt: data.syncedAt.present ? data.syncedAt.value : this.syncedAt,
+      rulesVersion: data.rulesVersion.present
+          ? data.rulesVersion.value
+          : this.rulesVersion,
+      rulesJson: data.rulesJson.present ? data.rulesJson.value : this.rulesJson,
+      acknowledgedLevel: data.acknowledgedLevel.present
+          ? data.acknowledgedLevel.value
+          : this.acknowledgedLevel,
+      pendingLevelUpJson: data.pendingLevelUpJson.present
+          ? data.pendingLevelUpJson.value
+          : this.pendingLevelUpJson,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CacheStateData(')
+          ..write('id: $id, ')
+          ..write('ownerUserId: $ownerUserId, ')
+          ..write('displayName: $displayName, ')
+          ..write('projectedAt: $projectedAt, ')
+          ..write('syncedAt: $syncedAt, ')
+          ..write('rulesVersion: $rulesVersion, ')
+          ..write('rulesJson: $rulesJson, ')
+          ..write('acknowledgedLevel: $acknowledgedLevel, ')
+          ..write('pendingLevelUpJson: $pendingLevelUpJson')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    ownerUserId,
+    displayName,
+    projectedAt,
+    syncedAt,
+    rulesVersion,
+    rulesJson,
+    acknowledgedLevel,
+    pendingLevelUpJson,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CacheStateData &&
+          other.id == this.id &&
+          other.ownerUserId == this.ownerUserId &&
+          other.displayName == this.displayName &&
+          other.projectedAt == this.projectedAt &&
+          other.syncedAt == this.syncedAt &&
+          other.rulesVersion == this.rulesVersion &&
+          other.rulesJson == this.rulesJson &&
+          other.acknowledgedLevel == this.acknowledgedLevel &&
+          other.pendingLevelUpJson == this.pendingLevelUpJson);
+}
+
+class CacheStateCompanion extends UpdateCompanion<CacheStateData> {
+  final Value<int> id;
+  final Value<String> ownerUserId;
+  final Value<String?> displayName;
+  final Value<String?> projectedAt;
+  final Value<String> syncedAt;
+  final Value<int?> rulesVersion;
+  final Value<String?> rulesJson;
+  final Value<int?> acknowledgedLevel;
+  final Value<String?> pendingLevelUpJson;
+  const CacheStateCompanion({
+    this.id = const Value.absent(),
+    this.ownerUserId = const Value.absent(),
+    this.displayName = const Value.absent(),
+    this.projectedAt = const Value.absent(),
+    this.syncedAt = const Value.absent(),
+    this.rulesVersion = const Value.absent(),
+    this.rulesJson = const Value.absent(),
+    this.acknowledgedLevel = const Value.absent(),
+    this.pendingLevelUpJson = const Value.absent(),
+  });
+  CacheStateCompanion.insert({
+    this.id = const Value.absent(),
+    required String ownerUserId,
+    this.displayName = const Value.absent(),
+    this.projectedAt = const Value.absent(),
+    required String syncedAt,
+    this.rulesVersion = const Value.absent(),
+    this.rulesJson = const Value.absent(),
+    this.acknowledgedLevel = const Value.absent(),
+    this.pendingLevelUpJson = const Value.absent(),
+  }) : ownerUserId = Value(ownerUserId),
+       syncedAt = Value(syncedAt);
+  static Insertable<CacheStateData> custom({
+    Expression<int>? id,
+    Expression<String>? ownerUserId,
+    Expression<String>? displayName,
+    Expression<String>? projectedAt,
+    Expression<String>? syncedAt,
+    Expression<int>? rulesVersion,
+    Expression<String>? rulesJson,
+    Expression<int>? acknowledgedLevel,
+    Expression<String>? pendingLevelUpJson,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (ownerUserId != null) 'owner_user_id': ownerUserId,
+      if (displayName != null) 'display_name': displayName,
+      if (projectedAt != null) 'projected_at': projectedAt,
+      if (syncedAt != null) 'synced_at': syncedAt,
+      if (rulesVersion != null) 'rules_version': rulesVersion,
+      if (rulesJson != null) 'rules_json': rulesJson,
+      if (acknowledgedLevel != null) 'acknowledged_level': acknowledgedLevel,
+      if (pendingLevelUpJson != null)
+        'pending_level_up_json': pendingLevelUpJson,
+    });
+  }
+
+  CacheStateCompanion copyWith({
+    Value<int>? id,
+    Value<String>? ownerUserId,
+    Value<String?>? displayName,
+    Value<String?>? projectedAt,
+    Value<String>? syncedAt,
+    Value<int?>? rulesVersion,
+    Value<String?>? rulesJson,
+    Value<int?>? acknowledgedLevel,
+    Value<String?>? pendingLevelUpJson,
+  }) {
+    return CacheStateCompanion(
+      id: id ?? this.id,
+      ownerUserId: ownerUserId ?? this.ownerUserId,
+      displayName: displayName ?? this.displayName,
+      projectedAt: projectedAt ?? this.projectedAt,
+      syncedAt: syncedAt ?? this.syncedAt,
+      rulesVersion: rulesVersion ?? this.rulesVersion,
+      rulesJson: rulesJson ?? this.rulesJson,
+      acknowledgedLevel: acknowledgedLevel ?? this.acknowledgedLevel,
+      pendingLevelUpJson: pendingLevelUpJson ?? this.pendingLevelUpJson,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (ownerUserId.present) {
+      map['owner_user_id'] = Variable<String>(ownerUserId.value);
+    }
+    if (displayName.present) {
+      map['display_name'] = Variable<String>(displayName.value);
+    }
+    if (projectedAt.present) {
+      map['projected_at'] = Variable<String>(projectedAt.value);
+    }
+    if (syncedAt.present) {
+      map['synced_at'] = Variable<String>(syncedAt.value);
+    }
+    if (rulesVersion.present) {
+      map['rules_version'] = Variable<int>(rulesVersion.value);
+    }
+    if (rulesJson.present) {
+      map['rules_json'] = Variable<String>(rulesJson.value);
+    }
+    if (acknowledgedLevel.present) {
+      map['acknowledged_level'] = Variable<int>(acknowledgedLevel.value);
+    }
+    if (pendingLevelUpJson.present) {
+      map['pending_level_up_json'] = Variable<String>(pendingLevelUpJson.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CacheStateCompanion(')
+          ..write('id: $id, ')
+          ..write('ownerUserId: $ownerUserId, ')
+          ..write('displayName: $displayName, ')
+          ..write('projectedAt: $projectedAt, ')
+          ..write('syncedAt: $syncedAt, ')
+          ..write('rulesVersion: $rulesVersion, ')
+          ..write('rulesJson: $rulesJson, ')
+          ..write('acknowledgedLevel: $acknowledgedLevel, ')
+          ..write('pendingLevelUpJson: $pendingLevelUpJson')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CachedCharacterTable extends CachedCharacter
+    with TableInfo<$CachedCharacterTable, CachedCharacterData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CachedCharacterTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _totalXpMeta = const VerificationMeta(
+    'totalXp',
+  );
+  @override
+  late final GeneratedColumn<double> totalXp = GeneratedColumn<double>(
+    'total_xp',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _levelMeta = const VerificationMeta('level');
+  @override
+  late final GeneratedColumn<int> level = GeneratedColumn<int>(
+    'level',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _levelFloorXpMeta = const VerificationMeta(
+    'levelFloorXp',
+  );
+  @override
+  late final GeneratedColumn<double> levelFloorXp = GeneratedColumn<double>(
+    'level_floor_xp',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nextLevelXpMeta = const VerificationMeta(
+    'nextLevelXp',
+  );
+  @override
+  late final GeneratedColumn<double> nextLevelXp = GeneratedColumn<double>(
+    'next_level_xp',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _restedPoolMeta = const VerificationMeta(
+    'restedPool',
+  );
+  @override
+  late final GeneratedColumn<double> restedPool = GeneratedColumn<double>(
+    'rested_pool',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _taskXpTodayMeta = const VerificationMeta(
+    'taskXpToday',
+  );
+  @override
+  late final GeneratedColumn<double> taskXpToday = GeneratedColumn<double>(
+    'task_xp_today',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    totalXp,
+    level,
+    levelFloorXp,
+    nextLevelXp,
+    restedPool,
+    taskXpToday,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cached_character';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CachedCharacterData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('total_xp')) {
+      context.handle(
+        _totalXpMeta,
+        totalXp.isAcceptableOrUnknown(data['total_xp']!, _totalXpMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_totalXpMeta);
+    }
+    if (data.containsKey('level')) {
+      context.handle(
+        _levelMeta,
+        level.isAcceptableOrUnknown(data['level']!, _levelMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_levelMeta);
+    }
+    if (data.containsKey('level_floor_xp')) {
+      context.handle(
+        _levelFloorXpMeta,
+        levelFloorXp.isAcceptableOrUnknown(
+          data['level_floor_xp']!,
+          _levelFloorXpMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_levelFloorXpMeta);
+    }
+    if (data.containsKey('next_level_xp')) {
+      context.handle(
+        _nextLevelXpMeta,
+        nextLevelXp.isAcceptableOrUnknown(
+          data['next_level_xp']!,
+          _nextLevelXpMeta,
+        ),
+      );
+    }
+    if (data.containsKey('rested_pool')) {
+      context.handle(
+        _restedPoolMeta,
+        restedPool.isAcceptableOrUnknown(data['rested_pool']!, _restedPoolMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_restedPoolMeta);
+    }
+    if (data.containsKey('task_xp_today')) {
+      context.handle(
+        _taskXpTodayMeta,
+        taskXpToday.isAcceptableOrUnknown(
+          data['task_xp_today']!,
+          _taskXpTodayMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_taskXpTodayMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CachedCharacterData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CachedCharacterData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      totalXp: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}total_xp'],
+      )!,
+      level: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}level'],
+      )!,
+      levelFloorXp: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}level_floor_xp'],
+      )!,
+      nextLevelXp: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}next_level_xp'],
+      ),
+      restedPool: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}rested_pool'],
+      )!,
+      taskXpToday: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}task_xp_today'],
+      )!,
+    );
+  }
+
+  @override
+  $CachedCharacterTable createAlias(String alias) {
+    return $CachedCharacterTable(attachedDatabase, alias);
+  }
+}
+
+class CachedCharacterData extends DataClass
+    implements Insertable<CachedCharacterData> {
+  final int id;
+  final double totalXp;
+  final int level;
+  final double levelFloorXp;
+  final double? nextLevelXp;
+  final double restedPool;
+  final double taskXpToday;
+  const CachedCharacterData({
+    required this.id,
+    required this.totalXp,
+    required this.level,
+    required this.levelFloorXp,
+    this.nextLevelXp,
+    required this.restedPool,
+    required this.taskXpToday,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['total_xp'] = Variable<double>(totalXp);
+    map['level'] = Variable<int>(level);
+    map['level_floor_xp'] = Variable<double>(levelFloorXp);
+    if (!nullToAbsent || nextLevelXp != null) {
+      map['next_level_xp'] = Variable<double>(nextLevelXp);
+    }
+    map['rested_pool'] = Variable<double>(restedPool);
+    map['task_xp_today'] = Variable<double>(taskXpToday);
+    return map;
+  }
+
+  CachedCharacterCompanion toCompanion(bool nullToAbsent) {
+    return CachedCharacterCompanion(
+      id: Value(id),
+      totalXp: Value(totalXp),
+      level: Value(level),
+      levelFloorXp: Value(levelFloorXp),
+      nextLevelXp: nextLevelXp == null && nullToAbsent
+          ? const Value.absent()
+          : Value(nextLevelXp),
+      restedPool: Value(restedPool),
+      taskXpToday: Value(taskXpToday),
+    );
+  }
+
+  factory CachedCharacterData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CachedCharacterData(
+      id: serializer.fromJson<int>(json['id']),
+      totalXp: serializer.fromJson<double>(json['totalXp']),
+      level: serializer.fromJson<int>(json['level']),
+      levelFloorXp: serializer.fromJson<double>(json['levelFloorXp']),
+      nextLevelXp: serializer.fromJson<double?>(json['nextLevelXp']),
+      restedPool: serializer.fromJson<double>(json['restedPool']),
+      taskXpToday: serializer.fromJson<double>(json['taskXpToday']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'totalXp': serializer.toJson<double>(totalXp),
+      'level': serializer.toJson<int>(level),
+      'levelFloorXp': serializer.toJson<double>(levelFloorXp),
+      'nextLevelXp': serializer.toJson<double?>(nextLevelXp),
+      'restedPool': serializer.toJson<double>(restedPool),
+      'taskXpToday': serializer.toJson<double>(taskXpToday),
+    };
+  }
+
+  CachedCharacterData copyWith({
+    int? id,
+    double? totalXp,
+    int? level,
+    double? levelFloorXp,
+    Value<double?> nextLevelXp = const Value.absent(),
+    double? restedPool,
+    double? taskXpToday,
+  }) => CachedCharacterData(
+    id: id ?? this.id,
+    totalXp: totalXp ?? this.totalXp,
+    level: level ?? this.level,
+    levelFloorXp: levelFloorXp ?? this.levelFloorXp,
+    nextLevelXp: nextLevelXp.present ? nextLevelXp.value : this.nextLevelXp,
+    restedPool: restedPool ?? this.restedPool,
+    taskXpToday: taskXpToday ?? this.taskXpToday,
+  );
+  CachedCharacterData copyWithCompanion(CachedCharacterCompanion data) {
+    return CachedCharacterData(
+      id: data.id.present ? data.id.value : this.id,
+      totalXp: data.totalXp.present ? data.totalXp.value : this.totalXp,
+      level: data.level.present ? data.level.value : this.level,
+      levelFloorXp: data.levelFloorXp.present
+          ? data.levelFloorXp.value
+          : this.levelFloorXp,
+      nextLevelXp: data.nextLevelXp.present
+          ? data.nextLevelXp.value
+          : this.nextLevelXp,
+      restedPool: data.restedPool.present
+          ? data.restedPool.value
+          : this.restedPool,
+      taskXpToday: data.taskXpToday.present
+          ? data.taskXpToday.value
+          : this.taskXpToday,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedCharacterData(')
+          ..write('id: $id, ')
+          ..write('totalXp: $totalXp, ')
+          ..write('level: $level, ')
+          ..write('levelFloorXp: $levelFloorXp, ')
+          ..write('nextLevelXp: $nextLevelXp, ')
+          ..write('restedPool: $restedPool, ')
+          ..write('taskXpToday: $taskXpToday')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    totalXp,
+    level,
+    levelFloorXp,
+    nextLevelXp,
+    restedPool,
+    taskXpToday,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CachedCharacterData &&
+          other.id == this.id &&
+          other.totalXp == this.totalXp &&
+          other.level == this.level &&
+          other.levelFloorXp == this.levelFloorXp &&
+          other.nextLevelXp == this.nextLevelXp &&
+          other.restedPool == this.restedPool &&
+          other.taskXpToday == this.taskXpToday);
+}
+
+class CachedCharacterCompanion extends UpdateCompanion<CachedCharacterData> {
+  final Value<int> id;
+  final Value<double> totalXp;
+  final Value<int> level;
+  final Value<double> levelFloorXp;
+  final Value<double?> nextLevelXp;
+  final Value<double> restedPool;
+  final Value<double> taskXpToday;
+  const CachedCharacterCompanion({
+    this.id = const Value.absent(),
+    this.totalXp = const Value.absent(),
+    this.level = const Value.absent(),
+    this.levelFloorXp = const Value.absent(),
+    this.nextLevelXp = const Value.absent(),
+    this.restedPool = const Value.absent(),
+    this.taskXpToday = const Value.absent(),
+  });
+  CachedCharacterCompanion.insert({
+    this.id = const Value.absent(),
+    required double totalXp,
+    required int level,
+    required double levelFloorXp,
+    this.nextLevelXp = const Value.absent(),
+    required double restedPool,
+    required double taskXpToday,
+  }) : totalXp = Value(totalXp),
+       level = Value(level),
+       levelFloorXp = Value(levelFloorXp),
+       restedPool = Value(restedPool),
+       taskXpToday = Value(taskXpToday);
+  static Insertable<CachedCharacterData> custom({
+    Expression<int>? id,
+    Expression<double>? totalXp,
+    Expression<int>? level,
+    Expression<double>? levelFloorXp,
+    Expression<double>? nextLevelXp,
+    Expression<double>? restedPool,
+    Expression<double>? taskXpToday,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (totalXp != null) 'total_xp': totalXp,
+      if (level != null) 'level': level,
+      if (levelFloorXp != null) 'level_floor_xp': levelFloorXp,
+      if (nextLevelXp != null) 'next_level_xp': nextLevelXp,
+      if (restedPool != null) 'rested_pool': restedPool,
+      if (taskXpToday != null) 'task_xp_today': taskXpToday,
+    });
+  }
+
+  CachedCharacterCompanion copyWith({
+    Value<int>? id,
+    Value<double>? totalXp,
+    Value<int>? level,
+    Value<double>? levelFloorXp,
+    Value<double?>? nextLevelXp,
+    Value<double>? restedPool,
+    Value<double>? taskXpToday,
+  }) {
+    return CachedCharacterCompanion(
+      id: id ?? this.id,
+      totalXp: totalXp ?? this.totalXp,
+      level: level ?? this.level,
+      levelFloorXp: levelFloorXp ?? this.levelFloorXp,
+      nextLevelXp: nextLevelXp ?? this.nextLevelXp,
+      restedPool: restedPool ?? this.restedPool,
+      taskXpToday: taskXpToday ?? this.taskXpToday,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (totalXp.present) {
+      map['total_xp'] = Variable<double>(totalXp.value);
+    }
+    if (level.present) {
+      map['level'] = Variable<int>(level.value);
+    }
+    if (levelFloorXp.present) {
+      map['level_floor_xp'] = Variable<double>(levelFloorXp.value);
+    }
+    if (nextLevelXp.present) {
+      map['next_level_xp'] = Variable<double>(nextLevelXp.value);
+    }
+    if (restedPool.present) {
+      map['rested_pool'] = Variable<double>(restedPool.value);
+    }
+    if (taskXpToday.present) {
+      map['task_xp_today'] = Variable<double>(taskXpToday.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedCharacterCompanion(')
+          ..write('id: $id, ')
+          ..write('totalXp: $totalXp, ')
+          ..write('level: $level, ')
+          ..write('levelFloorXp: $levelFloorXp, ')
+          ..write('nextLevelXp: $nextLevelXp, ')
+          ..write('restedPool: $restedPool, ')
+          ..write('taskXpToday: $taskXpToday')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CachedSkillCatalogTable extends CachedSkillCatalog
+    with TableInfo<$CachedSkillCatalogTable, CachedSkillCatalogData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CachedSkillCatalogTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _familyMeta = const VerificationMeta('family');
+  @override
+  late final GeneratedColumn<String> family = GeneratedColumn<String>(
+    'family',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, name, family];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cached_skill_catalog';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CachedSkillCatalogData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('family')) {
+      context.handle(
+        _familyMeta,
+        family.isAcceptableOrUnknown(data['family']!, _familyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_familyMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CachedSkillCatalogData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CachedSkillCatalogData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      family: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}family'],
+      )!,
+    );
+  }
+
+  @override
+  $CachedSkillCatalogTable createAlias(String alias) {
+    return $CachedSkillCatalogTable(attachedDatabase, alias);
+  }
+}
+
+class CachedSkillCatalogData extends DataClass
+    implements Insertable<CachedSkillCatalogData> {
+  final String id;
+  final String name;
+  final String family;
+  const CachedSkillCatalogData({
+    required this.id,
+    required this.name,
+    required this.family,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    map['family'] = Variable<String>(family);
+    return map;
+  }
+
+  CachedSkillCatalogCompanion toCompanion(bool nullToAbsent) {
+    return CachedSkillCatalogCompanion(
+      id: Value(id),
+      name: Value(name),
+      family: Value(family),
+    );
+  }
+
+  factory CachedSkillCatalogData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CachedSkillCatalogData(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      family: serializer.fromJson<String>(json['family']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'family': serializer.toJson<String>(family),
+    };
+  }
+
+  CachedSkillCatalogData copyWith({String? id, String? name, String? family}) =>
+      CachedSkillCatalogData(
+        id: id ?? this.id,
+        name: name ?? this.name,
+        family: family ?? this.family,
+      );
+  CachedSkillCatalogData copyWithCompanion(CachedSkillCatalogCompanion data) {
+    return CachedSkillCatalogData(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      family: data.family.present ? data.family.value : this.family,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedSkillCatalogData(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('family: $family')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name, family);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CachedSkillCatalogData &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.family == this.family);
+}
+
+class CachedSkillCatalogCompanion
+    extends UpdateCompanion<CachedSkillCatalogData> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<String> family;
+  final Value<int> rowid;
+  const CachedSkillCatalogCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.family = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CachedSkillCatalogCompanion.insert({
+    required String id,
+    required String name,
+    required String family,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name),
+       family = Value(family);
+  static Insertable<CachedSkillCatalogData> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? family,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (family != null) 'family': family,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CachedSkillCatalogCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<String>? family,
+    Value<int>? rowid,
+  }) {
+    return CachedSkillCatalogCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      family: family ?? this.family,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (family.present) {
+      map['family'] = Variable<String>(family.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedSkillCatalogCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('family: $family, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CachedUserSkillsTable extends CachedUserSkills
+    with TableInfo<$CachedUserSkillsTable, CachedUserSkill> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CachedUserSkillsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _skillIdMeta = const VerificationMeta(
+    'skillId',
+  );
+  @override
+  late final GeneratedColumn<String> skillId = GeneratedColumn<String>(
+    'skill_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _totalXpMeta = const VerificationMeta(
+    'totalXp',
+  );
+  @override
+  late final GeneratedColumn<double> totalXp = GeneratedColumn<double>(
+    'total_xp',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _verifiedXpMeta = const VerificationMeta(
+    'verifiedXp',
+  );
+  @override
+  late final GeneratedColumn<double> verifiedXp = GeneratedColumn<double>(
+    'verified_xp',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ghostXpMeta = const VerificationMeta(
+    'ghostXp',
+  );
+  @override
+  late final GeneratedColumn<double> ghostXp = GeneratedColumn<double>(
+    'ghost_xp',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _levelMeta = const VerificationMeta('level');
+  @override
+  late final GeneratedColumn<int> level = GeneratedColumn<int>(
+    'level',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _levelFloorXpMeta = const VerificationMeta(
+    'levelFloorXp',
+  );
+  @override
+  late final GeneratedColumn<double> levelFloorXp = GeneratedColumn<double>(
+    'level_floor_xp',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nextLevelXpMeta = const VerificationMeta(
+    'nextLevelXp',
+  );
+  @override
+  late final GeneratedColumn<double> nextLevelXp = GeneratedColumn<double>(
+    'next_level_xp',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    skillId,
+    totalXp,
+    verifiedXp,
+    ghostXp,
+    level,
+    levelFloorXp,
+    nextLevelXp,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cached_user_skills';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CachedUserSkill> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('skill_id')) {
+      context.handle(
+        _skillIdMeta,
+        skillId.isAcceptableOrUnknown(data['skill_id']!, _skillIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_skillIdMeta);
+    }
+    if (data.containsKey('total_xp')) {
+      context.handle(
+        _totalXpMeta,
+        totalXp.isAcceptableOrUnknown(data['total_xp']!, _totalXpMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_totalXpMeta);
+    }
+    if (data.containsKey('verified_xp')) {
+      context.handle(
+        _verifiedXpMeta,
+        verifiedXp.isAcceptableOrUnknown(data['verified_xp']!, _verifiedXpMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_verifiedXpMeta);
+    }
+    if (data.containsKey('ghost_xp')) {
+      context.handle(
+        _ghostXpMeta,
+        ghostXp.isAcceptableOrUnknown(data['ghost_xp']!, _ghostXpMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ghostXpMeta);
+    }
+    if (data.containsKey('level')) {
+      context.handle(
+        _levelMeta,
+        level.isAcceptableOrUnknown(data['level']!, _levelMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_levelMeta);
+    }
+    if (data.containsKey('level_floor_xp')) {
+      context.handle(
+        _levelFloorXpMeta,
+        levelFloorXp.isAcceptableOrUnknown(
+          data['level_floor_xp']!,
+          _levelFloorXpMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_levelFloorXpMeta);
+    }
+    if (data.containsKey('next_level_xp')) {
+      context.handle(
+        _nextLevelXpMeta,
+        nextLevelXp.isAcceptableOrUnknown(
+          data['next_level_xp']!,
+          _nextLevelXpMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {skillId};
+  @override
+  CachedUserSkill map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CachedUserSkill(
+      skillId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}skill_id'],
+      )!,
+      totalXp: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}total_xp'],
+      )!,
+      verifiedXp: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}verified_xp'],
+      )!,
+      ghostXp: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}ghost_xp'],
+      )!,
+      level: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}level'],
+      )!,
+      levelFloorXp: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}level_floor_xp'],
+      )!,
+      nextLevelXp: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}next_level_xp'],
+      ),
+    );
+  }
+
+  @override
+  $CachedUserSkillsTable createAlias(String alias) {
+    return $CachedUserSkillsTable(attachedDatabase, alias);
+  }
+}
+
+class CachedUserSkill extends DataClass implements Insertable<CachedUserSkill> {
+  final String skillId;
+  final double totalXp;
+  final double verifiedXp;
+  final double ghostXp;
+  final int level;
+  final double levelFloorXp;
+  final double? nextLevelXp;
+  const CachedUserSkill({
+    required this.skillId,
+    required this.totalXp,
+    required this.verifiedXp,
+    required this.ghostXp,
+    required this.level,
+    required this.levelFloorXp,
+    this.nextLevelXp,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['skill_id'] = Variable<String>(skillId);
+    map['total_xp'] = Variable<double>(totalXp);
+    map['verified_xp'] = Variable<double>(verifiedXp);
+    map['ghost_xp'] = Variable<double>(ghostXp);
+    map['level'] = Variable<int>(level);
+    map['level_floor_xp'] = Variable<double>(levelFloorXp);
+    if (!nullToAbsent || nextLevelXp != null) {
+      map['next_level_xp'] = Variable<double>(nextLevelXp);
+    }
+    return map;
+  }
+
+  CachedUserSkillsCompanion toCompanion(bool nullToAbsent) {
+    return CachedUserSkillsCompanion(
+      skillId: Value(skillId),
+      totalXp: Value(totalXp),
+      verifiedXp: Value(verifiedXp),
+      ghostXp: Value(ghostXp),
+      level: Value(level),
+      levelFloorXp: Value(levelFloorXp),
+      nextLevelXp: nextLevelXp == null && nullToAbsent
+          ? const Value.absent()
+          : Value(nextLevelXp),
+    );
+  }
+
+  factory CachedUserSkill.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CachedUserSkill(
+      skillId: serializer.fromJson<String>(json['skillId']),
+      totalXp: serializer.fromJson<double>(json['totalXp']),
+      verifiedXp: serializer.fromJson<double>(json['verifiedXp']),
+      ghostXp: serializer.fromJson<double>(json['ghostXp']),
+      level: serializer.fromJson<int>(json['level']),
+      levelFloorXp: serializer.fromJson<double>(json['levelFloorXp']),
+      nextLevelXp: serializer.fromJson<double?>(json['nextLevelXp']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'skillId': serializer.toJson<String>(skillId),
+      'totalXp': serializer.toJson<double>(totalXp),
+      'verifiedXp': serializer.toJson<double>(verifiedXp),
+      'ghostXp': serializer.toJson<double>(ghostXp),
+      'level': serializer.toJson<int>(level),
+      'levelFloorXp': serializer.toJson<double>(levelFloorXp),
+      'nextLevelXp': serializer.toJson<double?>(nextLevelXp),
+    };
+  }
+
+  CachedUserSkill copyWith({
+    String? skillId,
+    double? totalXp,
+    double? verifiedXp,
+    double? ghostXp,
+    int? level,
+    double? levelFloorXp,
+    Value<double?> nextLevelXp = const Value.absent(),
+  }) => CachedUserSkill(
+    skillId: skillId ?? this.skillId,
+    totalXp: totalXp ?? this.totalXp,
+    verifiedXp: verifiedXp ?? this.verifiedXp,
+    ghostXp: ghostXp ?? this.ghostXp,
+    level: level ?? this.level,
+    levelFloorXp: levelFloorXp ?? this.levelFloorXp,
+    nextLevelXp: nextLevelXp.present ? nextLevelXp.value : this.nextLevelXp,
+  );
+  CachedUserSkill copyWithCompanion(CachedUserSkillsCompanion data) {
+    return CachedUserSkill(
+      skillId: data.skillId.present ? data.skillId.value : this.skillId,
+      totalXp: data.totalXp.present ? data.totalXp.value : this.totalXp,
+      verifiedXp: data.verifiedXp.present
+          ? data.verifiedXp.value
+          : this.verifiedXp,
+      ghostXp: data.ghostXp.present ? data.ghostXp.value : this.ghostXp,
+      level: data.level.present ? data.level.value : this.level,
+      levelFloorXp: data.levelFloorXp.present
+          ? data.levelFloorXp.value
+          : this.levelFloorXp,
+      nextLevelXp: data.nextLevelXp.present
+          ? data.nextLevelXp.value
+          : this.nextLevelXp,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedUserSkill(')
+          ..write('skillId: $skillId, ')
+          ..write('totalXp: $totalXp, ')
+          ..write('verifiedXp: $verifiedXp, ')
+          ..write('ghostXp: $ghostXp, ')
+          ..write('level: $level, ')
+          ..write('levelFloorXp: $levelFloorXp, ')
+          ..write('nextLevelXp: $nextLevelXp')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    skillId,
+    totalXp,
+    verifiedXp,
+    ghostXp,
+    level,
+    levelFloorXp,
+    nextLevelXp,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CachedUserSkill &&
+          other.skillId == this.skillId &&
+          other.totalXp == this.totalXp &&
+          other.verifiedXp == this.verifiedXp &&
+          other.ghostXp == this.ghostXp &&
+          other.level == this.level &&
+          other.levelFloorXp == this.levelFloorXp &&
+          other.nextLevelXp == this.nextLevelXp);
+}
+
+class CachedUserSkillsCompanion extends UpdateCompanion<CachedUserSkill> {
+  final Value<String> skillId;
+  final Value<double> totalXp;
+  final Value<double> verifiedXp;
+  final Value<double> ghostXp;
+  final Value<int> level;
+  final Value<double> levelFloorXp;
+  final Value<double?> nextLevelXp;
+  final Value<int> rowid;
+  const CachedUserSkillsCompanion({
+    this.skillId = const Value.absent(),
+    this.totalXp = const Value.absent(),
+    this.verifiedXp = const Value.absent(),
+    this.ghostXp = const Value.absent(),
+    this.level = const Value.absent(),
+    this.levelFloorXp = const Value.absent(),
+    this.nextLevelXp = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CachedUserSkillsCompanion.insert({
+    required String skillId,
+    required double totalXp,
+    required double verifiedXp,
+    required double ghostXp,
+    required int level,
+    required double levelFloorXp,
+    this.nextLevelXp = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : skillId = Value(skillId),
+       totalXp = Value(totalXp),
+       verifiedXp = Value(verifiedXp),
+       ghostXp = Value(ghostXp),
+       level = Value(level),
+       levelFloorXp = Value(levelFloorXp);
+  static Insertable<CachedUserSkill> custom({
+    Expression<String>? skillId,
+    Expression<double>? totalXp,
+    Expression<double>? verifiedXp,
+    Expression<double>? ghostXp,
+    Expression<int>? level,
+    Expression<double>? levelFloorXp,
+    Expression<double>? nextLevelXp,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (skillId != null) 'skill_id': skillId,
+      if (totalXp != null) 'total_xp': totalXp,
+      if (verifiedXp != null) 'verified_xp': verifiedXp,
+      if (ghostXp != null) 'ghost_xp': ghostXp,
+      if (level != null) 'level': level,
+      if (levelFloorXp != null) 'level_floor_xp': levelFloorXp,
+      if (nextLevelXp != null) 'next_level_xp': nextLevelXp,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CachedUserSkillsCompanion copyWith({
+    Value<String>? skillId,
+    Value<double>? totalXp,
+    Value<double>? verifiedXp,
+    Value<double>? ghostXp,
+    Value<int>? level,
+    Value<double>? levelFloorXp,
+    Value<double?>? nextLevelXp,
+    Value<int>? rowid,
+  }) {
+    return CachedUserSkillsCompanion(
+      skillId: skillId ?? this.skillId,
+      totalXp: totalXp ?? this.totalXp,
+      verifiedXp: verifiedXp ?? this.verifiedXp,
+      ghostXp: ghostXp ?? this.ghostXp,
+      level: level ?? this.level,
+      levelFloorXp: levelFloorXp ?? this.levelFloorXp,
+      nextLevelXp: nextLevelXp ?? this.nextLevelXp,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (skillId.present) {
+      map['skill_id'] = Variable<String>(skillId.value);
+    }
+    if (totalXp.present) {
+      map['total_xp'] = Variable<double>(totalXp.value);
+    }
+    if (verifiedXp.present) {
+      map['verified_xp'] = Variable<double>(verifiedXp.value);
+    }
+    if (ghostXp.present) {
+      map['ghost_xp'] = Variable<double>(ghostXp.value);
+    }
+    if (level.present) {
+      map['level'] = Variable<int>(level.value);
+    }
+    if (levelFloorXp.present) {
+      map['level_floor_xp'] = Variable<double>(levelFloorXp.value);
+    }
+    if (nextLevelXp.present) {
+      map['next_level_xp'] = Variable<double>(nextLevelXp.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedUserSkillsCompanion(')
+          ..write('skillId: $skillId, ')
+          ..write('totalXp: $totalXp, ')
+          ..write('verifiedXp: $verifiedXp, ')
+          ..write('ghostXp: $ghostXp, ')
+          ..write('level: $level, ')
+          ..write('levelFloorXp: $levelFloorXp, ')
+          ..write('nextLevelXp: $nextLevelXp, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CachedSnapshotsTable extends CachedSnapshots
+    with TableInfo<$CachedSnapshotsTable, CachedSnapshot> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CachedSnapshotsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _dateMeta = const VerificationMeta('date');
+  @override
+  late final GeneratedColumn<String> date = GeneratedColumn<String>(
+    'date',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _attrMeta = const VerificationMeta('attr');
+  @override
+  late final GeneratedColumn<String> attr = GeneratedColumn<String>(
+    'attr',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _effortMeta = const VerificationMeta('effort');
+  @override
+  late final GeneratedColumn<double> effort = GeneratedColumn<double>(
+    'effort',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _capabilityMeta = const VerificationMeta(
+    'capability',
+  );
+  @override
+  late final GeneratedColumn<double> capability = GeneratedColumn<double>(
+    'capability',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _rawMeta = const VerificationMeta('raw');
+  @override
+  late final GeneratedColumn<double> raw = GeneratedColumn<double>(
+    'raw',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _shownMeta = const VerificationMeta('shown');
+  @override
+  late final GeneratedColumn<double> shown = GeneratedColumn<double>(
+    'shown',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _peakMeta = const VerificationMeta('peak');
+  @override
+  late final GeneratedColumn<double> peak = GeneratedColumn<double>(
+    'peak',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _floorMeta = const VerificationMeta('floor');
+  @override
+  late final GeneratedColumn<double> floor = GeneratedColumn<double>(
+    'floor',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _reasonJsonMeta = const VerificationMeta(
+    'reasonJson',
+  );
+  @override
+  late final GeneratedColumn<String> reasonJson = GeneratedColumn<String>(
+    'reason_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    date,
+    attr,
+    effort,
+    capability,
+    raw,
+    shown,
+    peak,
+    floor,
+    reasonJson,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cached_snapshots';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CachedSnapshot> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('date')) {
+      context.handle(
+        _dateMeta,
+        date.isAcceptableOrUnknown(data['date']!, _dateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dateMeta);
+    }
+    if (data.containsKey('attr')) {
+      context.handle(
+        _attrMeta,
+        attr.isAcceptableOrUnknown(data['attr']!, _attrMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_attrMeta);
+    }
+    if (data.containsKey('effort')) {
+      context.handle(
+        _effortMeta,
+        effort.isAcceptableOrUnknown(data['effort']!, _effortMeta),
+      );
+    }
+    if (data.containsKey('capability')) {
+      context.handle(
+        _capabilityMeta,
+        capability.isAcceptableOrUnknown(data['capability']!, _capabilityMeta),
+      );
+    }
+    if (data.containsKey('raw')) {
+      context.handle(
+        _rawMeta,
+        raw.isAcceptableOrUnknown(data['raw']!, _rawMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_rawMeta);
+    }
+    if (data.containsKey('shown')) {
+      context.handle(
+        _shownMeta,
+        shown.isAcceptableOrUnknown(data['shown']!, _shownMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_shownMeta);
+    }
+    if (data.containsKey('peak')) {
+      context.handle(
+        _peakMeta,
+        peak.isAcceptableOrUnknown(data['peak']!, _peakMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_peakMeta);
+    }
+    if (data.containsKey('floor')) {
+      context.handle(
+        _floorMeta,
+        floor.isAcceptableOrUnknown(data['floor']!, _floorMeta),
+      );
+    }
+    if (data.containsKey('reason_json')) {
+      context.handle(
+        _reasonJsonMeta,
+        reasonJson.isAcceptableOrUnknown(data['reason_json']!, _reasonJsonMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_reasonJsonMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {date, attr};
+  @override
+  CachedSnapshot map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CachedSnapshot(
+      date: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}date'],
+      )!,
+      attr: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}attr'],
+      )!,
+      effort: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}effort'],
+      ),
+      capability: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}capability'],
+      ),
+      raw: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}raw'],
+      )!,
+      shown: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}shown'],
+      )!,
+      peak: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}peak'],
+      )!,
+      floor: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}floor'],
+      ),
+      reasonJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reason_json'],
+      )!,
+    );
+  }
+
+  @override
+  $CachedSnapshotsTable createAlias(String alias) {
+    return $CachedSnapshotsTable(attachedDatabase, alias);
+  }
+}
+
+class CachedSnapshot extends DataClass implements Insertable<CachedSnapshot> {
+  final String date;
+  final String attr;
+  final double? effort;
+  final double? capability;
+  final double raw;
+  final double shown;
+  final double peak;
+  final double? floor;
+  final String reasonJson;
+  const CachedSnapshot({
+    required this.date,
+    required this.attr,
+    this.effort,
+    this.capability,
+    required this.raw,
+    required this.shown,
+    required this.peak,
+    this.floor,
+    required this.reasonJson,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['date'] = Variable<String>(date);
+    map['attr'] = Variable<String>(attr);
+    if (!nullToAbsent || effort != null) {
+      map['effort'] = Variable<double>(effort);
+    }
+    if (!nullToAbsent || capability != null) {
+      map['capability'] = Variable<double>(capability);
+    }
+    map['raw'] = Variable<double>(raw);
+    map['shown'] = Variable<double>(shown);
+    map['peak'] = Variable<double>(peak);
+    if (!nullToAbsent || floor != null) {
+      map['floor'] = Variable<double>(floor);
+    }
+    map['reason_json'] = Variable<String>(reasonJson);
+    return map;
+  }
+
+  CachedSnapshotsCompanion toCompanion(bool nullToAbsent) {
+    return CachedSnapshotsCompanion(
+      date: Value(date),
+      attr: Value(attr),
+      effort: effort == null && nullToAbsent
+          ? const Value.absent()
+          : Value(effort),
+      capability: capability == null && nullToAbsent
+          ? const Value.absent()
+          : Value(capability),
+      raw: Value(raw),
+      shown: Value(shown),
+      peak: Value(peak),
+      floor: floor == null && nullToAbsent
+          ? const Value.absent()
+          : Value(floor),
+      reasonJson: Value(reasonJson),
+    );
+  }
+
+  factory CachedSnapshot.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CachedSnapshot(
+      date: serializer.fromJson<String>(json['date']),
+      attr: serializer.fromJson<String>(json['attr']),
+      effort: serializer.fromJson<double?>(json['effort']),
+      capability: serializer.fromJson<double?>(json['capability']),
+      raw: serializer.fromJson<double>(json['raw']),
+      shown: serializer.fromJson<double>(json['shown']),
+      peak: serializer.fromJson<double>(json['peak']),
+      floor: serializer.fromJson<double?>(json['floor']),
+      reasonJson: serializer.fromJson<String>(json['reasonJson']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'date': serializer.toJson<String>(date),
+      'attr': serializer.toJson<String>(attr),
+      'effort': serializer.toJson<double?>(effort),
+      'capability': serializer.toJson<double?>(capability),
+      'raw': serializer.toJson<double>(raw),
+      'shown': serializer.toJson<double>(shown),
+      'peak': serializer.toJson<double>(peak),
+      'floor': serializer.toJson<double?>(floor),
+      'reasonJson': serializer.toJson<String>(reasonJson),
+    };
+  }
+
+  CachedSnapshot copyWith({
+    String? date,
+    String? attr,
+    Value<double?> effort = const Value.absent(),
+    Value<double?> capability = const Value.absent(),
+    double? raw,
+    double? shown,
+    double? peak,
+    Value<double?> floor = const Value.absent(),
+    String? reasonJson,
+  }) => CachedSnapshot(
+    date: date ?? this.date,
+    attr: attr ?? this.attr,
+    effort: effort.present ? effort.value : this.effort,
+    capability: capability.present ? capability.value : this.capability,
+    raw: raw ?? this.raw,
+    shown: shown ?? this.shown,
+    peak: peak ?? this.peak,
+    floor: floor.present ? floor.value : this.floor,
+    reasonJson: reasonJson ?? this.reasonJson,
+  );
+  CachedSnapshot copyWithCompanion(CachedSnapshotsCompanion data) {
+    return CachedSnapshot(
+      date: data.date.present ? data.date.value : this.date,
+      attr: data.attr.present ? data.attr.value : this.attr,
+      effort: data.effort.present ? data.effort.value : this.effort,
+      capability: data.capability.present
+          ? data.capability.value
+          : this.capability,
+      raw: data.raw.present ? data.raw.value : this.raw,
+      shown: data.shown.present ? data.shown.value : this.shown,
+      peak: data.peak.present ? data.peak.value : this.peak,
+      floor: data.floor.present ? data.floor.value : this.floor,
+      reasonJson: data.reasonJson.present
+          ? data.reasonJson.value
+          : this.reasonJson,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedSnapshot(')
+          ..write('date: $date, ')
+          ..write('attr: $attr, ')
+          ..write('effort: $effort, ')
+          ..write('capability: $capability, ')
+          ..write('raw: $raw, ')
+          ..write('shown: $shown, ')
+          ..write('peak: $peak, ')
+          ..write('floor: $floor, ')
+          ..write('reasonJson: $reasonJson')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    date,
+    attr,
+    effort,
+    capability,
+    raw,
+    shown,
+    peak,
+    floor,
+    reasonJson,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CachedSnapshot &&
+          other.date == this.date &&
+          other.attr == this.attr &&
+          other.effort == this.effort &&
+          other.capability == this.capability &&
+          other.raw == this.raw &&
+          other.shown == this.shown &&
+          other.peak == this.peak &&
+          other.floor == this.floor &&
+          other.reasonJson == this.reasonJson);
+}
+
+class CachedSnapshotsCompanion extends UpdateCompanion<CachedSnapshot> {
+  final Value<String> date;
+  final Value<String> attr;
+  final Value<double?> effort;
+  final Value<double?> capability;
+  final Value<double> raw;
+  final Value<double> shown;
+  final Value<double> peak;
+  final Value<double?> floor;
+  final Value<String> reasonJson;
+  final Value<int> rowid;
+  const CachedSnapshotsCompanion({
+    this.date = const Value.absent(),
+    this.attr = const Value.absent(),
+    this.effort = const Value.absent(),
+    this.capability = const Value.absent(),
+    this.raw = const Value.absent(),
+    this.shown = const Value.absent(),
+    this.peak = const Value.absent(),
+    this.floor = const Value.absent(),
+    this.reasonJson = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CachedSnapshotsCompanion.insert({
+    required String date,
+    required String attr,
+    this.effort = const Value.absent(),
+    this.capability = const Value.absent(),
+    required double raw,
+    required double shown,
+    required double peak,
+    this.floor = const Value.absent(),
+    required String reasonJson,
+    this.rowid = const Value.absent(),
+  }) : date = Value(date),
+       attr = Value(attr),
+       raw = Value(raw),
+       shown = Value(shown),
+       peak = Value(peak),
+       reasonJson = Value(reasonJson);
+  static Insertable<CachedSnapshot> custom({
+    Expression<String>? date,
+    Expression<String>? attr,
+    Expression<double>? effort,
+    Expression<double>? capability,
+    Expression<double>? raw,
+    Expression<double>? shown,
+    Expression<double>? peak,
+    Expression<double>? floor,
+    Expression<String>? reasonJson,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (date != null) 'date': date,
+      if (attr != null) 'attr': attr,
+      if (effort != null) 'effort': effort,
+      if (capability != null) 'capability': capability,
+      if (raw != null) 'raw': raw,
+      if (shown != null) 'shown': shown,
+      if (peak != null) 'peak': peak,
+      if (floor != null) 'floor': floor,
+      if (reasonJson != null) 'reason_json': reasonJson,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CachedSnapshotsCompanion copyWith({
+    Value<String>? date,
+    Value<String>? attr,
+    Value<double?>? effort,
+    Value<double?>? capability,
+    Value<double>? raw,
+    Value<double>? shown,
+    Value<double>? peak,
+    Value<double?>? floor,
+    Value<String>? reasonJson,
+    Value<int>? rowid,
+  }) {
+    return CachedSnapshotsCompanion(
+      date: date ?? this.date,
+      attr: attr ?? this.attr,
+      effort: effort ?? this.effort,
+      capability: capability ?? this.capability,
+      raw: raw ?? this.raw,
+      shown: shown ?? this.shown,
+      peak: peak ?? this.peak,
+      floor: floor ?? this.floor,
+      reasonJson: reasonJson ?? this.reasonJson,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (date.present) {
+      map['date'] = Variable<String>(date.value);
+    }
+    if (attr.present) {
+      map['attr'] = Variable<String>(attr.value);
+    }
+    if (effort.present) {
+      map['effort'] = Variable<double>(effort.value);
+    }
+    if (capability.present) {
+      map['capability'] = Variable<double>(capability.value);
+    }
+    if (raw.present) {
+      map['raw'] = Variable<double>(raw.value);
+    }
+    if (shown.present) {
+      map['shown'] = Variable<double>(shown.value);
+    }
+    if (peak.present) {
+      map['peak'] = Variable<double>(peak.value);
+    }
+    if (floor.present) {
+      map['floor'] = Variable<double>(floor.value);
+    }
+    if (reasonJson.present) {
+      map['reason_json'] = Variable<String>(reasonJson.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedSnapshotsCompanion(')
+          ..write('date: $date, ')
+          ..write('attr: $attr, ')
+          ..write('effort: $effort, ')
+          ..write('capability: $capability, ')
+          ..write('raw: $raw, ')
+          ..write('shown: $shown, ')
+          ..write('peak: $peak, ')
+          ..write('floor: $floor, ')
+          ..write('reasonJson: $reasonJson, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CachedSignalsTable extends CachedSignals
+    with TableInfo<$CachedSignalsTable, CachedSignal> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CachedSignalsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _attrMeta = const VerificationMeta('attr');
+  @override
+  late final GeneratedColumn<String> attr = GeneratedColumn<String>(
+    'attr',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _valueMeta = const VerificationMeta('value');
+  @override
+  late final GeneratedColumn<double> value = GeneratedColumn<double>(
+    'value',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _percentileMeta = const VerificationMeta(
+    'percentile',
+  );
+  @override
+  late final GeneratedColumn<double> percentile = GeneratedColumn<double>(
+    'percentile',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _measuredAtMeta = const VerificationMeta(
+    'measuredAt',
+  );
+  @override
+  late final GeneratedColumn<String> measuredAt = GeneratedColumn<String>(
+    'measured_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    attr,
+    kind,
+    value,
+    percentile,
+    measuredAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cached_signals';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CachedSignal> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('attr')) {
+      context.handle(
+        _attrMeta,
+        attr.isAcceptableOrUnknown(data['attr']!, _attrMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_attrMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('value')) {
+      context.handle(
+        _valueMeta,
+        value.isAcceptableOrUnknown(data['value']!, _valueMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_valueMeta);
+    }
+    if (data.containsKey('percentile')) {
+      context.handle(
+        _percentileMeta,
+        percentile.isAcceptableOrUnknown(data['percentile']!, _percentileMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_percentileMeta);
+    }
+    if (data.containsKey('measured_at')) {
+      context.handle(
+        _measuredAtMeta,
+        measuredAt.isAcceptableOrUnknown(data['measured_at']!, _measuredAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_measuredAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CachedSignal map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CachedSignal(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      attr: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}attr'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      value: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}value'],
+      )!,
+      percentile: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}percentile'],
+      )!,
+      measuredAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}measured_at'],
+      )!,
+    );
+  }
+
+  @override
+  $CachedSignalsTable createAlias(String alias) {
+    return $CachedSignalsTable(attachedDatabase, alias);
+  }
+}
+
+class CachedSignal extends DataClass implements Insertable<CachedSignal> {
+  final String id;
+  final String attr;
+  final String kind;
+  final double value;
+  final double percentile;
+  final String measuredAt;
+  const CachedSignal({
+    required this.id,
+    required this.attr,
+    required this.kind,
+    required this.value,
+    required this.percentile,
+    required this.measuredAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['attr'] = Variable<String>(attr);
+    map['kind'] = Variable<String>(kind);
+    map['value'] = Variable<double>(value);
+    map['percentile'] = Variable<double>(percentile);
+    map['measured_at'] = Variable<String>(measuredAt);
+    return map;
+  }
+
+  CachedSignalsCompanion toCompanion(bool nullToAbsent) {
+    return CachedSignalsCompanion(
+      id: Value(id),
+      attr: Value(attr),
+      kind: Value(kind),
+      value: Value(value),
+      percentile: Value(percentile),
+      measuredAt: Value(measuredAt),
+    );
+  }
+
+  factory CachedSignal.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CachedSignal(
+      id: serializer.fromJson<String>(json['id']),
+      attr: serializer.fromJson<String>(json['attr']),
+      kind: serializer.fromJson<String>(json['kind']),
+      value: serializer.fromJson<double>(json['value']),
+      percentile: serializer.fromJson<double>(json['percentile']),
+      measuredAt: serializer.fromJson<String>(json['measuredAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'attr': serializer.toJson<String>(attr),
+      'kind': serializer.toJson<String>(kind),
+      'value': serializer.toJson<double>(value),
+      'percentile': serializer.toJson<double>(percentile),
+      'measuredAt': serializer.toJson<String>(measuredAt),
+    };
+  }
+
+  CachedSignal copyWith({
+    String? id,
+    String? attr,
+    String? kind,
+    double? value,
+    double? percentile,
+    String? measuredAt,
+  }) => CachedSignal(
+    id: id ?? this.id,
+    attr: attr ?? this.attr,
+    kind: kind ?? this.kind,
+    value: value ?? this.value,
+    percentile: percentile ?? this.percentile,
+    measuredAt: measuredAt ?? this.measuredAt,
+  );
+  CachedSignal copyWithCompanion(CachedSignalsCompanion data) {
+    return CachedSignal(
+      id: data.id.present ? data.id.value : this.id,
+      attr: data.attr.present ? data.attr.value : this.attr,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      value: data.value.present ? data.value.value : this.value,
+      percentile: data.percentile.present
+          ? data.percentile.value
+          : this.percentile,
+      measuredAt: data.measuredAt.present
+          ? data.measuredAt.value
+          : this.measuredAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedSignal(')
+          ..write('id: $id, ')
+          ..write('attr: $attr, ')
+          ..write('kind: $kind, ')
+          ..write('value: $value, ')
+          ..write('percentile: $percentile, ')
+          ..write('measuredAt: $measuredAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, attr, kind, value, percentile, measuredAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CachedSignal &&
+          other.id == this.id &&
+          other.attr == this.attr &&
+          other.kind == this.kind &&
+          other.value == this.value &&
+          other.percentile == this.percentile &&
+          other.measuredAt == this.measuredAt);
+}
+
+class CachedSignalsCompanion extends UpdateCompanion<CachedSignal> {
+  final Value<String> id;
+  final Value<String> attr;
+  final Value<String> kind;
+  final Value<double> value;
+  final Value<double> percentile;
+  final Value<String> measuredAt;
+  final Value<int> rowid;
+  const CachedSignalsCompanion({
+    this.id = const Value.absent(),
+    this.attr = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.value = const Value.absent(),
+    this.percentile = const Value.absent(),
+    this.measuredAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CachedSignalsCompanion.insert({
+    required String id,
+    required String attr,
+    required String kind,
+    required double value,
+    required double percentile,
+    required String measuredAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       attr = Value(attr),
+       kind = Value(kind),
+       value = Value(value),
+       percentile = Value(percentile),
+       measuredAt = Value(measuredAt);
+  static Insertable<CachedSignal> custom({
+    Expression<String>? id,
+    Expression<String>? attr,
+    Expression<String>? kind,
+    Expression<double>? value,
+    Expression<double>? percentile,
+    Expression<String>? measuredAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (attr != null) 'attr': attr,
+      if (kind != null) 'kind': kind,
+      if (value != null) 'value': value,
+      if (percentile != null) 'percentile': percentile,
+      if (measuredAt != null) 'measured_at': measuredAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CachedSignalsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? attr,
+    Value<String>? kind,
+    Value<double>? value,
+    Value<double>? percentile,
+    Value<String>? measuredAt,
+    Value<int>? rowid,
+  }) {
+    return CachedSignalsCompanion(
+      id: id ?? this.id,
+      attr: attr ?? this.attr,
+      kind: kind ?? this.kind,
+      value: value ?? this.value,
+      percentile: percentile ?? this.percentile,
+      measuredAt: measuredAt ?? this.measuredAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (attr.present) {
+      map['attr'] = Variable<String>(attr.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (value.present) {
+      map['value'] = Variable<double>(value.value);
+    }
+    if (percentile.present) {
+      map['percentile'] = Variable<double>(percentile.value);
+    }
+    if (measuredAt.present) {
+      map['measured_at'] = Variable<String>(measuredAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedSignalsCompanion(')
+          ..write('id: $id, ')
+          ..write('attr: $attr, ')
+          ..write('kind: $kind, ')
+          ..write('value: $value, ')
+          ..write('percentile: $percentile, ')
+          ..write('measuredAt: $measuredAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CachedSourcesTable extends CachedSources
+    with TableInfo<$CachedSourcesTable, CachedSource> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CachedSourcesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _lastSyncAtMeta = const VerificationMeta(
+    'lastSyncAt',
+  );
+  @override
+  late final GeneratedColumn<String> lastSyncAt = GeneratedColumn<String>(
+    'last_sync_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, kind, status, lastSyncAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cached_sources';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CachedSource> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_statusMeta);
+    }
+    if (data.containsKey('last_sync_at')) {
+      context.handle(
+        _lastSyncAtMeta,
+        lastSyncAt.isAcceptableOrUnknown(
+          data['last_sync_at']!,
+          _lastSyncAtMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CachedSource map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CachedSource(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      lastSyncAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}last_sync_at'],
+      ),
+    );
+  }
+
+  @override
+  $CachedSourcesTable createAlias(String alias) {
+    return $CachedSourcesTable(attachedDatabase, alias);
+  }
+}
+
+class CachedSource extends DataClass implements Insertable<CachedSource> {
+  final String id;
+  final String kind;
+  final String status;
+  final String? lastSyncAt;
+  const CachedSource({
+    required this.id,
+    required this.kind,
+    required this.status,
+    this.lastSyncAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['kind'] = Variable<String>(kind);
+    map['status'] = Variable<String>(status);
+    if (!nullToAbsent || lastSyncAt != null) {
+      map['last_sync_at'] = Variable<String>(lastSyncAt);
+    }
+    return map;
+  }
+
+  CachedSourcesCompanion toCompanion(bool nullToAbsent) {
+    return CachedSourcesCompanion(
+      id: Value(id),
+      kind: Value(kind),
+      status: Value(status),
+      lastSyncAt: lastSyncAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastSyncAt),
+    );
+  }
+
+  factory CachedSource.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CachedSource(
+      id: serializer.fromJson<String>(json['id']),
+      kind: serializer.fromJson<String>(json['kind']),
+      status: serializer.fromJson<String>(json['status']),
+      lastSyncAt: serializer.fromJson<String?>(json['lastSyncAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'kind': serializer.toJson<String>(kind),
+      'status': serializer.toJson<String>(status),
+      'lastSyncAt': serializer.toJson<String?>(lastSyncAt),
+    };
+  }
+
+  CachedSource copyWith({
+    String? id,
+    String? kind,
+    String? status,
+    Value<String?> lastSyncAt = const Value.absent(),
+  }) => CachedSource(
+    id: id ?? this.id,
+    kind: kind ?? this.kind,
+    status: status ?? this.status,
+    lastSyncAt: lastSyncAt.present ? lastSyncAt.value : this.lastSyncAt,
+  );
+  CachedSource copyWithCompanion(CachedSourcesCompanion data) {
+    return CachedSource(
+      id: data.id.present ? data.id.value : this.id,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      status: data.status.present ? data.status.value : this.status,
+      lastSyncAt: data.lastSyncAt.present
+          ? data.lastSyncAt.value
+          : this.lastSyncAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedSource(')
+          ..write('id: $id, ')
+          ..write('kind: $kind, ')
+          ..write('status: $status, ')
+          ..write('lastSyncAt: $lastSyncAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, kind, status, lastSyncAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CachedSource &&
+          other.id == this.id &&
+          other.kind == this.kind &&
+          other.status == this.status &&
+          other.lastSyncAt == this.lastSyncAt);
+}
+
+class CachedSourcesCompanion extends UpdateCompanion<CachedSource> {
+  final Value<String> id;
+  final Value<String> kind;
+  final Value<String> status;
+  final Value<String?> lastSyncAt;
+  final Value<int> rowid;
+  const CachedSourcesCompanion({
+    this.id = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.status = const Value.absent(),
+    this.lastSyncAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CachedSourcesCompanion.insert({
+    required String id,
+    required String kind,
+    required String status,
+    this.lastSyncAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       kind = Value(kind),
+       status = Value(status);
+  static Insertable<CachedSource> custom({
+    Expression<String>? id,
+    Expression<String>? kind,
+    Expression<String>? status,
+    Expression<String>? lastSyncAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (kind != null) 'kind': kind,
+      if (status != null) 'status': status,
+      if (lastSyncAt != null) 'last_sync_at': lastSyncAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CachedSourcesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? kind,
+    Value<String>? status,
+    Value<String?>? lastSyncAt,
+    Value<int>? rowid,
+  }) {
+    return CachedSourcesCompanion(
+      id: id ?? this.id,
+      kind: kind ?? this.kind,
+      status: status ?? this.status,
+      lastSyncAt: lastSyncAt ?? this.lastSyncAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (lastSyncAt.present) {
+      map['last_sync_at'] = Variable<String>(lastSyncAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedSourcesCompanion(')
+          ..write('id: $id, ')
+          ..write('kind: $kind, ')
+          ..write('status: $status, ')
+          ..write('lastSyncAt: $lastSyncAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CachedEventsTable extends CachedEvents
+    with TableInfo<$CachedEventsTable, CachedEvent> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CachedEventsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _activityMeta = const VerificationMeta(
+    'activity',
+  );
+  @override
+  late final GeneratedColumn<String> activity = GeneratedColumn<String>(
+    'activity',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _startAtMeta = const VerificationMeta(
+    'startAt',
+  );
+  @override
+  late final GeneratedColumn<String> startAt = GeneratedColumn<String>(
+    'start_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _endAtMeta = const VerificationMeta('endAt');
+  @override
+  late final GeneratedColumn<String> endAt = GeneratedColumn<String>(
+    'end_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _quantityJsonMeta = const VerificationMeta(
+    'quantityJson',
+  );
+  @override
+  late final GeneratedColumn<String> quantityJson = GeneratedColumn<String>(
+    'quantity_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _tierMeta = const VerificationMeta('tier');
+  @override
+  late final GeneratedColumn<String> tier = GeneratedColumn<String>(
+    'tier',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _holdReasonMeta = const VerificationMeta(
+    'holdReason',
+  );
+  @override
+  late final GeneratedColumn<String> holdReason = GeneratedColumn<String>(
+    'hold_reason',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _mergedMeta = const VerificationMeta('merged');
+  @override
+  late final GeneratedColumn<bool> merged = GeneratedColumn<bool>(
+    'merged',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("merged" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _proofRefMeta = const VerificationMeta(
+    'proofRef',
+  );
+  @override
+  late final GeneratedColumn<String> proofRef = GeneratedColumn<String>(
+    'proof_ref',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sourceKindMeta = const VerificationMeta(
+    'sourceKind',
+  );
+  @override
+  late final GeneratedColumn<String> sourceKind = GeneratedColumn<String>(
+    'source_kind',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    kind,
+    activity,
+    startAt,
+    endAt,
+    quantityJson,
+    tier,
+    holdReason,
+    merged,
+    proofRef,
+    sourceKind,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cached_events';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CachedEvent> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('activity')) {
+      context.handle(
+        _activityMeta,
+        activity.isAcceptableOrUnknown(data['activity']!, _activityMeta),
+      );
+    }
+    if (data.containsKey('start_at')) {
+      context.handle(
+        _startAtMeta,
+        startAt.isAcceptableOrUnknown(data['start_at']!, _startAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_startAtMeta);
+    }
+    if (data.containsKey('end_at')) {
+      context.handle(
+        _endAtMeta,
+        endAt.isAcceptableOrUnknown(data['end_at']!, _endAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_endAtMeta);
+    }
+    if (data.containsKey('quantity_json')) {
+      context.handle(
+        _quantityJsonMeta,
+        quantityJson.isAcceptableOrUnknown(
+          data['quantity_json']!,
+          _quantityJsonMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_quantityJsonMeta);
+    }
+    if (data.containsKey('tier')) {
+      context.handle(
+        _tierMeta,
+        tier.isAcceptableOrUnknown(data['tier']!, _tierMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_tierMeta);
+    }
+    if (data.containsKey('hold_reason')) {
+      context.handle(
+        _holdReasonMeta,
+        holdReason.isAcceptableOrUnknown(data['hold_reason']!, _holdReasonMeta),
+      );
+    }
+    if (data.containsKey('merged')) {
+      context.handle(
+        _mergedMeta,
+        merged.isAcceptableOrUnknown(data['merged']!, _mergedMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_mergedMeta);
+    }
+    if (data.containsKey('proof_ref')) {
+      context.handle(
+        _proofRefMeta,
+        proofRef.isAcceptableOrUnknown(data['proof_ref']!, _proofRefMeta),
+      );
+    }
+    if (data.containsKey('source_kind')) {
+      context.handle(
+        _sourceKindMeta,
+        sourceKind.isAcceptableOrUnknown(data['source_kind']!, _sourceKindMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CachedEvent map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CachedEvent(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      activity: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}activity'],
+      ),
+      startAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}start_at'],
+      )!,
+      endAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}end_at'],
+      )!,
+      quantityJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}quantity_json'],
+      )!,
+      tier: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tier'],
+      )!,
+      holdReason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}hold_reason'],
+      ),
+      merged: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}merged'],
+      )!,
+      proofRef: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}proof_ref'],
+      ),
+      sourceKind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_kind'],
+      ),
+    );
+  }
+
+  @override
+  $CachedEventsTable createAlias(String alias) {
+    return $CachedEventsTable(attachedDatabase, alias);
+  }
+}
+
+class CachedEvent extends DataClass implements Insertable<CachedEvent> {
+  final String id;
+  final String kind;
+  final String? activity;
+  final String startAt;
+  final String endAt;
+  final String quantityJson;
+  final String tier;
+  final String? holdReason;
+  final bool merged;
+  final String? proofRef;
+  final String? sourceKind;
+  const CachedEvent({
+    required this.id,
+    required this.kind,
+    this.activity,
+    required this.startAt,
+    required this.endAt,
+    required this.quantityJson,
+    required this.tier,
+    this.holdReason,
+    required this.merged,
+    this.proofRef,
+    this.sourceKind,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['kind'] = Variable<String>(kind);
+    if (!nullToAbsent || activity != null) {
+      map['activity'] = Variable<String>(activity);
+    }
+    map['start_at'] = Variable<String>(startAt);
+    map['end_at'] = Variable<String>(endAt);
+    map['quantity_json'] = Variable<String>(quantityJson);
+    map['tier'] = Variable<String>(tier);
+    if (!nullToAbsent || holdReason != null) {
+      map['hold_reason'] = Variable<String>(holdReason);
+    }
+    map['merged'] = Variable<bool>(merged);
+    if (!nullToAbsent || proofRef != null) {
+      map['proof_ref'] = Variable<String>(proofRef);
+    }
+    if (!nullToAbsent || sourceKind != null) {
+      map['source_kind'] = Variable<String>(sourceKind);
+    }
+    return map;
+  }
+
+  CachedEventsCompanion toCompanion(bool nullToAbsent) {
+    return CachedEventsCompanion(
+      id: Value(id),
+      kind: Value(kind),
+      activity: activity == null && nullToAbsent
+          ? const Value.absent()
+          : Value(activity),
+      startAt: Value(startAt),
+      endAt: Value(endAt),
+      quantityJson: Value(quantityJson),
+      tier: Value(tier),
+      holdReason: holdReason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(holdReason),
+      merged: Value(merged),
+      proofRef: proofRef == null && nullToAbsent
+          ? const Value.absent()
+          : Value(proofRef),
+      sourceKind: sourceKind == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceKind),
+    );
+  }
+
+  factory CachedEvent.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CachedEvent(
+      id: serializer.fromJson<String>(json['id']),
+      kind: serializer.fromJson<String>(json['kind']),
+      activity: serializer.fromJson<String?>(json['activity']),
+      startAt: serializer.fromJson<String>(json['startAt']),
+      endAt: serializer.fromJson<String>(json['endAt']),
+      quantityJson: serializer.fromJson<String>(json['quantityJson']),
+      tier: serializer.fromJson<String>(json['tier']),
+      holdReason: serializer.fromJson<String?>(json['holdReason']),
+      merged: serializer.fromJson<bool>(json['merged']),
+      proofRef: serializer.fromJson<String?>(json['proofRef']),
+      sourceKind: serializer.fromJson<String?>(json['sourceKind']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'kind': serializer.toJson<String>(kind),
+      'activity': serializer.toJson<String?>(activity),
+      'startAt': serializer.toJson<String>(startAt),
+      'endAt': serializer.toJson<String>(endAt),
+      'quantityJson': serializer.toJson<String>(quantityJson),
+      'tier': serializer.toJson<String>(tier),
+      'holdReason': serializer.toJson<String?>(holdReason),
+      'merged': serializer.toJson<bool>(merged),
+      'proofRef': serializer.toJson<String?>(proofRef),
+      'sourceKind': serializer.toJson<String?>(sourceKind),
+    };
+  }
+
+  CachedEvent copyWith({
+    String? id,
+    String? kind,
+    Value<String?> activity = const Value.absent(),
+    String? startAt,
+    String? endAt,
+    String? quantityJson,
+    String? tier,
+    Value<String?> holdReason = const Value.absent(),
+    bool? merged,
+    Value<String?> proofRef = const Value.absent(),
+    Value<String?> sourceKind = const Value.absent(),
+  }) => CachedEvent(
+    id: id ?? this.id,
+    kind: kind ?? this.kind,
+    activity: activity.present ? activity.value : this.activity,
+    startAt: startAt ?? this.startAt,
+    endAt: endAt ?? this.endAt,
+    quantityJson: quantityJson ?? this.quantityJson,
+    tier: tier ?? this.tier,
+    holdReason: holdReason.present ? holdReason.value : this.holdReason,
+    merged: merged ?? this.merged,
+    proofRef: proofRef.present ? proofRef.value : this.proofRef,
+    sourceKind: sourceKind.present ? sourceKind.value : this.sourceKind,
+  );
+  CachedEvent copyWithCompanion(CachedEventsCompanion data) {
+    return CachedEvent(
+      id: data.id.present ? data.id.value : this.id,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      activity: data.activity.present ? data.activity.value : this.activity,
+      startAt: data.startAt.present ? data.startAt.value : this.startAt,
+      endAt: data.endAt.present ? data.endAt.value : this.endAt,
+      quantityJson: data.quantityJson.present
+          ? data.quantityJson.value
+          : this.quantityJson,
+      tier: data.tier.present ? data.tier.value : this.tier,
+      holdReason: data.holdReason.present
+          ? data.holdReason.value
+          : this.holdReason,
+      merged: data.merged.present ? data.merged.value : this.merged,
+      proofRef: data.proofRef.present ? data.proofRef.value : this.proofRef,
+      sourceKind: data.sourceKind.present
+          ? data.sourceKind.value
+          : this.sourceKind,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedEvent(')
+          ..write('id: $id, ')
+          ..write('kind: $kind, ')
+          ..write('activity: $activity, ')
+          ..write('startAt: $startAt, ')
+          ..write('endAt: $endAt, ')
+          ..write('quantityJson: $quantityJson, ')
+          ..write('tier: $tier, ')
+          ..write('holdReason: $holdReason, ')
+          ..write('merged: $merged, ')
+          ..write('proofRef: $proofRef, ')
+          ..write('sourceKind: $sourceKind')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    kind,
+    activity,
+    startAt,
+    endAt,
+    quantityJson,
+    tier,
+    holdReason,
+    merged,
+    proofRef,
+    sourceKind,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CachedEvent &&
+          other.id == this.id &&
+          other.kind == this.kind &&
+          other.activity == this.activity &&
+          other.startAt == this.startAt &&
+          other.endAt == this.endAt &&
+          other.quantityJson == this.quantityJson &&
+          other.tier == this.tier &&
+          other.holdReason == this.holdReason &&
+          other.merged == this.merged &&
+          other.proofRef == this.proofRef &&
+          other.sourceKind == this.sourceKind);
+}
+
+class CachedEventsCompanion extends UpdateCompanion<CachedEvent> {
+  final Value<String> id;
+  final Value<String> kind;
+  final Value<String?> activity;
+  final Value<String> startAt;
+  final Value<String> endAt;
+  final Value<String> quantityJson;
+  final Value<String> tier;
+  final Value<String?> holdReason;
+  final Value<bool> merged;
+  final Value<String?> proofRef;
+  final Value<String?> sourceKind;
+  final Value<int> rowid;
+  const CachedEventsCompanion({
+    this.id = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.activity = const Value.absent(),
+    this.startAt = const Value.absent(),
+    this.endAt = const Value.absent(),
+    this.quantityJson = const Value.absent(),
+    this.tier = const Value.absent(),
+    this.holdReason = const Value.absent(),
+    this.merged = const Value.absent(),
+    this.proofRef = const Value.absent(),
+    this.sourceKind = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CachedEventsCompanion.insert({
+    required String id,
+    required String kind,
+    this.activity = const Value.absent(),
+    required String startAt,
+    required String endAt,
+    required String quantityJson,
+    required String tier,
+    this.holdReason = const Value.absent(),
+    required bool merged,
+    this.proofRef = const Value.absent(),
+    this.sourceKind = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       kind = Value(kind),
+       startAt = Value(startAt),
+       endAt = Value(endAt),
+       quantityJson = Value(quantityJson),
+       tier = Value(tier),
+       merged = Value(merged);
+  static Insertable<CachedEvent> custom({
+    Expression<String>? id,
+    Expression<String>? kind,
+    Expression<String>? activity,
+    Expression<String>? startAt,
+    Expression<String>? endAt,
+    Expression<String>? quantityJson,
+    Expression<String>? tier,
+    Expression<String>? holdReason,
+    Expression<bool>? merged,
+    Expression<String>? proofRef,
+    Expression<String>? sourceKind,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (kind != null) 'kind': kind,
+      if (activity != null) 'activity': activity,
+      if (startAt != null) 'start_at': startAt,
+      if (endAt != null) 'end_at': endAt,
+      if (quantityJson != null) 'quantity_json': quantityJson,
+      if (tier != null) 'tier': tier,
+      if (holdReason != null) 'hold_reason': holdReason,
+      if (merged != null) 'merged': merged,
+      if (proofRef != null) 'proof_ref': proofRef,
+      if (sourceKind != null) 'source_kind': sourceKind,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CachedEventsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? kind,
+    Value<String?>? activity,
+    Value<String>? startAt,
+    Value<String>? endAt,
+    Value<String>? quantityJson,
+    Value<String>? tier,
+    Value<String?>? holdReason,
+    Value<bool>? merged,
+    Value<String?>? proofRef,
+    Value<String?>? sourceKind,
+    Value<int>? rowid,
+  }) {
+    return CachedEventsCompanion(
+      id: id ?? this.id,
+      kind: kind ?? this.kind,
+      activity: activity ?? this.activity,
+      startAt: startAt ?? this.startAt,
+      endAt: endAt ?? this.endAt,
+      quantityJson: quantityJson ?? this.quantityJson,
+      tier: tier ?? this.tier,
+      holdReason: holdReason ?? this.holdReason,
+      merged: merged ?? this.merged,
+      proofRef: proofRef ?? this.proofRef,
+      sourceKind: sourceKind ?? this.sourceKind,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (activity.present) {
+      map['activity'] = Variable<String>(activity.value);
+    }
+    if (startAt.present) {
+      map['start_at'] = Variable<String>(startAt.value);
+    }
+    if (endAt.present) {
+      map['end_at'] = Variable<String>(endAt.value);
+    }
+    if (quantityJson.present) {
+      map['quantity_json'] = Variable<String>(quantityJson.value);
+    }
+    if (tier.present) {
+      map['tier'] = Variable<String>(tier.value);
+    }
+    if (holdReason.present) {
+      map['hold_reason'] = Variable<String>(holdReason.value);
+    }
+    if (merged.present) {
+      map['merged'] = Variable<bool>(merged.value);
+    }
+    if (proofRef.present) {
+      map['proof_ref'] = Variable<String>(proofRef.value);
+    }
+    if (sourceKind.present) {
+      map['source_kind'] = Variable<String>(sourceKind.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedEventsCompanion(')
+          ..write('id: $id, ')
+          ..write('kind: $kind, ')
+          ..write('activity: $activity, ')
+          ..write('startAt: $startAt, ')
+          ..write('endAt: $endAt, ')
+          ..write('quantityJson: $quantityJson, ')
+          ..write('tier: $tier, ')
+          ..write('holdReason: $holdReason, ')
+          ..write('merged: $merged, ')
+          ..write('proofRef: $proofRef, ')
+          ..write('sourceKind: $sourceKind, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CachedLedgerTable extends CachedLedger
+    with TableInfo<$CachedLedgerTable, CachedLedgerData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CachedLedgerTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _rowIdMeta = const VerificationMeta('rowId');
+  @override
+  late final GeneratedColumn<int> rowId = GeneratedColumn<int>(
+    'row_id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _eventIdMeta = const VerificationMeta(
+    'eventId',
+  );
+  @override
+  late final GeneratedColumn<String> eventId = GeneratedColumn<String>(
+    'event_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _skillIdMeta = const VerificationMeta(
+    'skillId',
+  );
+  @override
+  late final GeneratedColumn<String> skillId = GeneratedColumn<String>(
+    'skill_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dayMeta = const VerificationMeta('day');
+  @override
+  late final GeneratedColumn<String> day = GeneratedColumn<String>(
+    'day',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _effXpMeta = const VerificationMeta('effXp');
+  @override
+  late final GeneratedColumn<double> effXp = GeneratedColumn<double>(
+    'eff_xp',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _awardedXpMeta = const VerificationMeta(
+    'awardedXp',
+  );
+  @override
+  late final GeneratedColumn<double> awardedXp = GeneratedColumn<double>(
+    'awarded_xp',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ghostXpMeta = const VerificationMeta(
+    'ghostXp',
+  );
+  @override
+  late final GeneratedColumn<double> ghostXp = GeneratedColumn<double>(
+    'ghost_xp',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    rowId,
+    eventId,
+    skillId,
+    day,
+    effXp,
+    awardedXp,
+    ghostXp,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cached_ledger';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CachedLedgerData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('row_id')) {
+      context.handle(
+        _rowIdMeta,
+        rowId.isAcceptableOrUnknown(data['row_id']!, _rowIdMeta),
+      );
+    }
+    if (data.containsKey('event_id')) {
+      context.handle(
+        _eventIdMeta,
+        eventId.isAcceptableOrUnknown(data['event_id']!, _eventIdMeta),
+      );
+    }
+    if (data.containsKey('skill_id')) {
+      context.handle(
+        _skillIdMeta,
+        skillId.isAcceptableOrUnknown(data['skill_id']!, _skillIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_skillIdMeta);
+    }
+    if (data.containsKey('day')) {
+      context.handle(
+        _dayMeta,
+        day.isAcceptableOrUnknown(data['day']!, _dayMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dayMeta);
+    }
+    if (data.containsKey('eff_xp')) {
+      context.handle(
+        _effXpMeta,
+        effXp.isAcceptableOrUnknown(data['eff_xp']!, _effXpMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_effXpMeta);
+    }
+    if (data.containsKey('awarded_xp')) {
+      context.handle(
+        _awardedXpMeta,
+        awardedXp.isAcceptableOrUnknown(data['awarded_xp']!, _awardedXpMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_awardedXpMeta);
+    }
+    if (data.containsKey('ghost_xp')) {
+      context.handle(
+        _ghostXpMeta,
+        ghostXp.isAcceptableOrUnknown(data['ghost_xp']!, _ghostXpMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ghostXpMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {rowId};
+  @override
+  CachedLedgerData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CachedLedgerData(
+      rowId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}row_id'],
+      )!,
+      eventId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}event_id'],
+      ),
+      skillId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}skill_id'],
+      )!,
+      day: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}day'],
+      )!,
+      effXp: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}eff_xp'],
+      )!,
+      awardedXp: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}awarded_xp'],
+      )!,
+      ghostXp: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}ghost_xp'],
+      )!,
+    );
+  }
+
+  @override
+  $CachedLedgerTable createAlias(String alias) {
+    return $CachedLedgerTable(attachedDatabase, alias);
+  }
+}
+
+class CachedLedgerData extends DataClass
+    implements Insertable<CachedLedgerData> {
+  final int rowId;
+  final String? eventId;
+  final String skillId;
+  final String day;
+  final double effXp;
+  final double awardedXp;
+  final double ghostXp;
+  const CachedLedgerData({
+    required this.rowId,
+    this.eventId,
+    required this.skillId,
+    required this.day,
+    required this.effXp,
+    required this.awardedXp,
+    required this.ghostXp,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['row_id'] = Variable<int>(rowId);
+    if (!nullToAbsent || eventId != null) {
+      map['event_id'] = Variable<String>(eventId);
+    }
+    map['skill_id'] = Variable<String>(skillId);
+    map['day'] = Variable<String>(day);
+    map['eff_xp'] = Variable<double>(effXp);
+    map['awarded_xp'] = Variable<double>(awardedXp);
+    map['ghost_xp'] = Variable<double>(ghostXp);
+    return map;
+  }
+
+  CachedLedgerCompanion toCompanion(bool nullToAbsent) {
+    return CachedLedgerCompanion(
+      rowId: Value(rowId),
+      eventId: eventId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(eventId),
+      skillId: Value(skillId),
+      day: Value(day),
+      effXp: Value(effXp),
+      awardedXp: Value(awardedXp),
+      ghostXp: Value(ghostXp),
+    );
+  }
+
+  factory CachedLedgerData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CachedLedgerData(
+      rowId: serializer.fromJson<int>(json['rowId']),
+      eventId: serializer.fromJson<String?>(json['eventId']),
+      skillId: serializer.fromJson<String>(json['skillId']),
+      day: serializer.fromJson<String>(json['day']),
+      effXp: serializer.fromJson<double>(json['effXp']),
+      awardedXp: serializer.fromJson<double>(json['awardedXp']),
+      ghostXp: serializer.fromJson<double>(json['ghostXp']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'rowId': serializer.toJson<int>(rowId),
+      'eventId': serializer.toJson<String?>(eventId),
+      'skillId': serializer.toJson<String>(skillId),
+      'day': serializer.toJson<String>(day),
+      'effXp': serializer.toJson<double>(effXp),
+      'awardedXp': serializer.toJson<double>(awardedXp),
+      'ghostXp': serializer.toJson<double>(ghostXp),
+    };
+  }
+
+  CachedLedgerData copyWith({
+    int? rowId,
+    Value<String?> eventId = const Value.absent(),
+    String? skillId,
+    String? day,
+    double? effXp,
+    double? awardedXp,
+    double? ghostXp,
+  }) => CachedLedgerData(
+    rowId: rowId ?? this.rowId,
+    eventId: eventId.present ? eventId.value : this.eventId,
+    skillId: skillId ?? this.skillId,
+    day: day ?? this.day,
+    effXp: effXp ?? this.effXp,
+    awardedXp: awardedXp ?? this.awardedXp,
+    ghostXp: ghostXp ?? this.ghostXp,
+  );
+  CachedLedgerData copyWithCompanion(CachedLedgerCompanion data) {
+    return CachedLedgerData(
+      rowId: data.rowId.present ? data.rowId.value : this.rowId,
+      eventId: data.eventId.present ? data.eventId.value : this.eventId,
+      skillId: data.skillId.present ? data.skillId.value : this.skillId,
+      day: data.day.present ? data.day.value : this.day,
+      effXp: data.effXp.present ? data.effXp.value : this.effXp,
+      awardedXp: data.awardedXp.present ? data.awardedXp.value : this.awardedXp,
+      ghostXp: data.ghostXp.present ? data.ghostXp.value : this.ghostXp,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedLedgerData(')
+          ..write('rowId: $rowId, ')
+          ..write('eventId: $eventId, ')
+          ..write('skillId: $skillId, ')
+          ..write('day: $day, ')
+          ..write('effXp: $effXp, ')
+          ..write('awardedXp: $awardedXp, ')
+          ..write('ghostXp: $ghostXp')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(rowId, eventId, skillId, day, effXp, awardedXp, ghostXp);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CachedLedgerData &&
+          other.rowId == this.rowId &&
+          other.eventId == this.eventId &&
+          other.skillId == this.skillId &&
+          other.day == this.day &&
+          other.effXp == this.effXp &&
+          other.awardedXp == this.awardedXp &&
+          other.ghostXp == this.ghostXp);
+}
+
+class CachedLedgerCompanion extends UpdateCompanion<CachedLedgerData> {
+  final Value<int> rowId;
+  final Value<String?> eventId;
+  final Value<String> skillId;
+  final Value<String> day;
+  final Value<double> effXp;
+  final Value<double> awardedXp;
+  final Value<double> ghostXp;
+  const CachedLedgerCompanion({
+    this.rowId = const Value.absent(),
+    this.eventId = const Value.absent(),
+    this.skillId = const Value.absent(),
+    this.day = const Value.absent(),
+    this.effXp = const Value.absent(),
+    this.awardedXp = const Value.absent(),
+    this.ghostXp = const Value.absent(),
+  });
+  CachedLedgerCompanion.insert({
+    this.rowId = const Value.absent(),
+    this.eventId = const Value.absent(),
+    required String skillId,
+    required String day,
+    required double effXp,
+    required double awardedXp,
+    required double ghostXp,
+  }) : skillId = Value(skillId),
+       day = Value(day),
+       effXp = Value(effXp),
+       awardedXp = Value(awardedXp),
+       ghostXp = Value(ghostXp);
+  static Insertable<CachedLedgerData> custom({
+    Expression<int>? rowId,
+    Expression<String>? eventId,
+    Expression<String>? skillId,
+    Expression<String>? day,
+    Expression<double>? effXp,
+    Expression<double>? awardedXp,
+    Expression<double>? ghostXp,
+  }) {
+    return RawValuesInsertable({
+      if (rowId != null) 'row_id': rowId,
+      if (eventId != null) 'event_id': eventId,
+      if (skillId != null) 'skill_id': skillId,
+      if (day != null) 'day': day,
+      if (effXp != null) 'eff_xp': effXp,
+      if (awardedXp != null) 'awarded_xp': awardedXp,
+      if (ghostXp != null) 'ghost_xp': ghostXp,
+    });
+  }
+
+  CachedLedgerCompanion copyWith({
+    Value<int>? rowId,
+    Value<String?>? eventId,
+    Value<String>? skillId,
+    Value<String>? day,
+    Value<double>? effXp,
+    Value<double>? awardedXp,
+    Value<double>? ghostXp,
+  }) {
+    return CachedLedgerCompanion(
+      rowId: rowId ?? this.rowId,
+      eventId: eventId ?? this.eventId,
+      skillId: skillId ?? this.skillId,
+      day: day ?? this.day,
+      effXp: effXp ?? this.effXp,
+      awardedXp: awardedXp ?? this.awardedXp,
+      ghostXp: ghostXp ?? this.ghostXp,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (rowId.present) {
+      map['row_id'] = Variable<int>(rowId.value);
+    }
+    if (eventId.present) {
+      map['event_id'] = Variable<String>(eventId.value);
+    }
+    if (skillId.present) {
+      map['skill_id'] = Variable<String>(skillId.value);
+    }
+    if (day.present) {
+      map['day'] = Variable<String>(day.value);
+    }
+    if (effXp.present) {
+      map['eff_xp'] = Variable<double>(effXp.value);
+    }
+    if (awardedXp.present) {
+      map['awarded_xp'] = Variable<double>(awardedXp.value);
+    }
+    if (ghostXp.present) {
+      map['ghost_xp'] = Variable<double>(ghostXp.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedLedgerCompanion(')
+          ..write('rowId: $rowId, ')
+          ..write('eventId: $eventId, ')
+          ..write('skillId: $skillId, ')
+          ..write('day: $day, ')
+          ..write('effXp: $effXp, ')
+          ..write('awardedXp: $awardedXp, ')
+          ..write('ghostXp: $ghostXp')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $LocalMetaTable localMeta = $LocalMetaTable(this);
+  late final $CacheStateTable cacheState = $CacheStateTable(this);
+  late final $CachedCharacterTable cachedCharacter = $CachedCharacterTable(
+    this,
+  );
+  late final $CachedSkillCatalogTable cachedSkillCatalog =
+      $CachedSkillCatalogTable(this);
+  late final $CachedUserSkillsTable cachedUserSkills = $CachedUserSkillsTable(
+    this,
+  );
+  late final $CachedSnapshotsTable cachedSnapshots = $CachedSnapshotsTable(
+    this,
+  );
+  late final $CachedSignalsTable cachedSignals = $CachedSignalsTable(this);
+  late final $CachedSourcesTable cachedSources = $CachedSourcesTable(this);
+  late final $CachedEventsTable cachedEvents = $CachedEventsTable(this);
+  late final $CachedLedgerTable cachedLedger = $CachedLedgerTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
-  List<DatabaseSchemaEntity> get allSchemaEntities => [localMeta];
+  List<DatabaseSchemaEntity> get allSchemaEntities => [
+    localMeta,
+    cacheState,
+    cachedCharacter,
+    cachedSkillCatalog,
+    cachedUserSkills,
+    cachedSnapshots,
+    cachedSignals,
+    cachedSources,
+    cachedEvents,
+    cachedLedger,
+  ];
 }
 
 typedef $$LocalMetaTableCreateCompanionBuilder =
@@ -361,10 +4578,2229 @@ typedef $$LocalMetaTableProcessedTableManager =
       LocalMetaData,
       PrefetchHooks Function()
     >;
+typedef $$CacheStateTableCreateCompanionBuilder =
+    CacheStateCompanion Function({
+      Value<int> id,
+      required String ownerUserId,
+      Value<String?> displayName,
+      Value<String?> projectedAt,
+      required String syncedAt,
+      Value<int?> rulesVersion,
+      Value<String?> rulesJson,
+      Value<int?> acknowledgedLevel,
+      Value<String?> pendingLevelUpJson,
+    });
+typedef $$CacheStateTableUpdateCompanionBuilder =
+    CacheStateCompanion Function({
+      Value<int> id,
+      Value<String> ownerUserId,
+      Value<String?> displayName,
+      Value<String?> projectedAt,
+      Value<String> syncedAt,
+      Value<int?> rulesVersion,
+      Value<String?> rulesJson,
+      Value<int?> acknowledgedLevel,
+      Value<String?> pendingLevelUpJson,
+    });
+
+class $$CacheStateTableFilterComposer
+    extends Composer<_$AppDatabase, $CacheStateTable> {
+  $$CacheStateTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ownerUserId => $composableBuilder(
+    column: $table.ownerUserId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get projectedAt => $composableBuilder(
+    column: $table.projectedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncedAt => $composableBuilder(
+    column: $table.syncedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get rulesVersion => $composableBuilder(
+    column: $table.rulesVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get rulesJson => $composableBuilder(
+    column: $table.rulesJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get acknowledgedLevel => $composableBuilder(
+    column: $table.acknowledgedLevel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get pendingLevelUpJson => $composableBuilder(
+    column: $table.pendingLevelUpJson,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CacheStateTableOrderingComposer
+    extends Composer<_$AppDatabase, $CacheStateTable> {
+  $$CacheStateTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ownerUserId => $composableBuilder(
+    column: $table.ownerUserId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get projectedAt => $composableBuilder(
+    column: $table.projectedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncedAt => $composableBuilder(
+    column: $table.syncedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get rulesVersion => $composableBuilder(
+    column: $table.rulesVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get rulesJson => $composableBuilder(
+    column: $table.rulesJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get acknowledgedLevel => $composableBuilder(
+    column: $table.acknowledgedLevel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get pendingLevelUpJson => $composableBuilder(
+    column: $table.pendingLevelUpJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CacheStateTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CacheStateTable> {
+  $$CacheStateTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get ownerUserId => $composableBuilder(
+    column: $table.ownerUserId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get projectedAt => $composableBuilder(
+    column: $table.projectedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get syncedAt =>
+      $composableBuilder(column: $table.syncedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get rulesVersion => $composableBuilder(
+    column: $table.rulesVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get rulesJson =>
+      $composableBuilder(column: $table.rulesJson, builder: (column) => column);
+
+  GeneratedColumn<int> get acknowledgedLevel => $composableBuilder(
+    column: $table.acknowledgedLevel,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get pendingLevelUpJson => $composableBuilder(
+    column: $table.pendingLevelUpJson,
+    builder: (column) => column,
+  );
+}
+
+class $$CacheStateTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CacheStateTable,
+          CacheStateData,
+          $$CacheStateTableFilterComposer,
+          $$CacheStateTableOrderingComposer,
+          $$CacheStateTableAnnotationComposer,
+          $$CacheStateTableCreateCompanionBuilder,
+          $$CacheStateTableUpdateCompanionBuilder,
+          (
+            CacheStateData,
+            BaseReferences<_$AppDatabase, $CacheStateTable, CacheStateData>,
+          ),
+          CacheStateData,
+          PrefetchHooks Function()
+        > {
+  $$CacheStateTableTableManager(_$AppDatabase db, $CacheStateTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CacheStateTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CacheStateTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CacheStateTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> ownerUserId = const Value.absent(),
+                Value<String?> displayName = const Value.absent(),
+                Value<String?> projectedAt = const Value.absent(),
+                Value<String> syncedAt = const Value.absent(),
+                Value<int?> rulesVersion = const Value.absent(),
+                Value<String?> rulesJson = const Value.absent(),
+                Value<int?> acknowledgedLevel = const Value.absent(),
+                Value<String?> pendingLevelUpJson = const Value.absent(),
+              }) => CacheStateCompanion(
+                id: id,
+                ownerUserId: ownerUserId,
+                displayName: displayName,
+                projectedAt: projectedAt,
+                syncedAt: syncedAt,
+                rulesVersion: rulesVersion,
+                rulesJson: rulesJson,
+                acknowledgedLevel: acknowledgedLevel,
+                pendingLevelUpJson: pendingLevelUpJson,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String ownerUserId,
+                Value<String?> displayName = const Value.absent(),
+                Value<String?> projectedAt = const Value.absent(),
+                required String syncedAt,
+                Value<int?> rulesVersion = const Value.absent(),
+                Value<String?> rulesJson = const Value.absent(),
+                Value<int?> acknowledgedLevel = const Value.absent(),
+                Value<String?> pendingLevelUpJson = const Value.absent(),
+              }) => CacheStateCompanion.insert(
+                id: id,
+                ownerUserId: ownerUserId,
+                displayName: displayName,
+                projectedAt: projectedAt,
+                syncedAt: syncedAt,
+                rulesVersion: rulesVersion,
+                rulesJson: rulesJson,
+                acknowledgedLevel: acknowledgedLevel,
+                pendingLevelUpJson: pendingLevelUpJson,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CacheStateTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CacheStateTable,
+      CacheStateData,
+      $$CacheStateTableFilterComposer,
+      $$CacheStateTableOrderingComposer,
+      $$CacheStateTableAnnotationComposer,
+      $$CacheStateTableCreateCompanionBuilder,
+      $$CacheStateTableUpdateCompanionBuilder,
+      (
+        CacheStateData,
+        BaseReferences<_$AppDatabase, $CacheStateTable, CacheStateData>,
+      ),
+      CacheStateData,
+      PrefetchHooks Function()
+    >;
+typedef $$CachedCharacterTableCreateCompanionBuilder =
+    CachedCharacterCompanion Function({
+      Value<int> id,
+      required double totalXp,
+      required int level,
+      required double levelFloorXp,
+      Value<double?> nextLevelXp,
+      required double restedPool,
+      required double taskXpToday,
+    });
+typedef $$CachedCharacterTableUpdateCompanionBuilder =
+    CachedCharacterCompanion Function({
+      Value<int> id,
+      Value<double> totalXp,
+      Value<int> level,
+      Value<double> levelFloorXp,
+      Value<double?> nextLevelXp,
+      Value<double> restedPool,
+      Value<double> taskXpToday,
+    });
+
+class $$CachedCharacterTableFilterComposer
+    extends Composer<_$AppDatabase, $CachedCharacterTable> {
+  $$CachedCharacterTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get totalXp => $composableBuilder(
+    column: $table.totalXp,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get level => $composableBuilder(
+    column: $table.level,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get levelFloorXp => $composableBuilder(
+    column: $table.levelFloorXp,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get nextLevelXp => $composableBuilder(
+    column: $table.nextLevelXp,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get restedPool => $composableBuilder(
+    column: $table.restedPool,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get taskXpToday => $composableBuilder(
+    column: $table.taskXpToday,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CachedCharacterTableOrderingComposer
+    extends Composer<_$AppDatabase, $CachedCharacterTable> {
+  $$CachedCharacterTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get totalXp => $composableBuilder(
+    column: $table.totalXp,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get level => $composableBuilder(
+    column: $table.level,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get levelFloorXp => $composableBuilder(
+    column: $table.levelFloorXp,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get nextLevelXp => $composableBuilder(
+    column: $table.nextLevelXp,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get restedPool => $composableBuilder(
+    column: $table.restedPool,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get taskXpToday => $composableBuilder(
+    column: $table.taskXpToday,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CachedCharacterTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CachedCharacterTable> {
+  $$CachedCharacterTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<double> get totalXp =>
+      $composableBuilder(column: $table.totalXp, builder: (column) => column);
+
+  GeneratedColumn<int> get level =>
+      $composableBuilder(column: $table.level, builder: (column) => column);
+
+  GeneratedColumn<double> get levelFloorXp => $composableBuilder(
+    column: $table.levelFloorXp,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get nextLevelXp => $composableBuilder(
+    column: $table.nextLevelXp,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get restedPool => $composableBuilder(
+    column: $table.restedPool,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get taskXpToday => $composableBuilder(
+    column: $table.taskXpToday,
+    builder: (column) => column,
+  );
+}
+
+class $$CachedCharacterTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CachedCharacterTable,
+          CachedCharacterData,
+          $$CachedCharacterTableFilterComposer,
+          $$CachedCharacterTableOrderingComposer,
+          $$CachedCharacterTableAnnotationComposer,
+          $$CachedCharacterTableCreateCompanionBuilder,
+          $$CachedCharacterTableUpdateCompanionBuilder,
+          (
+            CachedCharacterData,
+            BaseReferences<
+              _$AppDatabase,
+              $CachedCharacterTable,
+              CachedCharacterData
+            >,
+          ),
+          CachedCharacterData,
+          PrefetchHooks Function()
+        > {
+  $$CachedCharacterTableTableManager(
+    _$AppDatabase db,
+    $CachedCharacterTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CachedCharacterTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CachedCharacterTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CachedCharacterTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<double> totalXp = const Value.absent(),
+                Value<int> level = const Value.absent(),
+                Value<double> levelFloorXp = const Value.absent(),
+                Value<double?> nextLevelXp = const Value.absent(),
+                Value<double> restedPool = const Value.absent(),
+                Value<double> taskXpToday = const Value.absent(),
+              }) => CachedCharacterCompanion(
+                id: id,
+                totalXp: totalXp,
+                level: level,
+                levelFloorXp: levelFloorXp,
+                nextLevelXp: nextLevelXp,
+                restedPool: restedPool,
+                taskXpToday: taskXpToday,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required double totalXp,
+                required int level,
+                required double levelFloorXp,
+                Value<double?> nextLevelXp = const Value.absent(),
+                required double restedPool,
+                required double taskXpToday,
+              }) => CachedCharacterCompanion.insert(
+                id: id,
+                totalXp: totalXp,
+                level: level,
+                levelFloorXp: levelFloorXp,
+                nextLevelXp: nextLevelXp,
+                restedPool: restedPool,
+                taskXpToday: taskXpToday,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CachedCharacterTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CachedCharacterTable,
+      CachedCharacterData,
+      $$CachedCharacterTableFilterComposer,
+      $$CachedCharacterTableOrderingComposer,
+      $$CachedCharacterTableAnnotationComposer,
+      $$CachedCharacterTableCreateCompanionBuilder,
+      $$CachedCharacterTableUpdateCompanionBuilder,
+      (
+        CachedCharacterData,
+        BaseReferences<
+          _$AppDatabase,
+          $CachedCharacterTable,
+          CachedCharacterData
+        >,
+      ),
+      CachedCharacterData,
+      PrefetchHooks Function()
+    >;
+typedef $$CachedSkillCatalogTableCreateCompanionBuilder =
+    CachedSkillCatalogCompanion Function({
+      required String id,
+      required String name,
+      required String family,
+      Value<int> rowid,
+    });
+typedef $$CachedSkillCatalogTableUpdateCompanionBuilder =
+    CachedSkillCatalogCompanion Function({
+      Value<String> id,
+      Value<String> name,
+      Value<String> family,
+      Value<int> rowid,
+    });
+
+class $$CachedSkillCatalogTableFilterComposer
+    extends Composer<_$AppDatabase, $CachedSkillCatalogTable> {
+  $$CachedSkillCatalogTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get family => $composableBuilder(
+    column: $table.family,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CachedSkillCatalogTableOrderingComposer
+    extends Composer<_$AppDatabase, $CachedSkillCatalogTable> {
+  $$CachedSkillCatalogTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get family => $composableBuilder(
+    column: $table.family,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CachedSkillCatalogTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CachedSkillCatalogTable> {
+  $$CachedSkillCatalogTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get family =>
+      $composableBuilder(column: $table.family, builder: (column) => column);
+}
+
+class $$CachedSkillCatalogTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CachedSkillCatalogTable,
+          CachedSkillCatalogData,
+          $$CachedSkillCatalogTableFilterComposer,
+          $$CachedSkillCatalogTableOrderingComposer,
+          $$CachedSkillCatalogTableAnnotationComposer,
+          $$CachedSkillCatalogTableCreateCompanionBuilder,
+          $$CachedSkillCatalogTableUpdateCompanionBuilder,
+          (
+            CachedSkillCatalogData,
+            BaseReferences<
+              _$AppDatabase,
+              $CachedSkillCatalogTable,
+              CachedSkillCatalogData
+            >,
+          ),
+          CachedSkillCatalogData,
+          PrefetchHooks Function()
+        > {
+  $$CachedSkillCatalogTableTableManager(
+    _$AppDatabase db,
+    $CachedSkillCatalogTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CachedSkillCatalogTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CachedSkillCatalogTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CachedSkillCatalogTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> family = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CachedSkillCatalogCompanion(
+                id: id,
+                name: name,
+                family: family,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String name,
+                required String family,
+                Value<int> rowid = const Value.absent(),
+              }) => CachedSkillCatalogCompanion.insert(
+                id: id,
+                name: name,
+                family: family,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CachedSkillCatalogTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CachedSkillCatalogTable,
+      CachedSkillCatalogData,
+      $$CachedSkillCatalogTableFilterComposer,
+      $$CachedSkillCatalogTableOrderingComposer,
+      $$CachedSkillCatalogTableAnnotationComposer,
+      $$CachedSkillCatalogTableCreateCompanionBuilder,
+      $$CachedSkillCatalogTableUpdateCompanionBuilder,
+      (
+        CachedSkillCatalogData,
+        BaseReferences<
+          _$AppDatabase,
+          $CachedSkillCatalogTable,
+          CachedSkillCatalogData
+        >,
+      ),
+      CachedSkillCatalogData,
+      PrefetchHooks Function()
+    >;
+typedef $$CachedUserSkillsTableCreateCompanionBuilder =
+    CachedUserSkillsCompanion Function({
+      required String skillId,
+      required double totalXp,
+      required double verifiedXp,
+      required double ghostXp,
+      required int level,
+      required double levelFloorXp,
+      Value<double?> nextLevelXp,
+      Value<int> rowid,
+    });
+typedef $$CachedUserSkillsTableUpdateCompanionBuilder =
+    CachedUserSkillsCompanion Function({
+      Value<String> skillId,
+      Value<double> totalXp,
+      Value<double> verifiedXp,
+      Value<double> ghostXp,
+      Value<int> level,
+      Value<double> levelFloorXp,
+      Value<double?> nextLevelXp,
+      Value<int> rowid,
+    });
+
+class $$CachedUserSkillsTableFilterComposer
+    extends Composer<_$AppDatabase, $CachedUserSkillsTable> {
+  $$CachedUserSkillsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get skillId => $composableBuilder(
+    column: $table.skillId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get totalXp => $composableBuilder(
+    column: $table.totalXp,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get verifiedXp => $composableBuilder(
+    column: $table.verifiedXp,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get ghostXp => $composableBuilder(
+    column: $table.ghostXp,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get level => $composableBuilder(
+    column: $table.level,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get levelFloorXp => $composableBuilder(
+    column: $table.levelFloorXp,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get nextLevelXp => $composableBuilder(
+    column: $table.nextLevelXp,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CachedUserSkillsTableOrderingComposer
+    extends Composer<_$AppDatabase, $CachedUserSkillsTable> {
+  $$CachedUserSkillsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get skillId => $composableBuilder(
+    column: $table.skillId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get totalXp => $composableBuilder(
+    column: $table.totalXp,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get verifiedXp => $composableBuilder(
+    column: $table.verifiedXp,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get ghostXp => $composableBuilder(
+    column: $table.ghostXp,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get level => $composableBuilder(
+    column: $table.level,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get levelFloorXp => $composableBuilder(
+    column: $table.levelFloorXp,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get nextLevelXp => $composableBuilder(
+    column: $table.nextLevelXp,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CachedUserSkillsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CachedUserSkillsTable> {
+  $$CachedUserSkillsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get skillId =>
+      $composableBuilder(column: $table.skillId, builder: (column) => column);
+
+  GeneratedColumn<double> get totalXp =>
+      $composableBuilder(column: $table.totalXp, builder: (column) => column);
+
+  GeneratedColumn<double> get verifiedXp => $composableBuilder(
+    column: $table.verifiedXp,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get ghostXp =>
+      $composableBuilder(column: $table.ghostXp, builder: (column) => column);
+
+  GeneratedColumn<int> get level =>
+      $composableBuilder(column: $table.level, builder: (column) => column);
+
+  GeneratedColumn<double> get levelFloorXp => $composableBuilder(
+    column: $table.levelFloorXp,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get nextLevelXp => $composableBuilder(
+    column: $table.nextLevelXp,
+    builder: (column) => column,
+  );
+}
+
+class $$CachedUserSkillsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CachedUserSkillsTable,
+          CachedUserSkill,
+          $$CachedUserSkillsTableFilterComposer,
+          $$CachedUserSkillsTableOrderingComposer,
+          $$CachedUserSkillsTableAnnotationComposer,
+          $$CachedUserSkillsTableCreateCompanionBuilder,
+          $$CachedUserSkillsTableUpdateCompanionBuilder,
+          (
+            CachedUserSkill,
+            BaseReferences<
+              _$AppDatabase,
+              $CachedUserSkillsTable,
+              CachedUserSkill
+            >,
+          ),
+          CachedUserSkill,
+          PrefetchHooks Function()
+        > {
+  $$CachedUserSkillsTableTableManager(
+    _$AppDatabase db,
+    $CachedUserSkillsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CachedUserSkillsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CachedUserSkillsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CachedUserSkillsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> skillId = const Value.absent(),
+                Value<double> totalXp = const Value.absent(),
+                Value<double> verifiedXp = const Value.absent(),
+                Value<double> ghostXp = const Value.absent(),
+                Value<int> level = const Value.absent(),
+                Value<double> levelFloorXp = const Value.absent(),
+                Value<double?> nextLevelXp = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CachedUserSkillsCompanion(
+                skillId: skillId,
+                totalXp: totalXp,
+                verifiedXp: verifiedXp,
+                ghostXp: ghostXp,
+                level: level,
+                levelFloorXp: levelFloorXp,
+                nextLevelXp: nextLevelXp,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String skillId,
+                required double totalXp,
+                required double verifiedXp,
+                required double ghostXp,
+                required int level,
+                required double levelFloorXp,
+                Value<double?> nextLevelXp = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CachedUserSkillsCompanion.insert(
+                skillId: skillId,
+                totalXp: totalXp,
+                verifiedXp: verifiedXp,
+                ghostXp: ghostXp,
+                level: level,
+                levelFloorXp: levelFloorXp,
+                nextLevelXp: nextLevelXp,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CachedUserSkillsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CachedUserSkillsTable,
+      CachedUserSkill,
+      $$CachedUserSkillsTableFilterComposer,
+      $$CachedUserSkillsTableOrderingComposer,
+      $$CachedUserSkillsTableAnnotationComposer,
+      $$CachedUserSkillsTableCreateCompanionBuilder,
+      $$CachedUserSkillsTableUpdateCompanionBuilder,
+      (
+        CachedUserSkill,
+        BaseReferences<_$AppDatabase, $CachedUserSkillsTable, CachedUserSkill>,
+      ),
+      CachedUserSkill,
+      PrefetchHooks Function()
+    >;
+typedef $$CachedSnapshotsTableCreateCompanionBuilder =
+    CachedSnapshotsCompanion Function({
+      required String date,
+      required String attr,
+      Value<double?> effort,
+      Value<double?> capability,
+      required double raw,
+      required double shown,
+      required double peak,
+      Value<double?> floor,
+      required String reasonJson,
+      Value<int> rowid,
+    });
+typedef $$CachedSnapshotsTableUpdateCompanionBuilder =
+    CachedSnapshotsCompanion Function({
+      Value<String> date,
+      Value<String> attr,
+      Value<double?> effort,
+      Value<double?> capability,
+      Value<double> raw,
+      Value<double> shown,
+      Value<double> peak,
+      Value<double?> floor,
+      Value<String> reasonJson,
+      Value<int> rowid,
+    });
+
+class $$CachedSnapshotsTableFilterComposer
+    extends Composer<_$AppDatabase, $CachedSnapshotsTable> {
+  $$CachedSnapshotsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get attr => $composableBuilder(
+    column: $table.attr,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get effort => $composableBuilder(
+    column: $table.effort,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get capability => $composableBuilder(
+    column: $table.capability,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get raw => $composableBuilder(
+    column: $table.raw,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get shown => $composableBuilder(
+    column: $table.shown,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get peak => $composableBuilder(
+    column: $table.peak,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get floor => $composableBuilder(
+    column: $table.floor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reasonJson => $composableBuilder(
+    column: $table.reasonJson,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CachedSnapshotsTableOrderingComposer
+    extends Composer<_$AppDatabase, $CachedSnapshotsTable> {
+  $$CachedSnapshotsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get attr => $composableBuilder(
+    column: $table.attr,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get effort => $composableBuilder(
+    column: $table.effort,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get capability => $composableBuilder(
+    column: $table.capability,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get raw => $composableBuilder(
+    column: $table.raw,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get shown => $composableBuilder(
+    column: $table.shown,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get peak => $composableBuilder(
+    column: $table.peak,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get floor => $composableBuilder(
+    column: $table.floor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reasonJson => $composableBuilder(
+    column: $table.reasonJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CachedSnapshotsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CachedSnapshotsTable> {
+  $$CachedSnapshotsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get date =>
+      $composableBuilder(column: $table.date, builder: (column) => column);
+
+  GeneratedColumn<String> get attr =>
+      $composableBuilder(column: $table.attr, builder: (column) => column);
+
+  GeneratedColumn<double> get effort =>
+      $composableBuilder(column: $table.effort, builder: (column) => column);
+
+  GeneratedColumn<double> get capability => $composableBuilder(
+    column: $table.capability,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get raw =>
+      $composableBuilder(column: $table.raw, builder: (column) => column);
+
+  GeneratedColumn<double> get shown =>
+      $composableBuilder(column: $table.shown, builder: (column) => column);
+
+  GeneratedColumn<double> get peak =>
+      $composableBuilder(column: $table.peak, builder: (column) => column);
+
+  GeneratedColumn<double> get floor =>
+      $composableBuilder(column: $table.floor, builder: (column) => column);
+
+  GeneratedColumn<String> get reasonJson => $composableBuilder(
+    column: $table.reasonJson,
+    builder: (column) => column,
+  );
+}
+
+class $$CachedSnapshotsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CachedSnapshotsTable,
+          CachedSnapshot,
+          $$CachedSnapshotsTableFilterComposer,
+          $$CachedSnapshotsTableOrderingComposer,
+          $$CachedSnapshotsTableAnnotationComposer,
+          $$CachedSnapshotsTableCreateCompanionBuilder,
+          $$CachedSnapshotsTableUpdateCompanionBuilder,
+          (
+            CachedSnapshot,
+            BaseReferences<
+              _$AppDatabase,
+              $CachedSnapshotsTable,
+              CachedSnapshot
+            >,
+          ),
+          CachedSnapshot,
+          PrefetchHooks Function()
+        > {
+  $$CachedSnapshotsTableTableManager(
+    _$AppDatabase db,
+    $CachedSnapshotsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CachedSnapshotsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CachedSnapshotsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CachedSnapshotsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> date = const Value.absent(),
+                Value<String> attr = const Value.absent(),
+                Value<double?> effort = const Value.absent(),
+                Value<double?> capability = const Value.absent(),
+                Value<double> raw = const Value.absent(),
+                Value<double> shown = const Value.absent(),
+                Value<double> peak = const Value.absent(),
+                Value<double?> floor = const Value.absent(),
+                Value<String> reasonJson = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CachedSnapshotsCompanion(
+                date: date,
+                attr: attr,
+                effort: effort,
+                capability: capability,
+                raw: raw,
+                shown: shown,
+                peak: peak,
+                floor: floor,
+                reasonJson: reasonJson,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String date,
+                required String attr,
+                Value<double?> effort = const Value.absent(),
+                Value<double?> capability = const Value.absent(),
+                required double raw,
+                required double shown,
+                required double peak,
+                Value<double?> floor = const Value.absent(),
+                required String reasonJson,
+                Value<int> rowid = const Value.absent(),
+              }) => CachedSnapshotsCompanion.insert(
+                date: date,
+                attr: attr,
+                effort: effort,
+                capability: capability,
+                raw: raw,
+                shown: shown,
+                peak: peak,
+                floor: floor,
+                reasonJson: reasonJson,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CachedSnapshotsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CachedSnapshotsTable,
+      CachedSnapshot,
+      $$CachedSnapshotsTableFilterComposer,
+      $$CachedSnapshotsTableOrderingComposer,
+      $$CachedSnapshotsTableAnnotationComposer,
+      $$CachedSnapshotsTableCreateCompanionBuilder,
+      $$CachedSnapshotsTableUpdateCompanionBuilder,
+      (
+        CachedSnapshot,
+        BaseReferences<_$AppDatabase, $CachedSnapshotsTable, CachedSnapshot>,
+      ),
+      CachedSnapshot,
+      PrefetchHooks Function()
+    >;
+typedef $$CachedSignalsTableCreateCompanionBuilder =
+    CachedSignalsCompanion Function({
+      required String id,
+      required String attr,
+      required String kind,
+      required double value,
+      required double percentile,
+      required String measuredAt,
+      Value<int> rowid,
+    });
+typedef $$CachedSignalsTableUpdateCompanionBuilder =
+    CachedSignalsCompanion Function({
+      Value<String> id,
+      Value<String> attr,
+      Value<String> kind,
+      Value<double> value,
+      Value<double> percentile,
+      Value<String> measuredAt,
+      Value<int> rowid,
+    });
+
+class $$CachedSignalsTableFilterComposer
+    extends Composer<_$AppDatabase, $CachedSignalsTable> {
+  $$CachedSignalsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get attr => $composableBuilder(
+    column: $table.attr,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get value => $composableBuilder(
+    column: $table.value,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get percentile => $composableBuilder(
+    column: $table.percentile,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get measuredAt => $composableBuilder(
+    column: $table.measuredAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CachedSignalsTableOrderingComposer
+    extends Composer<_$AppDatabase, $CachedSignalsTable> {
+  $$CachedSignalsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get attr => $composableBuilder(
+    column: $table.attr,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get value => $composableBuilder(
+    column: $table.value,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get percentile => $composableBuilder(
+    column: $table.percentile,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get measuredAt => $composableBuilder(
+    column: $table.measuredAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CachedSignalsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CachedSignalsTable> {
+  $$CachedSignalsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get attr =>
+      $composableBuilder(column: $table.attr, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<double> get value =>
+      $composableBuilder(column: $table.value, builder: (column) => column);
+
+  GeneratedColumn<double> get percentile => $composableBuilder(
+    column: $table.percentile,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get measuredAt => $composableBuilder(
+    column: $table.measuredAt,
+    builder: (column) => column,
+  );
+}
+
+class $$CachedSignalsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CachedSignalsTable,
+          CachedSignal,
+          $$CachedSignalsTableFilterComposer,
+          $$CachedSignalsTableOrderingComposer,
+          $$CachedSignalsTableAnnotationComposer,
+          $$CachedSignalsTableCreateCompanionBuilder,
+          $$CachedSignalsTableUpdateCompanionBuilder,
+          (
+            CachedSignal,
+            BaseReferences<_$AppDatabase, $CachedSignalsTable, CachedSignal>,
+          ),
+          CachedSignal,
+          PrefetchHooks Function()
+        > {
+  $$CachedSignalsTableTableManager(_$AppDatabase db, $CachedSignalsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CachedSignalsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CachedSignalsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CachedSignalsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> attr = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<double> value = const Value.absent(),
+                Value<double> percentile = const Value.absent(),
+                Value<String> measuredAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CachedSignalsCompanion(
+                id: id,
+                attr: attr,
+                kind: kind,
+                value: value,
+                percentile: percentile,
+                measuredAt: measuredAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String attr,
+                required String kind,
+                required double value,
+                required double percentile,
+                required String measuredAt,
+                Value<int> rowid = const Value.absent(),
+              }) => CachedSignalsCompanion.insert(
+                id: id,
+                attr: attr,
+                kind: kind,
+                value: value,
+                percentile: percentile,
+                measuredAt: measuredAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CachedSignalsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CachedSignalsTable,
+      CachedSignal,
+      $$CachedSignalsTableFilterComposer,
+      $$CachedSignalsTableOrderingComposer,
+      $$CachedSignalsTableAnnotationComposer,
+      $$CachedSignalsTableCreateCompanionBuilder,
+      $$CachedSignalsTableUpdateCompanionBuilder,
+      (
+        CachedSignal,
+        BaseReferences<_$AppDatabase, $CachedSignalsTable, CachedSignal>,
+      ),
+      CachedSignal,
+      PrefetchHooks Function()
+    >;
+typedef $$CachedSourcesTableCreateCompanionBuilder =
+    CachedSourcesCompanion Function({
+      required String id,
+      required String kind,
+      required String status,
+      Value<String?> lastSyncAt,
+      Value<int> rowid,
+    });
+typedef $$CachedSourcesTableUpdateCompanionBuilder =
+    CachedSourcesCompanion Function({
+      Value<String> id,
+      Value<String> kind,
+      Value<String> status,
+      Value<String?> lastSyncAt,
+      Value<int> rowid,
+    });
+
+class $$CachedSourcesTableFilterComposer
+    extends Composer<_$AppDatabase, $CachedSourcesTable> {
+  $$CachedSourcesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lastSyncAt => $composableBuilder(
+    column: $table.lastSyncAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CachedSourcesTableOrderingComposer
+    extends Composer<_$AppDatabase, $CachedSourcesTable> {
+  $$CachedSourcesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lastSyncAt => $composableBuilder(
+    column: $table.lastSyncAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CachedSourcesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CachedSourcesTable> {
+  $$CachedSourcesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get lastSyncAt => $composableBuilder(
+    column: $table.lastSyncAt,
+    builder: (column) => column,
+  );
+}
+
+class $$CachedSourcesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CachedSourcesTable,
+          CachedSource,
+          $$CachedSourcesTableFilterComposer,
+          $$CachedSourcesTableOrderingComposer,
+          $$CachedSourcesTableAnnotationComposer,
+          $$CachedSourcesTableCreateCompanionBuilder,
+          $$CachedSourcesTableUpdateCompanionBuilder,
+          (
+            CachedSource,
+            BaseReferences<_$AppDatabase, $CachedSourcesTable, CachedSource>,
+          ),
+          CachedSource,
+          PrefetchHooks Function()
+        > {
+  $$CachedSourcesTableTableManager(_$AppDatabase db, $CachedSourcesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CachedSourcesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CachedSourcesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CachedSourcesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String?> lastSyncAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CachedSourcesCompanion(
+                id: id,
+                kind: kind,
+                status: status,
+                lastSyncAt: lastSyncAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String kind,
+                required String status,
+                Value<String?> lastSyncAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CachedSourcesCompanion.insert(
+                id: id,
+                kind: kind,
+                status: status,
+                lastSyncAt: lastSyncAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CachedSourcesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CachedSourcesTable,
+      CachedSource,
+      $$CachedSourcesTableFilterComposer,
+      $$CachedSourcesTableOrderingComposer,
+      $$CachedSourcesTableAnnotationComposer,
+      $$CachedSourcesTableCreateCompanionBuilder,
+      $$CachedSourcesTableUpdateCompanionBuilder,
+      (
+        CachedSource,
+        BaseReferences<_$AppDatabase, $CachedSourcesTable, CachedSource>,
+      ),
+      CachedSource,
+      PrefetchHooks Function()
+    >;
+typedef $$CachedEventsTableCreateCompanionBuilder =
+    CachedEventsCompanion Function({
+      required String id,
+      required String kind,
+      Value<String?> activity,
+      required String startAt,
+      required String endAt,
+      required String quantityJson,
+      required String tier,
+      Value<String?> holdReason,
+      required bool merged,
+      Value<String?> proofRef,
+      Value<String?> sourceKind,
+      Value<int> rowid,
+    });
+typedef $$CachedEventsTableUpdateCompanionBuilder =
+    CachedEventsCompanion Function({
+      Value<String> id,
+      Value<String> kind,
+      Value<String?> activity,
+      Value<String> startAt,
+      Value<String> endAt,
+      Value<String> quantityJson,
+      Value<String> tier,
+      Value<String?> holdReason,
+      Value<bool> merged,
+      Value<String?> proofRef,
+      Value<String?> sourceKind,
+      Value<int> rowid,
+    });
+
+class $$CachedEventsTableFilterComposer
+    extends Composer<_$AppDatabase, $CachedEventsTable> {
+  $$CachedEventsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get activity => $composableBuilder(
+    column: $table.activity,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get startAt => $composableBuilder(
+    column: $table.startAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get endAt => $composableBuilder(
+    column: $table.endAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get quantityJson => $composableBuilder(
+    column: $table.quantityJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tier => $composableBuilder(
+    column: $table.tier,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get holdReason => $composableBuilder(
+    column: $table.holdReason,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get merged => $composableBuilder(
+    column: $table.merged,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get proofRef => $composableBuilder(
+    column: $table.proofRef,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceKind => $composableBuilder(
+    column: $table.sourceKind,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CachedEventsTableOrderingComposer
+    extends Composer<_$AppDatabase, $CachedEventsTable> {
+  $$CachedEventsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get activity => $composableBuilder(
+    column: $table.activity,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get startAt => $composableBuilder(
+    column: $table.startAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get endAt => $composableBuilder(
+    column: $table.endAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get quantityJson => $composableBuilder(
+    column: $table.quantityJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get tier => $composableBuilder(
+    column: $table.tier,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get holdReason => $composableBuilder(
+    column: $table.holdReason,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get merged => $composableBuilder(
+    column: $table.merged,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get proofRef => $composableBuilder(
+    column: $table.proofRef,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceKind => $composableBuilder(
+    column: $table.sourceKind,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CachedEventsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CachedEventsTable> {
+  $$CachedEventsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get activity =>
+      $composableBuilder(column: $table.activity, builder: (column) => column);
+
+  GeneratedColumn<String> get startAt =>
+      $composableBuilder(column: $table.startAt, builder: (column) => column);
+
+  GeneratedColumn<String> get endAt =>
+      $composableBuilder(column: $table.endAt, builder: (column) => column);
+
+  GeneratedColumn<String> get quantityJson => $composableBuilder(
+    column: $table.quantityJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get tier =>
+      $composableBuilder(column: $table.tier, builder: (column) => column);
+
+  GeneratedColumn<String> get holdReason => $composableBuilder(
+    column: $table.holdReason,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get merged =>
+      $composableBuilder(column: $table.merged, builder: (column) => column);
+
+  GeneratedColumn<String> get proofRef =>
+      $composableBuilder(column: $table.proofRef, builder: (column) => column);
+
+  GeneratedColumn<String> get sourceKind => $composableBuilder(
+    column: $table.sourceKind,
+    builder: (column) => column,
+  );
+}
+
+class $$CachedEventsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CachedEventsTable,
+          CachedEvent,
+          $$CachedEventsTableFilterComposer,
+          $$CachedEventsTableOrderingComposer,
+          $$CachedEventsTableAnnotationComposer,
+          $$CachedEventsTableCreateCompanionBuilder,
+          $$CachedEventsTableUpdateCompanionBuilder,
+          (
+            CachedEvent,
+            BaseReferences<_$AppDatabase, $CachedEventsTable, CachedEvent>,
+          ),
+          CachedEvent,
+          PrefetchHooks Function()
+        > {
+  $$CachedEventsTableTableManager(_$AppDatabase db, $CachedEventsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CachedEventsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CachedEventsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CachedEventsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String?> activity = const Value.absent(),
+                Value<String> startAt = const Value.absent(),
+                Value<String> endAt = const Value.absent(),
+                Value<String> quantityJson = const Value.absent(),
+                Value<String> tier = const Value.absent(),
+                Value<String?> holdReason = const Value.absent(),
+                Value<bool> merged = const Value.absent(),
+                Value<String?> proofRef = const Value.absent(),
+                Value<String?> sourceKind = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CachedEventsCompanion(
+                id: id,
+                kind: kind,
+                activity: activity,
+                startAt: startAt,
+                endAt: endAt,
+                quantityJson: quantityJson,
+                tier: tier,
+                holdReason: holdReason,
+                merged: merged,
+                proofRef: proofRef,
+                sourceKind: sourceKind,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String kind,
+                Value<String?> activity = const Value.absent(),
+                required String startAt,
+                required String endAt,
+                required String quantityJson,
+                required String tier,
+                Value<String?> holdReason = const Value.absent(),
+                required bool merged,
+                Value<String?> proofRef = const Value.absent(),
+                Value<String?> sourceKind = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CachedEventsCompanion.insert(
+                id: id,
+                kind: kind,
+                activity: activity,
+                startAt: startAt,
+                endAt: endAt,
+                quantityJson: quantityJson,
+                tier: tier,
+                holdReason: holdReason,
+                merged: merged,
+                proofRef: proofRef,
+                sourceKind: sourceKind,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CachedEventsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CachedEventsTable,
+      CachedEvent,
+      $$CachedEventsTableFilterComposer,
+      $$CachedEventsTableOrderingComposer,
+      $$CachedEventsTableAnnotationComposer,
+      $$CachedEventsTableCreateCompanionBuilder,
+      $$CachedEventsTableUpdateCompanionBuilder,
+      (
+        CachedEvent,
+        BaseReferences<_$AppDatabase, $CachedEventsTable, CachedEvent>,
+      ),
+      CachedEvent,
+      PrefetchHooks Function()
+    >;
+typedef $$CachedLedgerTableCreateCompanionBuilder =
+    CachedLedgerCompanion Function({
+      Value<int> rowId,
+      Value<String?> eventId,
+      required String skillId,
+      required String day,
+      required double effXp,
+      required double awardedXp,
+      required double ghostXp,
+    });
+typedef $$CachedLedgerTableUpdateCompanionBuilder =
+    CachedLedgerCompanion Function({
+      Value<int> rowId,
+      Value<String?> eventId,
+      Value<String> skillId,
+      Value<String> day,
+      Value<double> effXp,
+      Value<double> awardedXp,
+      Value<double> ghostXp,
+    });
+
+class $$CachedLedgerTableFilterComposer
+    extends Composer<_$AppDatabase, $CachedLedgerTable> {
+  $$CachedLedgerTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get rowId => $composableBuilder(
+    column: $table.rowId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get eventId => $composableBuilder(
+    column: $table.eventId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get skillId => $composableBuilder(
+    column: $table.skillId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get effXp => $composableBuilder(
+    column: $table.effXp,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get awardedXp => $composableBuilder(
+    column: $table.awardedXp,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get ghostXp => $composableBuilder(
+    column: $table.ghostXp,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CachedLedgerTableOrderingComposer
+    extends Composer<_$AppDatabase, $CachedLedgerTable> {
+  $$CachedLedgerTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get rowId => $composableBuilder(
+    column: $table.rowId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get eventId => $composableBuilder(
+    column: $table.eventId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get skillId => $composableBuilder(
+    column: $table.skillId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get effXp => $composableBuilder(
+    column: $table.effXp,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get awardedXp => $composableBuilder(
+    column: $table.awardedXp,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get ghostXp => $composableBuilder(
+    column: $table.ghostXp,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CachedLedgerTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CachedLedgerTable> {
+  $$CachedLedgerTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get rowId =>
+      $composableBuilder(column: $table.rowId, builder: (column) => column);
+
+  GeneratedColumn<String> get eventId =>
+      $composableBuilder(column: $table.eventId, builder: (column) => column);
+
+  GeneratedColumn<String> get skillId =>
+      $composableBuilder(column: $table.skillId, builder: (column) => column);
+
+  GeneratedColumn<String> get day =>
+      $composableBuilder(column: $table.day, builder: (column) => column);
+
+  GeneratedColumn<double> get effXp =>
+      $composableBuilder(column: $table.effXp, builder: (column) => column);
+
+  GeneratedColumn<double> get awardedXp =>
+      $composableBuilder(column: $table.awardedXp, builder: (column) => column);
+
+  GeneratedColumn<double> get ghostXp =>
+      $composableBuilder(column: $table.ghostXp, builder: (column) => column);
+}
+
+class $$CachedLedgerTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CachedLedgerTable,
+          CachedLedgerData,
+          $$CachedLedgerTableFilterComposer,
+          $$CachedLedgerTableOrderingComposer,
+          $$CachedLedgerTableAnnotationComposer,
+          $$CachedLedgerTableCreateCompanionBuilder,
+          $$CachedLedgerTableUpdateCompanionBuilder,
+          (
+            CachedLedgerData,
+            BaseReferences<_$AppDatabase, $CachedLedgerTable, CachedLedgerData>,
+          ),
+          CachedLedgerData,
+          PrefetchHooks Function()
+        > {
+  $$CachedLedgerTableTableManager(_$AppDatabase db, $CachedLedgerTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CachedLedgerTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CachedLedgerTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CachedLedgerTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> rowId = const Value.absent(),
+                Value<String?> eventId = const Value.absent(),
+                Value<String> skillId = const Value.absent(),
+                Value<String> day = const Value.absent(),
+                Value<double> effXp = const Value.absent(),
+                Value<double> awardedXp = const Value.absent(),
+                Value<double> ghostXp = const Value.absent(),
+              }) => CachedLedgerCompanion(
+                rowId: rowId,
+                eventId: eventId,
+                skillId: skillId,
+                day: day,
+                effXp: effXp,
+                awardedXp: awardedXp,
+                ghostXp: ghostXp,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> rowId = const Value.absent(),
+                Value<String?> eventId = const Value.absent(),
+                required String skillId,
+                required String day,
+                required double effXp,
+                required double awardedXp,
+                required double ghostXp,
+              }) => CachedLedgerCompanion.insert(
+                rowId: rowId,
+                eventId: eventId,
+                skillId: skillId,
+                day: day,
+                effXp: effXp,
+                awardedXp: awardedXp,
+                ghostXp: ghostXp,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CachedLedgerTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CachedLedgerTable,
+      CachedLedgerData,
+      $$CachedLedgerTableFilterComposer,
+      $$CachedLedgerTableOrderingComposer,
+      $$CachedLedgerTableAnnotationComposer,
+      $$CachedLedgerTableCreateCompanionBuilder,
+      $$CachedLedgerTableUpdateCompanionBuilder,
+      (
+        CachedLedgerData,
+        BaseReferences<_$AppDatabase, $CachedLedgerTable, CachedLedgerData>,
+      ),
+      CachedLedgerData,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
   $AppDatabaseManager(this._db);
   $$LocalMetaTableTableManager get localMeta =>
       $$LocalMetaTableTableManager(_db, _db.localMeta);
+  $$CacheStateTableTableManager get cacheState =>
+      $$CacheStateTableTableManager(_db, _db.cacheState);
+  $$CachedCharacterTableTableManager get cachedCharacter =>
+      $$CachedCharacterTableTableManager(_db, _db.cachedCharacter);
+  $$CachedSkillCatalogTableTableManager get cachedSkillCatalog =>
+      $$CachedSkillCatalogTableTableManager(_db, _db.cachedSkillCatalog);
+  $$CachedUserSkillsTableTableManager get cachedUserSkills =>
+      $$CachedUserSkillsTableTableManager(_db, _db.cachedUserSkills);
+  $$CachedSnapshotsTableTableManager get cachedSnapshots =>
+      $$CachedSnapshotsTableTableManager(_db, _db.cachedSnapshots);
+  $$CachedSignalsTableTableManager get cachedSignals =>
+      $$CachedSignalsTableTableManager(_db, _db.cachedSignals);
+  $$CachedSourcesTableTableManager get cachedSources =>
+      $$CachedSourcesTableTableManager(_db, _db.cachedSources);
+  $$CachedEventsTableTableManager get cachedEvents =>
+      $$CachedEventsTableTableManager(_db, _db.cachedEvents);
+  $$CachedLedgerTableTableManager get cachedLedger =>
+      $$CachedLedgerTableTableManager(_db, _db.cachedLedger);
 }

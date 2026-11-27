@@ -27,3 +27,6 @@ supabase test db         # RLS baseline + seed checks
 ```
 After editing `config/rules/*.json`: `python3 tool/gen_seed.py`. After editing the canvas icon set:
 `python3 tool/gen_icons.py`.
+
+## Test fixtures
+`node tool/gen_app_fixture.mjs` regenerates `app/test/fixtures/projection_sample.json` from the real rules engine, so the app tests read exactly the shape the server produces. Local end-to-end checks: `tool/e2e_ingest.py`, `tool/e2e_recompute.py`, `tool/e2e_proof.py` (see their headers).

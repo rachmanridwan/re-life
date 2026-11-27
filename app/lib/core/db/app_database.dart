@@ -7,8 +7,8 @@ import 'package:path_provider/path_provider.dart';
 
 part 'app_database.g.dart';
 
-/// Small key/value store for local-only metadata (e.g. last sync cursor).
-/// The real cache tables (events, projections) arrive with M1–M3.
+/// Small key/value store for local-only metadata (e.g. the Apple Health sync cursor, namespaced by
+/// user id). Wiped on sign-out together with the projection cache.
 class LocalMeta extends Table {
   TextColumn get key => text()();
   TextColumn get value => text()();
@@ -17,7 +17,145 @@ class LocalMeta extends Table {
   Set<Column<Object>> get primaryKey => {key};
 }
 
-@DriftDatabase(tables: [LocalMeta])
+// ---------------------------------------------------------------- projection cache (M3)
+// A copy of what the server computed, so the status window paints from disk in well under a
+// second and keeps working offline. Replaced as ONE transaction per refresh, so a screen never
+// mixes two projections. Contains health-derived data: wiped on sign-out.
+
+/// Single row (id = 1): who the cache belongs to and which projection it holds.
+class CacheState extends Table {
+  IntColumn get id => integer()();
+  TextColumn get ownerUserId => text()();
+  TextColumn get displayName => text().nullable()();
+  TextColumn get projectedAt => text().nullable()();
+  TextColumn get syncedAt => text()();
+  IntColumn get rulesVersion => integer().nullable()();
+
+  /// The rules JSON at `rulesVersion` (never "latest"), so weights always match the numbers.
+  TextColumn get rulesJson => text().nullable()();
+
+  /// Highest character level the user has seen celebrated; null until the first sync, so the very
+  /// first import never pops a level-up.
+  IntColumn get acknowledgedLevel => integer().nullable()();
+  TextColumn get pendingLevelUpJson => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class CachedCharacter extends Table {
+  IntColumn get id => integer()();
+  RealColumn get totalXp => real()();
+  IntColumn get level => integer()();
+  RealColumn get levelFloorXp => real()();
+  RealColumn get nextLevelXp => real().nullable()();
+  RealColumn get restedPool => real()();
+  RealColumn get taskXpToday => real()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class CachedSkillCatalog extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  TextColumn get family => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class CachedUserSkills extends Table {
+  TextColumn get skillId => text()();
+  RealColumn get totalXp => real()();
+  RealColumn get verifiedXp => real()();
+  RealColumn get ghostXp => real()();
+  IntColumn get level => integer()();
+  RealColumn get levelFloorXp => real()();
+  RealColumn get nextLevelXp => real().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {skillId};
+}
+
+class CachedSnapshots extends Table {
+  TextColumn get date => text()();
+  TextColumn get attr => text()();
+  RealColumn get effort => real().nullable()();
+  RealColumn get capability => real().nullable()();
+  RealColumn get raw => real()();
+  RealColumn get shown => real()();
+  RealColumn get peak => real()();
+  RealColumn get floor => real().nullable()();
+  TextColumn get reasonJson => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {date, attr};
+}
+
+class CachedSignals extends Table {
+  TextColumn get id => text()();
+  TextColumn get attr => text()();
+  TextColumn get kind => text()();
+  RealColumn get value => real()();
+  RealColumn get percentile => real()();
+  TextColumn get measuredAt => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class CachedSources extends Table {
+  TextColumn get id => text()();
+  TextColumn get kind => text()();
+  TextColumn get status => text()();
+  TextColumn get lastSyncAt => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class CachedEvents extends Table {
+  TextColumn get id => text()();
+  TextColumn get kind => text()();
+  TextColumn get activity => text().nullable()();
+  TextColumn get startAt => text()();
+  TextColumn get endAt => text()();
+  TextColumn get quantityJson => text()();
+  TextColumn get tier => text()();
+  TextColumn get holdReason => text().nullable()();
+  BoolColumn get merged => boolean()();
+  TextColumn get proofRef => text().nullable()();
+  TextColumn get sourceKind => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class CachedLedger extends Table {
+  IntColumn get rowId => integer().autoIncrement()();
+  TextColumn get eventId => text().nullable()();
+  TextColumn get skillId => text()();
+  TextColumn get day => text()();
+  RealColumn get effXp => real()();
+  RealColumn get awardedXp => real()();
+  RealColumn get ghostXp => real()();
+}
+
+@DriftDatabase(
+  tables: [
+    LocalMeta,
+    CacheState,
+    CachedCharacter,
+    CachedSkillCatalog,
+    CachedUserSkills,
+    CachedSnapshots,
+    CachedSignals,
+    CachedSources,
+    CachedEvents,
+    CachedLedger,
+  ],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
@@ -33,7 +171,29 @@ class AppDatabase extends _$AppDatabase {
   );
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) => m.createAll(),
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        for (final TableInfo<Table, dynamic> t in <TableInfo<Table, dynamic>>[
+          cacheState,
+          cachedCharacter,
+          cachedSkillCatalog,
+          cachedUserSkills,
+          cachedSnapshots,
+          cachedSignals,
+          cachedSources,
+          cachedEvents,
+          cachedLedger,
+        ]) {
+          await m.createTable(t);
+        }
+      }
+    },
+  );
 
   Future<String?> getMeta(String key) async => (await (select(
     localMeta,
@@ -42,4 +202,12 @@ class AppDatabase extends _$AppDatabase {
   Future<void> setMeta(String key, String value) => into(
     localMeta,
   ).insertOnConflictUpdate(LocalMetaData(key: key, value: value));
+
+  /// Removes everything derived from or tied to a user: the projection cache and the sync cursor.
+  /// Called on sign-out and whenever the signed-in user differs from the cache owner.
+  Future<void> wipeUserData() => transaction(() async {
+    for (final t in allTables) {
+      await customStatement('DELETE FROM ${t.actualTableName}');
+    }
+  });
 }

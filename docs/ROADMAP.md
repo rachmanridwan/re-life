@@ -57,6 +57,12 @@ Status window, attribute breakdown, skill detail, activity log (filters, upgrade
 
 **Accept:** screens match the canvas; every attribute number on the breakdown is traceable to events/signals; works offline from cache.
 
+**Status (2026-11-27): built; verified in tests and locally.**
+- Screens: status window (character card, radar and attribute tiles with unrated / at-risk notes, skills with verified and ghost bars, gear), attribute Breakdown, skill detail, activity log (day groups, five filters, sleep per night, steps per day, held badge, "Upgrade with proof"), level-up modal, sync strip, skeleton / empty / error states, four-tab shell, minimal Settings. Rendered with real fonts and checked against the five canvas files; deviations are listed in decision #60.
+- Server: Breakdown parts that reconcile, event shares that add up to E90, level bounds, `attach-proof`.
+- Verified: 86 app tests (cache is atomic and survives a failing network; Status paints from the cache offline; every event listed on a Breakdown resolves to a cached row and the parts sum to raw; log grouping and filters; level-up never on first sync and never after a rules-driven drop; sign-out wipes the cache), 78 engine tests, `tool/e2e_proof.py` (owner-only, tier C only, not held or merged, half XP, review queue) and the earlier e2e scripts.
+- Not verified on a device: on a physical iPhone with real Watch data (deferred M1 item) and VoiceOver walk-through of the new screens.
+
 ## M4 — Quests, habits, to-dos (M)
 Quest generation + auto-completion, verified/manual habits, WIL adherence, to-do categories/sizes/kinds, task XP bar and cap, linked tasks (PR merged → close).
 
