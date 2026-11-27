@@ -111,6 +111,8 @@ Treasury: stays on device (encrypted). Only derived ratios may sync (opt-in).
 | patch_notes | user_id, week, json | |
 | review_queue | id, user_id, item_type, item_id, status, reviewer, notes | proof review |
 
+M2 additions: `projection_state` (prologue date, last daily run, rules version), `rested_grants`, `inn_stays` (limits enforced by trigger from rules), `catalogs` (config JSON seeded from `config/`). Derived tables (`xp_ledger`, `user_skills`, `character`, `attribute_snapshots`) are written only by `apply_projection`; snapshot `reason` cites event and signal ids, never ledger ids.
+
 Local-only (device): `treasury_transactions`, `treasury_budgets`, `treasury_goals`, `treasury_accounts` (SQLCipher).
 
 ## 5. Integrations

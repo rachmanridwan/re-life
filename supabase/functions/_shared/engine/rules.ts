@@ -1,0 +1,94 @@
+// Typed view of config/rules/*.json (the `rules` table). Every number the engine uses comes from
+// here (AGENTS.md rule 2). Pure types + validation; runs on Deno and Node.
+
+import type { Tier } from './types.ts';
+
+export type AttrCode = 'STR' | 'AGI' | 'VIT' | 'INT' | 'DEX' | 'WIL';
+export const ATTRS: AttrCode[] = ['STR', 'AGI', 'VIT', 'INT', 'DEX', 'WIL'];
+
+export interface CurveParams {
+  a: number;
+  p: number;
+}
+
+export interface MeasuredAttr {
+  w_cap: number;
+  w_eff: number;
+  E_ref: number;
+  cap_without_wearable?: number;
+}
+
+export interface Rules {
+  version: number;
+  tiers: Record<Tier, { xp_weight: number; xp_weight_after_review?: number; counts_to_attributes: boolean; ghost?: boolean }>;
+  intensity: {
+    default: number;
+    hr_zone_2: number;
+    hr_zone_3: number;
+    hr_zone_4_plus: number;
+    max_device_uplift: number;
+    hr_zone_floor_pct_max_hr: { z2: number; z3: number; z4: number };
+    max_hr_age_offset: number;
+  };
+  device_bonus: { wearable: number };
+  soft_cap_per_skill_per_day: { full: number; extra_asymptote: number };
+  non_minute_xp: {
+    steps_per_xp: number;
+    sleep_full_night_xp: number;
+    sleep_min_hours_full: number;
+    sleep_zero_below_hours: number;
+    [k: string]: number;
+  };
+  double_count_guard: { walking_workouts_earn_minute_xp: boolean };
+  sleep: { target_window_required: boolean };
+  dedupe: { min_overlap: number };
+  plausibility_holds: {
+    steps_per_day_max: number;
+    running_pace_min_sec_per_km: number;
+    running_pace_min_distance_km: number;
+    cycling_speed_max_kmh: number;
+    single_skill_hours_per_day_max: number;
+    zone4_requires_hr: boolean;
+  };
+  curves: { skill: CurveParams; character: CurveParams; max_level: number };
+  task_xp: { size: Record<'S' | 'M' | 'L', number>; daily_cap: number; proof_ratio_before_review: number };
+  attributes: {
+    window_days: number;
+    effort_half_life_days: number;
+    measured: Record<'STR' | 'AGI' | 'VIT', MeasuredAttr>;
+    earned: {
+      INT: { w_eff: number; w_consistency: number; E_ref: number };
+      DEX: { w_eff: number; w_consistency: number; E_ref: number };
+      consistency_min_minutes_per_day: number;
+    };
+    WIL: { ios: { adherence: number; rhythm: number } };
+    credential_bonus: { max_per_attribute: number; full_months: number; after_ratio: number; photo_ratio_before_review: number };
+    capability_aging: { full_days: number; min_weight: number; min_weight_at_days: number };
+    rhythm: { max_stddev_minutes: number };
+  };
+  decline: { grace_days: number; max_drop_per_7_days: number; floor_ratio_of_peak: number; floor_includes_day0: boolean };
+  inn: { days_per_rolling_year: number; min_stay_days: number };
+  newcomer_boost: { multiplier: number; duration_days: number };
+  rested_xp: { multiplier: number };
+  skill_attribute_weights: Record<string, Partial<Record<AttrCode, number>>>;
+}
+
+/** Throws with every problem found, so a bad rules version never reaches a recompute. */
+export function validateRules(r: Rules, skillIds: string[]): void {
+  const problems: string[] = [];
+  const ids = new Set(skillIds);
+  const weightIds = Object.keys(r.skill_attribute_weights);
+  for (const id of weightIds) if (!ids.has(id)) problems.push(`skill_attribute_weights: unknown skill '${id}'`);
+  for (const id of ids) if (!(id in r.skill_attribute_weights)) problems.push(`skill_attribute_weights: missing skill '${id}'`);
+  for (const [id, row] of Object.entries(r.skill_attribute_weights)) {
+    const sum = Object.values(row).reduce((a, b) => a + (b ?? 0), 0);
+    if (Math.abs(sum - 1) > 1e-9) problems.push(`skill_attribute_weights.${id} sums to ${sum}, expected 1`);
+    for (const k of Object.keys(row)) if (!ATTRS.includes(k as AttrCode)) problems.push(`skill_attribute_weights.${id}: unknown attribute '${k}'`);
+  }
+  for (const [name, c] of Object.entries({ skill: r.curves.skill, character: r.curves.character })) {
+    if (!(c.a > 0) || !(c.p > 0)) problems.push(`curves.${name}: a and p must be positive`);
+  }
+  if (r.tiers.C.xp_weight !== 0 || r.tiers.C.counts_to_attributes) problems.push('tier C must weigh 0 and never count toward attributes (AGENTS rule 1)');
+  if (r.rested_xp.multiplier < 1) problems.push('rested_xp.multiplier must be >= 1');
+  if (problems.length) throw new Error(`Invalid rules v${r.version}:\n- ${problems.join('\n- ')}`);
+}
