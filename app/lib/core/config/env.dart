@@ -1,0 +1,43 @@
+import 'package:flutter/services.dart' show appFlavor;
+
+/// Build-time configuration, passed with
+/// `--dart-define-from-file=env/dev.json` (see app/env/README.md).
+///
+/// Only public client values belong here (Supabase URL + anon key). Service-role
+/// keys and OAuth secrets live server-side and must never be bundled into the
+/// app (AGENTS.md rule 8).
+class AppEnv {
+  const AppEnv({
+    required this.flavor,
+    required this.supabaseUrl,
+    required this.supabaseAnonKey,
+  });
+
+  factory AppEnv.fromEnvironment() => AppEnv(
+    flavor: appFlavor ?? 'dev',
+    supabaseUrl: const String.fromEnvironment('SUPABASE_URL'),
+    supabaseAnonKey: const String.fromEnvironment('SUPABASE_ANON_KEY'),
+  );
+
+  final String flavor;
+  final String supabaseUrl;
+  final String supabaseAnonKey;
+
+  bool get isDev => flavor == 'dev';
+
+  bool get hasSupabase => _real(supabaseUrl) && _real(supabaseAnonKey);
+
+  static bool _real(String v) => v.isNotEmpty && !v.contains('__TODO');
+
+  /// Fails loudly the first time a Supabase client is needed (not at startup,
+  /// so the offline-first shell and the gallery still run without keys).
+  void requireSupabase() {
+    if (!hasSupabase) {
+      throw StateError(
+        'SUPABASE_URL / SUPABASE_ANON_KEY are missing or still __TODO placeholders. '
+        'Copy app/env/dev.example.json to app/env/dev.json, fill it in, and run with '
+        '--dart-define-from-file=env/dev.json.',
+      );
+    }
+  }
+}

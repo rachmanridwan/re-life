@@ -17,3 +17,9 @@ supabase/.branches/
 # Python
 __pycache__/
 *.pyc
+# App env (public client values, still local per developer)
+app/env/*.json
+!app/env/*.example.json
+# Supabase local
+supabase/.env
+supabase/.temp/

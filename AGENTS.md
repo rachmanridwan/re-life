@@ -1,4 +1,4 @@
-# Instructions for coding agents — MC Maxxing (ReLife)
+# Instructions for coding agents — ReLife
 
 Read this first, every session.
 

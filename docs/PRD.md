@@ -1,7 +1,7 @@
-# MC Maxxing — Product Requirements Document
+# ReLife — Product Requirements Document
 
 Version 0.1 · 24 Nov 2026 · Owner: Rachman (jexa.co.id) · Status: draft for build
-Working name: **MC Maxxing** (placeholder) · Repo: ReLife
+App name: **ReLife** · Repo: ReLife
 Companion docs: `GAME_DESIGN.md` (rules), `PROGRESSION.md` (numbers), `TECH_SPEC.md` (architecture), `ROADMAP.md` (milestones), `DECISIONS.md` (decision log + open questions).
 Design canvas (all screens + components): https://claude.ai/artifact/AQkcFnfZhkrGT5fPPB4S66
 
@@ -10,11 +10,11 @@ Tags: **[DECIDED]** · **[PROPOSAL]** · **[ASSUMPTION]** (a default chosen so t
 ---
 
 ## 1. Summary
-MC Maxxing turns a person's real life into an MMORPG character sheet. Skills, attributes, level and class are computed from **verified data** (phone and watch sensors, connected platforms, proof), not from checkboxes. It also includes everyday productivity tools: habits, to-dos and a private finance planner (Treasury).
+ReLife turns a person's real life into an MMORPG character sheet. Skills, attributes, level and class are computed from **verified data** (phone and watch sensors, connected platforms, proof), not from checkboxes. It also includes everyday productivity tools: habits, to-dos and a private finance planner (Treasury).
 
 ## 2. Problem and positioning
 - "Life RPG" apps (Habitica, LifeForge, Solo Leveling-style apps, ulives) are self-reported to-do lists with XP. Their numbers mean nothing, and the RPG layer often adds friction.
-- MC Maxxing's difference: **stats are earned from evidence**, measured where possible against real standards (VO₂max norms, strength norms, sleep guidelines), and they can go down when you stop. A level-50 here means something, at least to you.
+- ReLife's difference: **stats are earned from evidence**, measured where possible against real standards (VO₂max norms, strength norms, sleep guidelines), and they can go down when you stop. A level-50 here means something, at least to you.
 - Personal only at launch (no social features). [DECIDED]
 
 ## 3. Target users [ASSUMPTION]

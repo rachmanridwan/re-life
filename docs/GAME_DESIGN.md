@@ -1,7 +1,7 @@
-# MC Maxxing — Game Design Spec
+# ReLife — Game Design Spec
 
 Version 0.1 · 24 Nov 2026 · Status: draft for build
-Owner: Rachman · Working app name: **MC Maxxing** (placeholder) · Repo: ReLife
+Owner: Rachman · App name: **ReLife** · Repo: ReLife
 
 > Tags used in this doc
 > **[DECIDED]** agreed with the product owner · **[PROPOSAL]** Claude's design, not yet discussed, build it as written unless told otherwise · **[TUNABLE]** a number that will be rebalanced; read it from config, never hard-code · **[VERIFY]** a platform/API fact to confirm during implementation

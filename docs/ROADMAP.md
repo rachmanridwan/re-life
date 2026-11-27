@@ -1,4 +1,4 @@
-# MC Maxxing — Build Roadmap
+# ReLife — Build Roadmap
 
 Version 0.1 · 24 Nov 2026 · For: coding agent + owner
 Each milestone ends with a demo build on TestFlight (from M3 on). A milestone is done when every acceptance criterion passes. Sizes are rough (S ≤ 3 days, M ≤ 1 week, L ≤ 2 weeks of agent work).
@@ -12,6 +12,11 @@ Each milestone ends with a demo build on TestFlight (from M3 on). A milestone is
 - Seed loader for `config/`.
 
 **Accept:** app builds and runs on a device; component gallery screen matches the canvas; `supabase db reset` seeds rules v1; CI green.
+
+**Status (2026-11-27): built; two criteria wait on the owner.**
+- Done and verified: iOS app with `dev`/`prod` flavors builds (simulator, and release with `--no-codesign`); runs on the iPhone 17 simulator. Gallery mirrors every section of the canvas Components page (verified by screenshot). 22 tests and `flutter analyze` pass. `supabase db reset` seeds rules v1; `supabase test db` passes (RLS on every public table, v1 present).
+- Blocked on the owner: running on a **physical device** (needs `APPLE_TEAM_ID` / signing); **CI green** (needs a git remote and a push; workflow is in `.github/workflows/ci.yml` but has not run); a **cloud Supabase project** (only local so far).
+- Not in M0 by design: Riverpod/go_router beyond the shell, Supabase client wiring (fails loudly via `AppEnv.requireSupabase()` when first needed), real cache tables.
 
 ## M1 — Auth + data ingestion (L)
 - Email / Apple / Google auth; profile; consent screens (terms, privacy, per-source health consent).

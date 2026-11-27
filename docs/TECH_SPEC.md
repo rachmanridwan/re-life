@@ -1,4 +1,4 @@
-# MC Maxxing — Technical Spec
+# ReLife — Technical Spec
 
 Version 0.1 · 24 Nov 2026 · Status: draft for build
 Tags: **[DECIDED]** · **[ASSUMPTION]** default to build with, owner may change · **[VERIFY]** confirm against current docs before relying on it
@@ -11,7 +11,7 @@ Tags: **[DECIDED]** · **[ASSUMPTION]** default to build with, owner may change 
 |---|---|---|
 | Mobile | Flutter (Dart), **iOS first** | DECIDED |
 | State / routing | Riverpod, go_router | ASSUMPTION |
-| Local DB | drift (SQLite); Treasury tables encrypted (SQLCipher), key in iOS Keychain | ASSUMPTION |
+| Local DB | drift on `sqlite3` ^3 built with SQLCipher (hook); app DB plain, Treasury in its own encrypted file, key in iOS Keychain (see DECISIONS #30) | ASSUMPTION |
 | Health data | `health` Flutter package for HealthKit reads; native Swift channel for background delivery if the package can't | ASSUMPTION · VERIFY |
 | Backend | Supabase: Postgres, Auth (email, Apple, Google), Edge Functions (TypeScript/Deno), Storage, pg_cron, Vault | DECIDED |
 | Region | Supabase Singapore (closest to Indonesia) | ASSUMPTION · VERIFY UU PDP transfer rules |
@@ -25,7 +25,7 @@ Tags: **[DECIDED]** · **[ASSUMPTION]** default to build with, owner may change 
 | Item | Value |
 |---|---|
 | Project / repo name | ReLife — https://github.com/rachmanridwan/re-life.git |
-| Display name | MC Maxxing (placeholder) |
+| Display name | ReLife |
 | iOS bundle ID | `id.co.jexa.relife` (reverse of the company domain jexa.co.id + project). Dev flavor: `id.co.jexa.relife.dev` |
 | Flutter create | `flutter create --org id.co.jexa --project-name relife --platforms ios app` |
 | Future extensions | `id.co.jexa.relife.widget` (home widget), `id.co.jexa.relife.share` (share extension) |
