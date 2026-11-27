@@ -213,7 +213,7 @@ test('explainability: the latest snapshot lists the skills and event ids behind 
   const agi = lastShown(project(base({ events }), rules), 'AGI');
   const c = agi.reason.contributing!;
   assert.ok(c.length > 0 && c[0].skill === 'running');
-  for (const e of c.flatMap((x) => x.events)) assert.ok(ids.has(e), `unknown event id ${e}`);
+  for (const e of c.flatMap((x) => x.events)) assert.ok(ids.has(e.id), `unknown event id ${e.id}`);
 });
 
 test('WIL combines habit adherence and sleep rhythm; Inn days are excluded from adherence', () => {
@@ -310,4 +310,50 @@ test('LEAK: typed PRs/reviews do not use up the daily cap of verified ones', () 
   const a = project(base({ events: real }), rules);
   const b = project(base({ events: [...real, ...typed] }), rules);
   assert.equal(xpOf(b, 'programming')!.verified_xp, xpOf(a, 'programming')!.verified_xp);
+});
+
+
+// ---- the numbers on the Breakdown screen reconcile (M3 acceptance) -------------------------------
+
+test('parts reconcile: raw = sum(weight x value) + adjustments, for every attribute', () => {
+  const events = [...activeUntil('2026-11-26', 60, 'programming', 120), ...activeUntil('2026-11-26', 40, 'running'), ...activeUntil('2026-11-26', 30, 'sleep', 450)];
+  const checks = Array.from({ length: 20 }, (_, i) => ({ date: dayString(dayNumber(TODAY) - i), passed: i % 3 !== 0 }));
+  for (const hasWearable of [true, false]) {
+    const p = project(base({ events, signals: [signal('AGI', 70, '2026-11-10T00:00:00Z'), signal('VIT', 99, '2026-11-10T00:00:00Z')], habitChecks: checks, hasWearable, credentials: [{ id: 'c1', attr: 'DEX', points: 4, verified_at: '2026-10-01T00:00:00Z', photo_unreviewed: false }] }), rules);
+    for (const snap of p.snapshots.filter((s) => s.date === TODAY)) {
+      const sum = snap.reason.parts!.reduce((a, x) => a + x.weight * x.value, 0) + snap.reason.adjustments!.reduce((a, x) => a + x.delta, 0);
+      assert.ok(Math.abs(sum - snap.raw) < 1e-9, `${snap.attr}: parts ${sum} vs raw ${snap.raw}`);
+    }
+    if (!hasWearable) assert.ok(lastShown(p, 'VIT').reason.adjustments!.some((a) => a.key === 'wearable_cap'), 'VIT cap is shown as its own line');
+  }
+  const p = project(base({ events, hasWearable: true, credentials: [{ id: 'c1', attr: 'DEX', points: 4, verified_at: '2026-10-01T00:00:00Z', photo_unreviewed: false }] }), rules);
+  assert.ok(lastShown(p, 'DEX').reason.adjustments!.some((a) => a.key === 'credential_bonus' && a.delta === 4));
+});
+
+test('event shares add up to E90 and reproduce the effort bar', () => {
+  const events = [...activeUntil('2026-11-26', 70, 'running', 50), ...activeUntil('2026-11-20', 30, 'walking', 60)];
+  const p = project(base({ events }), rules);
+  for (const attr of ['AGI', 'VIT', 'STR']) {
+    const snap = lastShown(p, attr);
+    const inputs = snap.reason.effort_inputs!;
+    const total = snap.reason.contributing!.reduce((a, c) => a + c.e90, 0);
+    assert.ok(Math.abs(total - inputs.e90) < 1e-9);
+    assert.ok(Math.abs(Math.min(1, Math.sqrt(inputs.e90 / inputs.e_ref)) - snap.effort!) < 1e-9, `${attr}: effort bar follows from the listed events`);
+    for (const c of snap.reason.contributing!) assert.ok(Math.abs(c.events.reduce((a, e) => a + e.e90, 0) - c.e90) < c.e90 + 1e-9);
+  }
+});
+
+test('events older than the 90-day window are not listed as contributing', () => {
+  const p = project(base({ events: [workout('2026-06-01', 60, 'running'), workout('2026-11-26', 30, 'running')] }), rules);
+  const ids = lastShown(p, 'AGI').reason.contributing!.flatMap((c) => c.events.map((e) => e.id));
+  assert.equal(ids.length, 1);
+});
+
+test('level bounds come with the projection: floor <= total < next', () => {
+  const p = project(base({ events: activeUntil('2026-11-26', 30, 'running', 60) }), rules);
+  for (const s of p.skills) {
+    assert.ok(s.level_floor_xp <= s.total_xp + 1e-9);
+    assert.ok(s.next_level_xp === null || s.total_xp < s.next_level_xp);
+  }
+  assert.ok(p.character.level_floor_xp <= p.character.total_xp + 1e-9 && p.character.total_xp < p.character.next_level_xp!);
 });

@@ -1,9 +1,9 @@
 // Full recompute: events + signals + tasks + Inn stays -> ledger, skill/character projections and
 // daily attribute snapshots. Pure and deterministic; the same input and rules always give the same
 // output, which is what makes "change the rules, recompute everyone" safe.
-import { capabilityAgeWeight, earnedRaw, effort, initialSmoothState, measuredRaw, rhythm, smooth, wilRaw } from './attributes.ts';
-import type { ChangeKind, SmoothState } from './attributes.ts';
-import { levelFromXp } from './curves.ts';
+import { capabilityAgeWeight, earnedBreakdown, effort, initialSmoothState, measuredBreakdown, rhythm, smooth, wilBreakdown } from './attributes.ts';
+import type { Adjustment, Breakdown, ChangeKind, Part, SmoothState } from './attributes.ts';
+import { levelFromXp, totalXpForLevel } from './curves.ts';
 import { localDay } from './holds.ts';
 import { ATTRS } from './rules.ts';
 import type { AttrCode, Rules } from './rules.ts';
@@ -98,8 +98,16 @@ export interface SnapshotReason {
   at_risk: boolean;
   inn: boolean;
   capability: { signal_id: string; percentile: number; age_days: number; age_weight: number } | null;
-  /** Event ids behind the attribute, present on the latest day only. */
-  contributing?: { skill: string; xp_90d: number; events: string[] }[];
+  /** The weighted inputs of `raw` on the 0-99 scale (latest day only): raw = sum(weight x value) + sum(adjustments). */
+  parts?: Part[];
+  adjustments?: Adjustment[];
+  /** Effort inputs (latest day only): E90 is the decayed 90-day attribute XP; effort = min(1, sqrt(E90 / E_ref)). */
+  effort_inputs?: { e90: number; e_ref: number };
+  /**
+   * Where E90 came from (latest day only): each event's share of the decayed 90-day window, so the
+   * shares add up to `effort_inputs.e90`. Events are listed top 5 per skill; `e90` per skill is complete.
+   */
+  contributing?: { skill: string; e90: number; events: { id: string; e90: number }[] }[];
 }
 
 export interface AttributeSnapshot {
@@ -116,8 +124,8 @@ export interface AttributeSnapshot {
 
 export interface Projection {
   ledger: LedgerRow[];
-  skills: { skill_id: string; total_xp: number; verified_xp: number; ghost_xp: number; level: number }[];
-  character: { total_xp: number; task_xp_today: number; level: number; rested_pool: number };
+  skills: { skill_id: string; total_xp: number; verified_xp: number; ghost_xp: number; level: number; level_floor_xp: number; next_level_xp: number | null }[];
+  character: { total_xp: number; task_xp_today: number; level: number; rested_pool: number; level_floor_xp: number; next_level_xp: number | null };
   snapshots: AttributeSnapshot[];
 }
 
@@ -315,7 +323,10 @@ export function project(inp: EngineInput, r: Rules): Projection {
   }
   const skills = [...bySkill.entries()]
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(([skill_id, s]) => ({ skill_id, total_xp: s.total, verified_xp: s.verified, ghost_xp: s.ghost, level: levelFromXp(r.curves.skill, s.total, maxLevel) }));
+    .map(([skill_id, s]) => {
+      const level = levelFromXp(r.curves.skill, s.total, maxLevel);
+      return { skill_id, total_xp: s.total, verified_xp: s.verified, ghost_xp: s.ghost, level, level_floor_xp: totalXpForLevel(r.curves.skill, level), next_level_xp: level >= maxLevel ? null : totalXpForLevel(r.curves.skill, level + 1) };
+    });
 
   // --- plain tasks: character XP only, capped per local day
   const taskXpByDay = new Map<string, number>();
@@ -328,11 +339,14 @@ export function project(inp: EngineInput, r: Rules): Projection {
   const taskTotal = [...taskXpByDay.values()].reduce((a, b) => a + b, 0);
   const charTotal = skills.reduce((a, s) => a + s.total_xp, 0) + taskTotal;
 
+  const charLevel = levelFromXp(r.curves.character, charTotal, maxLevel);
   const character = {
     total_xp: charTotal,
     task_xp_today: taskXpByDay.get(inp.today) ?? 0,
-    level: levelFromXp(r.curves.character, charTotal, maxLevel),
+    level: charLevel,
     rested_pool: pool,
+    level_floor_xp: totalXpForLevel(r.curves.character, charLevel),
+    next_level_xp: charLevel >= maxLevel ? null : totalXpForLevel(r.curves.character, charLevel + 1),
   };
 
   return { ledger: rows, skills, character, snapshots: snapshotsFor(inp, r, rows, cands) };
@@ -351,18 +365,12 @@ function snapshotsFor(inp: EngineInput, r: Rules, rows: LedgerRow[], cands: Cand
 
   // daily attribute XP (verified tiers only) and verified minutes per skill
   const attrXp = new Map<AttrCode, number[]>(ATTRS.map((a) => [a, new Array<number>(n).fill(0)]));
-  const attrEvents = new Map<string, Map<string, number>>(); // `${attr}|${skill}` -> event id -> xp
   const minutes = new Map<string, number[]>(); // skill -> minutes per day
   for (const x of rows) {
     const i = dayNumber(x.day) - start;
     if (i < 0 || i >= n || !x.counts_to_attr) continue;
     for (const [attr, w] of Object.entries(r.skill_attribute_weights[x.skill_id] ?? {}) as [AttrCode, number][]) {
       attrXp.get(attr)![i] += x.eff_xp * w;
-      const key = `${attr}|${x.skill_id}`;
-      const m = attrEvents.get(key) ?? new Map<string, number>();
-      const id = x.event_id ?? x.task_id!;
-      m.set(id, (m.get(id) ?? 0) + x.eff_xp * w);
-      attrEvents.set(key, m);
     }
   }
   for (const c of cands) {
@@ -411,7 +419,7 @@ function snapshotsFor(inp: EngineInput, r: Rules, rows: LedgerRow[], cands: Cand
       let capPct: number | null = null;
       let capInfo: SnapshotReason['capability'] = null;
       let unrated = false;
-      let rawVal: number;
+      let bd: Breakdown;
       let active = xp[i] > 0;
       let floorApplies = true;
 
@@ -427,7 +435,7 @@ function snapshotsFor(inp: EngineInput, r: Rules, rows: LedgerRow[], cands: Cand
           const prevSig = sigs[sigs.length - 2];
           floorApplies = !(prevSig && latest.percentile < prevSig.percentile);
         } else unrated = true;
-        rawVal = measuredRaw(attr, eff, capPct, inp.hasWearable, r);
+        bd = measuredBreakdown(attr, eff, capPct, inp.hasWearable, r);
       } else if (attr === 'INT' || attr === 'DEX') {
         eff = effort(xp, r.attributes.earned[attr].E_ref, r, i + 1);
         const skillsOf = Object.entries(r.skill_attribute_weights).filter(([, w]) => (w[attr] ?? 0) > 0).map(([s]) => s);
@@ -442,7 +450,7 @@ function snapshotsFor(inp: EngineInput, r: Rules, rows: LedgerRow[], cands: Cand
             const aged = months > r.attributes.credential_bonus.full_months ? r.attributes.credential_bonus.after_ratio : 1;
             return a + c.points * aged * (c.photo_unreviewed ? r.attributes.credential_bonus.photo_ratio_before_review : 1);
           }, 0);
-        rawVal = earnedRaw(attr, eff, activeDays / window, bonus, r);
+        bd = earnedBreakdown(attr, eff, activeDays / window, bonus, r);
       } else {
         let passed = 0;
         let total = 0;
@@ -459,10 +467,11 @@ function snapshotsFor(inp: EngineInput, r: Rules, rows: LedgerRow[], cands: Cand
         const enough = inWindow.length >= r.attributes.rhythm.min_nights; // a few nights are needed to mean anything
         const rh = enough ? rhythm(sleepRegularityMinutes(inWindow), r) : 0;
         unrated = total === 0 && !enough;
-        rawVal = wilRaw(adherence, rh, r);
+        bd = wilBreakdown(adherence, rh, r);
         active = (checks.get(i)?.passed ?? 0) > 0;
       }
 
+      const rawVal = bd.raw;
       const sm = smooth(state.get(attr)!, { dayIndex: i, raw: rawVal, active, inn: innDays.has(i), floorApplies }, r);
       state.set(attr, sm.state);
       out.push({
@@ -474,25 +483,47 @@ function snapshotsFor(inp: EngineInput, r: Rules, rows: LedgerRow[], cands: Cand
         shown: sm.shown,
         peak: sm.state.peak,
         floor: sm.floor,
-        reason: { kind: sm.kind, unrated, at_risk: sm.atRisk, inn: innDays.has(i), capability: capInfo },
+        reason: { kind: sm.kind, unrated, at_risk: sm.atRisk, inn: innDays.has(i), capability: capInfo, ...(i === n - 1 ? { parts: bd.parts, adjustments: bd.adjustments } : {}) },
       });
     }
   }
 
   // Latest day: attach the events behind each attribute (every number traceable to events, rule 3).
-  const lastDay = out.slice(-ATTRS.length);
-  for (const snap of lastDay) {
-    const contrib: NonNullable<SnapshotReason['contributing']> = [];
-    for (const [skill, w] of Object.entries(r.skill_attribute_weights)) {
-      if (!((w as Record<string, number>)[snap.attr] > 0)) continue;
-      const evs = attrEvents.get(`${snap.attr}|${skill}`);
-      if (!evs || evs.size === 0) continue;
-      const top = [...evs.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 5);
-      contrib.push({ skill, xp_90d: [...evs.values()].reduce((a, b) => a + b, 0), events: top.map(([id]) => id) });
+  // Each event's share is its decayed contribution to the 90-day effort window, so shares add up to E90.
+  const decay = 0.5 ** (1 / r.attributes.effort_half_life_days);
+  let sumAll = 0;
+  for (let k = 0; k < window; k++) sumAll += decay ** k;
+  const scale = window / sumAll;
+  const lastIdx = n - 1;
+  const shares = new Map<string, Map<string, Map<string, number>>>(); // attr -> skill -> event id -> E90 share
+  for (const x of rows) {
+    const age = lastIdx - (dayNumber(x.day) - start);
+    if (!x.counts_to_attr || age < 0 || age >= window) continue;
+    for (const [attr, w] of Object.entries(r.skill_attribute_weights[x.skill_id] ?? {}) as [AttrCode, number][]) {
+      const bySkill = shares.get(attr) ?? shares.set(attr, new Map()).get(attr)!;
+      const byEvent = bySkill.get(x.skill_id) ?? bySkill.set(x.skill_id, new Map()).get(x.skill_id)!;
+      const id = x.event_id ?? x.task_id!;
+      byEvent.set(id, (byEvent.get(id) ?? 0) + x.eff_xp * w * decay ** age * scale);
     }
-    snap.reason.contributing = contrib.sort((a, b) => b.xp_90d - a.xp_90d);
+  }
+  for (const snap of out.slice(-ATTRS.length)) {
+    const bySkill = shares.get(snap.attr);
+    if (!bySkill) continue;
+    const contrib: NonNullable<SnapshotReason['contributing']> = [];
+    for (const [skill, evs] of bySkill) {
+      const top = [...evs.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 5);
+      contrib.push({ skill, e90: [...evs.values()].reduce((a, b) => a + b, 0), events: top.map(([id, e90]) => ({ id, e90 })) });
+    }
+    snap.reason.contributing = contrib.sort((a, b) => b.e90 - a.e90 || a.skill.localeCompare(b.skill));
+    snap.reason.effort_inputs = { e90: contrib.reduce((a, c) => a + c.e90, 0), e_ref: eRefFor(snap.attr, r) };
   }
   return out;
+}
+
+function eRefFor(attr: AttrCode, r: Rules): number {
+  if (attr === 'STR' || attr === 'AGI' || attr === 'VIT') return r.attributes.measured[attr].E_ref;
+  if (attr === 'INT' || attr === 'DEX') return r.attributes.earned[attr].E_ref;
+  return 0;
 }
 
 interface Night {

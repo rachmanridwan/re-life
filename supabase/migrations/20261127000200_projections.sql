@@ -118,6 +118,10 @@ create table public.user_skills (
   verified_xp double precision not null,
   ghost_xp    double precision not null,
   level       integer not null check (level between 1 and 99),
+  -- XP at the start of this level and at the next one (null at the maximum): the app draws bars from
+  -- these, so it needs no copy of the curve and a rules change needs no app update.
+  level_floor_xp double precision not null,
+  next_level_xp  double precision,
   primary key (user_id, skill_id)
 );
 alter table public.user_skills enable row level security;
@@ -129,6 +133,8 @@ create table public.character (
   task_xp_today double precision not null,
   level         integer not null check (level between 1 and 99),
   rested_pool   double precision not null,
+  level_floor_xp double precision not null,
+  next_level_xp  double precision,
   updated_at    timestamptz not null default now()
 );
 alter table public.character enable row level security;
@@ -166,17 +172,20 @@ begin
          as x(event_id uuid, task_id uuid, skill_id text, day date, raw_xp double precision, eff_xp double precision,
               awarded_xp double precision, ghost_xp double precision, tier text, counts_to_attr boolean);
 
-  insert into public.user_skills (user_id, skill_id, total_xp, verified_xp, ghost_xp, level)
-  select p_user, x.skill_id, x.total_xp, x.verified_xp, x.ghost_xp, x.level
+  insert into public.user_skills (user_id, skill_id, total_xp, verified_xp, ghost_xp, level, level_floor_xp, next_level_xp)
+  select p_user, x.skill_id, x.total_xp, x.verified_xp, x.ghost_xp, x.level, x.level_floor_xp, x.next_level_xp
     from jsonb_to_recordset(p_payload -> 'skills')
-         as x(skill_id text, total_xp double precision, verified_xp double precision, ghost_xp double precision, level int);
+         as x(skill_id text, total_xp double precision, verified_xp double precision, ghost_xp double precision, level int,
+              level_floor_xp double precision, next_level_xp double precision);
 
-  insert into public.character (user_id, total_xp, task_xp_today, level, rested_pool, updated_at)
+  insert into public.character (user_id, total_xp, task_xp_today, level, rested_pool, level_floor_xp, next_level_xp, updated_at)
   values (p_user, (p_payload -> 'character' ->> 'total_xp')::double precision, (p_payload -> 'character' ->> 'task_xp_today')::double precision,
-          (p_payload -> 'character' ->> 'level')::int, (p_payload -> 'character' ->> 'rested_pool')::double precision, now())
+          (p_payload -> 'character' ->> 'level')::int, (p_payload -> 'character' ->> 'rested_pool')::double precision,
+          (p_payload -> 'character' ->> 'level_floor_xp')::double precision, (p_payload -> 'character' ->> 'next_level_xp')::double precision, now())
   on conflict (user_id) do update
     set total_xp = excluded.total_xp, task_xp_today = excluded.task_xp_today, level = excluded.level,
-        rested_pool = excluded.rested_pool, updated_at = now();
+        rested_pool = excluded.rested_pool, level_floor_xp = excluded.level_floor_xp, next_level_xp = excluded.next_level_xp,
+        updated_at = now();
 
   insert into public.attribute_snapshots (user_id, date, attr, effort, capability, raw, shown, peak, floor, reason)
   select p_user, x.date, x.attr, x.effort, x.capability, x.raw, x.shown, x.peak, x.floor, x.reason
