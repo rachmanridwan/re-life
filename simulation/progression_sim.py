@@ -1,5 +1,5 @@
 """
-MC Maxxing — progression simulation (v0.1, proposal for discussion)
+ReLife — progression simulation (v0.1, proposal for discussion)
 
 What it does
 1. Defines three player archetypes (casual / regular / hardcore) as daily activity patterns.

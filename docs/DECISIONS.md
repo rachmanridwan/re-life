@@ -1,4 +1,4 @@
-# MC Maxxing — Decisions Log & Open Questions
+# ReLife — Decisions Log & Open Questions
 
 Update this file whenever a decision is made. Newest at the bottom of each section.
 
@@ -20,7 +20,7 @@ Update this file whenever a decision is made. Newest at the bottom of each secti
 | 12 | 2026-11-24 | A class becomes **dormant** when its attribute requirement drops. |
 | 13 | 2026-11-24 | To-dos earn XP; categories decide any attribute effect. |
 | 14 | 2026-11-24 | Expense auto-logging wanted (email and bank-app notifications where the platform allows). |
-| 15 | 2026-11-24 | Working name: **MC Maxxing**. |
+| 15 | 2026-11-24 | Working name: MC Maxxing. *(Superseded by #28.)* |
 | 16 | 2026-11-24 | Norm tables (Cooper, ACSM, etc.) are implemented directly in the algorithm; no separate licensing step. |
 | 17 | 2026-11-24 | **iOS first, Flutter.** |
 | 18 | 2026-11-24 | Claude owns the progression simulation; pacing to be discussed later. |
@@ -33,6 +33,14 @@ Update this file whenever a decision is made. Newest at the bottom of each secti
 | 25 | 2026-11-26 | Tutorial is **Prologue + Training** (6 chapters, ~10 min, any order), finishable in one sitting; replaces Placement Week. Real-time proofs become optional First Quests. Training is skippable. Push-up Trial stays in Training. |
 | 26 | 2026-11-26 | Face scan for character creation (v2): **stylized likeness** (style B). Hard rule: scan processed and deleted on device, only slider values saved. Body comes from stats only. |
 | 27 | 2026-11-26 | Avatar art direction: **3D anime / video-game style, cel-shaded with outlines** (not cartoonish, not photoreal). Procedural WebGL prototype on the canvas sets the look and the slider contract; final art by a 3D artist. |
+| 28 | 2026-11-27 | The product is named **ReLife** (no longer MC Maxxing). Display name, repo and docs all use ReLife. Bundle ID `id.co.jexa.relife` unchanged. |
+| 29 | 2026-11-27 | **[ASSUMPTION] iOS flavors** are plain Xcode build configurations (`Debug/Profile/Release` × `dev/prod`) with schemes `dev` and `prod`, set up by script; no flavor package. Dev = `id.co.jexa.relife.dev`, "ReLife Dev"; prod = `id.co.jexa.relife`, "ReLife". Minimum iOS 15.0 (Podfile and Xcode project). Use `--flavor dev` / `--flavor prod`. |
+| 30 | 2026-11-27 | **[ASSUMPTION] Local DB engine.** drift on `sqlite3` ^3 with the build hook set to `source: sqlcipher` (pubspec `hooks.user_defines`), so one engine opens the plain app DB and the encrypted Treasury DB. Treasury will be a **separate database file** with its own key (M8). `drift_flutter` is not used (it pulls the end-of-life `*_flutter_libs`). drift is pinned `<2.35` because 2.35 needs `meta ^1.18`, newer than the Flutter SDK's. Verified on the macOS host: a test asserts `PRAGMA cipher_version` is non-empty. [VERIFY on a physical iPhone and on the Linux CI host (OpenSSL) in M8] |
+| 31 | 2026-11-27 | **[ASSUMPTION] Fonts** are bundled as variable TTFs (Inter, Space Grotesk, JetBrains Mono; OFL licenses in `app/assets/fonts/`); weights are set with `FontVariation('wght')`. Works offline. |
+| 32 | 2026-11-27 | **[ASSUMPTION] App secrets.** The app receives only `SUPABASE_URL` and `SUPABASE_ANON_KEY`, via `--dart-define-from-file=env/<flavor>.json` (git-ignored). The root `.env` is never bundled. |
+| 33 | 2026-11-27 | **[ASSUMPTION] Local Supabase** runs on ports 544xx (defaults +100) so it can coexist with other local Supabase projects. `supabase/seed.sql` is generated from `config/rules/*.json` by `tool/gen_seed.py`; CI fails if it is stale. |
+| 34 | 2026-11-27 | **[ASSUMPTION] CI** is GitHub Actions on Ubuntu (format, analyze, test, generated-code and seed checks, `supabase db reset` + `supabase test db`). No macOS runner yet; **owner to decide** (billed per minute on private repos). |
+| 35 | 2026-11-27 | **[ASSUMPTION] State management:** flutter_riverpod 3.x (^3.3.2; resolves under the SDK's pinned `meta`), go_router 17. |
 
 ## 2. Open questions
 

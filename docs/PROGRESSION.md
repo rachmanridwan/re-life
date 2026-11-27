@@ -1,4 +1,4 @@
-# MC Maxxing — Progression & Balancing
+# ReLife — Progression & Balancing
 
 Version 0.2 · 24 Nov 2026 · Status: **simulation v0.2 — level pacing agreed (max level ≈ 1 year), details to tune**
 Source of truth for numbers: `simulation/progression_sim.py` → `simulation/results/summary.md`.
