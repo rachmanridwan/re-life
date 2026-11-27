@@ -39,6 +39,15 @@ abstract final class ReColors {
   static const darkBase = Color(0xFF111113);
   static const darkRaised = Color(0xFF1C1C22);
   static const darkHigh = Color(0xFF26262E);
+  static const darkInfo = Color(0xFF1A1A24);
+  static const darkBorder = Color(0xFF3F3F46);
+  static const darkBorderSoft = Color(0xFF2A2A31);
+  static const darkBorderActive = Color(0xFF3B3B66);
+  static const darkText = Color(0xFFF5F5F2);
+  static const darkMuted = Color(0xFFA1A1AA);
+  static const darkBody = Color(0xFFD4D4D8);
+  static const darkIcon = Color(0xFFC7CBFF);
+  static const bodyOnLight = Color(0xFF3F3F46);
 }
 
 abstract final class ReRadius {

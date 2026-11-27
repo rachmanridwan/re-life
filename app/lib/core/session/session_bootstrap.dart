@@ -1,0 +1,53 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../auth/auth_providers.dart';
+import '../backend/backend.dart';
+import '../legal/consent_repository.dart';
+import '../providers.dart';
+
+/// Creates the profile row (with the device time zone, which defines the user's "day" for caps
+/// and holds) when a session starts, and records the terms/privacy consent the user just gave.
+Future<void> bootstrapSession(
+  SupabaseClient client, {
+  required bool recordConsent,
+  required ConsentRepository consents,
+}) async {
+  final uid = client.auth.currentUser?.id;
+  if (uid == null) return;
+  String tz;
+  try {
+    tz = (await FlutterTimezone.getLocalTimezone()).identifier;
+  } catch (_) {
+    tz = 'UTC';
+  }
+  final existing = await client
+      .from('profiles')
+      .select('id')
+      .eq('id', uid)
+      .limit(1);
+  if (existing.isEmpty) {
+    await client.from('profiles').insert({'id': uid, 'tz': tz});
+  }
+  if (recordConsent) await consents.recordCoreConsents();
+}
+
+/// Watches the session; runs [bootstrapSession] on every sign-in. Read once from the app root.
+final sessionBootstrapProvider = Provider<void>((ref) {
+  if (!ref.watch(appEnvProvider).hasSupabase) return;
+  ref.listen(signedInProvider, (prev, next) async {
+    if (next.value != true || prev?.value == true) return;
+    final pending = ref.read(coreConsentPendingProvider);
+    try {
+      await bootstrapSession(
+        ref.read(supabaseClientProvider),
+        recordConsent: pending,
+        consents: ref.read(consentRepositoryProvider),
+      );
+      if (pending) ref.read(coreConsentPendingProvider.notifier).set(false);
+    } catch (_) {
+      // Retried on the next sign-in; the pending flag stays set so consent is not lost.
+    }
+  }, fireImmediately: true);
+});

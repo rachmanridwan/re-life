@@ -27,6 +27,10 @@ Each milestone ends with a demo build on TestFlight (from M3 on). A milestone is
 
 **Accept:** a test account with Apple Watch data imports history; manual-entry samples land as tier C; duplicate workouts from two sources are merged; events visible in an admin query.
 
+**Status (2026-11-27): in progress.**
+- Done, verified locally: schema + RLS (pgTAP), ingestion engine (26 node tests: tiers, normalization, dedupe, holds), `ingest` Edge Function with an end-to-end script (`tool/e2e_ingest.py`) that checks the acceptance rules: manual entry lands as tier C, non-whitelisted source is tier C, impossible pace is held, a duplicate workout is merged, clients cannot forge events, disconnecting deletes the source's events. App: email auth, Apple/Google (browser OAuth), consent, Welcome / Sign up / Log in / Equip gear / Import screens, HealthKit reader, chunked resumable history import and incremental sync, denied/empty-permission help. 48 app tests.
+- Not done: GitHub + WakaTime (+ Strava) connectors (need OAuth client IDs), native HealthKit background delivery, native VO2max / workout heart-rate read, Apple/Google provider setup in Supabase, any run on a physical iPhone with real Watch data. The "test account with Apple Watch data imports history" criterion therefore remains unverified.
+
 ## M2 — Rules engine + progression (L)
 - TypeScript engine: XP formula, soft cap, skill/character curves, attribute formulas (measured + earned + WIL), decline (grace, max drop, floor), Inn, Rested XP, task XP cap.
 - Versioned rules; full recompute from ledger when version changes.

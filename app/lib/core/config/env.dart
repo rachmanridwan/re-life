@@ -25,6 +25,11 @@ class AppEnv {
 
   bool get isDev => flavor == 'dev';
 
+  /// URL scheme for OAuth redirects (Apple/Google sign-in). Same as the bundle id of the flavor;
+  /// it must also be registered in Info.plist and in Supabase Auth's redirect allow-list.
+  String get authRedirectUrl =>
+      '${isDev ? 'id.co.jexa.relife.dev' : 'id.co.jexa.relife'}://login-callback';
+
   bool get hasSupabase => _real(supabaseUrl) && _real(supabaseAnonKey);
 
   static bool _real(String v) => v.isNotEmpty && !v.contains('__TODO');

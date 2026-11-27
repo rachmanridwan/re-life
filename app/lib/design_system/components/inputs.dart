@@ -16,6 +16,10 @@ class ReTextField extends StatelessWidget {
     this.obscureText = false,
     this.onChanged,
     this.inputFormatters,
+    this.suffix,
+    this.textInputAction,
+    this.autofillHints,
+    this.errorText,
   });
 
   final String label;
@@ -27,6 +31,12 @@ class ReTextField extends StatelessWidget {
   final ValueChanged<String>? onChanged;
   final List<TextInputFormatter>? inputFormatters;
 
+  /// Trailing widget, e.g. a 40 px show/hide-password button.
+  final Widget? suffix;
+  final TextInputAction? textInputAction;
+  final Iterable<String>? autofillHints;
+  final String? errorText;
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -36,7 +46,7 @@ class ReTextField extends StatelessWidget {
         const SizedBox(height: 6),
         Container(
           constraints: const BoxConstraints(minHeight: 50),
-          padding: const EdgeInsets.symmetric(horizontal: 14),
+          padding: EdgeInsets.only(left: 14, right: suffix == null ? 14 : 6),
           decoration: BoxDecoration(
             color: ReColors.surface,
             borderRadius: BorderRadius.circular(ReRadius.tile),
@@ -55,6 +65,8 @@ class ReTextField extends StatelessWidget {
                   obscureText: obscureText,
                   onChanged: onChanged,
                   inputFormatters: inputFormatters,
+                  textInputAction: textInputAction,
+                  autofillHints: autofillHints,
                   cursorColor: ReColors.ink,
                   style: ReText.ui(15),
                   decoration: InputDecoration(
@@ -66,9 +78,14 @@ class ReTextField extends StatelessWidget {
                   ),
                 ),
               ),
+              ?suffix,
             ],
           ),
         ),
+        if (errorText != null) ...[
+          const SizedBox(height: 6),
+          Text(errorText!, style: ReText.ui(12, color: ReColors.warningText)),
+        ],
       ],
     );
   }
