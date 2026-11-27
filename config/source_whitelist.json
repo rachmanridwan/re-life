@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "_note": "HealthKit source bundle IDs allowed as tier S (GAME_DESIGN §3). Anything else is tier C until added here. A sample the user typed in (wasUserEntered) is always tier C, whatever its source. [VERIFY every bundle ID on a real device before launch]",
+  "prefixes": [
+    "com.apple.health."
+  ],
+  "bundle_ids": [
+    "com.garmin.connect.mobile",
+    "com.fitbit.FitbitMobile",
+    "com.ouraring.oura",
+    "com.whoop.iphone",
+    "fi.polar.polarflow",
+    "com.strava.stravaride",
+    "com.nike.nikeplus-gps",
+    "com.withings.wiScaleNG"
+  ]
+}
