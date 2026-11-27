@@ -93,6 +93,9 @@ class FakeAuth implements AuthRepository {
   AuthFailure? failure;
   final _ctrl = StreamController<bool>.broadcast();
 
+  /// Pushes a session change (true = signed in).
+  void emit(bool signedIn) => _ctrl.add(signedIn);
+
   @override
   Stream<bool> get signedIn => _ctrl.stream;
   @override

@@ -22,6 +22,7 @@ void main() {
     reader: r,
     backend: b,
     db: db,
+    userId: 'u1',
     now: () => now,
     config: config ?? const HealthSyncConfig(),
   );
@@ -147,7 +148,7 @@ void main() {
     'incremental sync re-reads only the overlap before the cursor',
     () async {
       await db.setMeta(
-        HealthSyncService.cursorKey,
+        HealthSyncService.cursorKeyFor('u1'),
         DateTime(2026, 11, 27, 9).toUtc().toIso8601String(),
       );
       final reader = FakeReader((_, _) => const []);

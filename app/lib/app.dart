@@ -10,7 +10,12 @@ import 'features/auth/login_screen.dart';
 import 'features/auth/sign_up_screen.dart';
 import 'features/auth/welcome_screen.dart';
 import 'features/gallery/gallery_screen.dart';
-import 'features/home/home_screen.dart';
+import 'features/breakdown/breakdown_screen.dart';
+import 'features/log/log_screen.dart';
+import 'features/settings/settings_screen.dart';
+import 'features/shell/app_shell.dart';
+import 'features/skill/skill_detail_screen.dart';
+import 'features/status/status_screen.dart';
 import 'features/prologue/equip_gear_screen.dart';
 import 'features/prologue/import_history_screen.dart';
 
@@ -39,7 +44,66 @@ GoRouter buildRouter({
     return null;
   },
   routes: [
-    GoRoute(path: '/', builder: (_, _) => const HomeScreen()),
+    StatefulShellRoute.indexedStack(
+      builder: (_, _, shell) => AppShell(shell: shell),
+      branches: [
+        StatefulShellBranch(
+          routes: [GoRoute(path: '/', builder: (_, _) => const StatusScreen())],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/log',
+              builder: (_, state) {
+                final raw = state.uri.queryParameters['skills'];
+                return LogScreen(
+                  skills: raw == null || raw.isEmpty
+                      ? null
+                      : raw.split(',').toSet(),
+                );
+              },
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/quests',
+              builder: (_, _) => const ComingSoonScreen(
+                title: 'Quests',
+                icon: ReIconId.quests,
+                body:
+                    'Daily and weekly quests, habits and to-dos arrive in the next milestone.',
+              ),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/treasury',
+              builder: (_, _) => const ComingSoonScreen(
+                title: 'Treasury',
+                icon: ReIconId.treasury,
+                body:
+                    'Your private money tracker arrives in a later milestone. It never leaves your phone.',
+              ),
+            ),
+          ],
+        ),
+      ],
+    ),
+    GoRoute(
+      path: '/attribute/:code',
+      builder: (_, state) =>
+          BreakdownScreen(code: state.pathParameters['code']!),
+    ),
+    GoRoute(
+      path: '/skill/:id',
+      builder: (_, state) =>
+          SkillDetailScreen(skillId: state.pathParameters['id']!),
+    ),
+    GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
     GoRoute(path: '/welcome', builder: (_, _) => const WelcomeScreen()),
     GoRoute(path: '/signup', builder: (_, _) => const SignUpScreen()),
     GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),

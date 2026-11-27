@@ -1,0 +1,373 @@
+import 'dart:convert';
+
+import 'package:drift/drift.dart';
+
+import '../db/app_database.dart';
+import 'level_up.dart';
+import 'projection_models.dart';
+import 'projection_remote.dart';
+
+/// Reads and writes the on-device copy of the server projection.
+///
+/// - [read] only touches the local database: the first paint never waits for the network.
+/// - [refresh] fetches everything, then replaces the cache in ONE transaction, stamped with the
+///   server's `projected_at`, so a screen never shows a mix of two projections.
+/// - If the signed-in user is not the cache owner, the old cache is wiped first.
+class ProjectionRepository {
+  ProjectionRepository({
+    required AppDatabase db,
+    required ProjectionRemote remote,
+    DateTime Function()? now,
+  }) : _db = db,
+       _remote = remote,
+       _now = now ?? DateTime.now;
+
+  final AppDatabase _db;
+  final ProjectionRemote _remote;
+  final DateTime Function() _now;
+
+  Future<CacheStateData?> _state() => (_db.select(
+    _db.cacheState,
+  )..where((t) => t.id.equals(1))).getSingleOrNull();
+
+  /// Last cached projection, or null if nothing was ever synced (for [userId], when given).
+  Future<ProjectionData?> read({String? userId}) async {
+    final state = await _state();
+    if (state == null || (userId != null && state.ownerUserId != userId)) {
+      return null;
+    }
+
+    final character = await _db.select(_db.cachedCharacter).getSingleOrNull();
+    final skills = await _db.select(_db.cachedUserSkills).get();
+    final catalog = await _db.select(_db.cachedSkillCatalog).get();
+    final snaps =
+        await (_db.select(_db.cachedSnapshots)..orderBy([
+              (t) => OrderingTerm.asc(t.date),
+              (t) => OrderingTerm.asc(t.attr),
+            ]))
+            .get();
+    final signals = await (_db.select(
+      _db.cachedSignals,
+    )..orderBy([(t) => OrderingTerm.asc(t.measuredAt)])).get();
+    final sources = await _db.select(_db.cachedSources).get();
+    final events = await (_db.select(
+      _db.cachedEvents,
+    )..orderBy([(t) => OrderingTerm.asc(t.startAt)])).get();
+    final ledger = await _db.select(_db.cachedLedger).get();
+
+    return ProjectionData(
+      ownerUserId: state.ownerUserId,
+      displayName: state.displayName,
+      projectedAt: state.projectedAt == null
+          ? null
+          : DateTime.parse(state.projectedAt!),
+      syncedAt: DateTime.parse(state.syncedAt),
+      rules: state.rulesJson == null ? const {} : decodeMap(state.rulesJson!),
+      character: character == null
+          ? null
+          : CharacterState(
+              totalXp: character.totalXp,
+              level: character.level,
+              floorXp: character.levelFloorXp,
+              nextXp: character.nextLevelXp,
+              restedPool: character.restedPool,
+              taskXpToday: character.taskXpToday,
+            ),
+      skills: {
+        for (final s in skills)
+          s.skillId: SkillState(
+            skillId: s.skillId,
+            totalXp: s.totalXp,
+            verifiedXp: s.verifiedXp,
+            ghostXp: s.ghostXp,
+            level: s.level,
+            floorXp: s.levelFloorXp,
+            nextXp: s.nextLevelXp,
+          ),
+      },
+      catalog: {
+        for (final c in catalog) c.id: SkillInfo(c.id, c.name, c.family),
+      },
+      snapshots: [
+        for (final s in snaps)
+          AttrSnapshot(
+            date: s.date,
+            attr: s.attr,
+            effort: s.effort,
+            capability: s.capability,
+            raw: s.raw,
+            shown: s.shown,
+            peak: s.peak,
+            floor: s.floor,
+            reason: decodeMap(s.reasonJson),
+          ),
+      ],
+      signals: [
+        for (final s in signals)
+          SignalInfo(
+            id: s.id,
+            attr: s.attr,
+            kind: s.kind,
+            value: s.value,
+            percentile: s.percentile,
+            measuredAt: DateTime.parse(s.measuredAt),
+          ),
+      ],
+      sources: [
+        for (final s in sources)
+          SourceInfo(
+            id: s.id,
+            kind: s.kind,
+            status: s.status,
+            lastSyncAt: s.lastSyncAt == null
+                ? null
+                : DateTime.parse(s.lastSyncAt!),
+          ),
+      ],
+      events: [
+        for (final e in events)
+          EventRecord(
+            id: e.id,
+            kind: e.kind,
+            activity: e.activity,
+            start: DateTime.parse(e.startAt),
+            end: DateTime.parse(e.endAt),
+            quantity: decodeMap(e.quantityJson),
+            tier: e.tier,
+            holdReason: e.holdReason,
+            merged: e.merged,
+            proofRef: e.proofRef,
+            sourceKind: e.sourceKind,
+          ),
+      ],
+      ledger: [
+        for (final l in ledger)
+          LedgerEntry(
+            eventId: l.eventId,
+            skillId: l.skillId,
+            day: l.day,
+            effXp: l.effXp,
+            awardedXp: l.awardedXp,
+            ghostXp: l.ghostXp,
+          ),
+      ],
+    );
+  }
+
+  /// The level-up waiting to be shown, if any.
+  Future<LevelUp?> pendingLevelUp() async {
+    final s = await _state();
+    return s?.pendingLevelUpJson == null
+        ? null
+        : LevelUp.fromJsonString(s!.pendingLevelUpJson!);
+  }
+
+  Future<void> acknowledgeLevelUp() async {
+    final s = await _state();
+    if (s == null || s.pendingLevelUpJson == null) {
+      return;
+    }
+    final pending = LevelUp.fromJsonString(s.pendingLevelUpJson!);
+    await (_db.update(_db.cacheState)..where((t) => t.id.equals(1))).write(
+      CacheStateCompanion(
+        acknowledgedLevel: Value(pending.to),
+        pendingLevelUpJson: const Value(null),
+      ),
+    );
+  }
+
+  /// Pulls the projection and swaps the cache. Throws if the network read fails; the old cache stays.
+  Future<ProjectionData> refresh() async {
+    final remote = await _remote.fetch();
+    final old = await _state();
+    final sameOwner = old != null && old.ownerUserId == remote.userId;
+    final before = sameOwner ? await read() : null;
+
+    await _db.transaction(() async {
+      if (!sameOwner) {
+        await _db.wipeUserData();
+      }
+      for (final t in <TableInfo<Table, dynamic>>[
+        _db.cachedCharacter,
+        _db.cachedSkillCatalog,
+        _db.cachedUserSkills,
+        _db.cachedSnapshots,
+        _db.cachedSignals,
+        _db.cachedSources,
+        _db.cachedEvents,
+        _db.cachedLedger,
+      ]) {
+        await _db.customStatement('DELETE FROM ${t.actualTableName}');
+      }
+      await _write(remote);
+      await _db
+          .into(_db.cacheState)
+          .insertOnConflictUpdate(
+            CacheStateCompanion(
+              id: const Value(1),
+              ownerUserId: Value(remote.userId),
+              displayName: Value(remote.displayName),
+              projectedAt: Value(remote.projectedAt),
+              syncedAt: Value(_now().toUtc().toIso8601String()),
+              rulesVersion: Value(remote.rulesVersion),
+              rulesJson: Value(
+                remote.rules == null ? null : jsonEncode(remote.rules),
+              ),
+              acknowledgedLevel: Value(
+                sameOwner ? old.acknowledgedLevel : null,
+              ),
+              pendingLevelUpJson: Value(
+                sameOwner ? old.pendingLevelUpJson : null,
+              ),
+            ),
+          );
+    });
+
+    final after = (await read())!;
+    await _updateLevelUp(sameOwner ? old : null, before, after);
+    return after;
+  }
+
+  Future<void> _updateLevelUp(
+    CacheStateData? old,
+    ProjectionData? before,
+    ProjectionData after,
+  ) async {
+    final level = after.character?.level;
+    if (level == null) {
+      return;
+    }
+    final acknowledged = old?.acknowledgedLevel;
+    final row = _db.update(_db.cacheState)..where((t) => t.id.equals(1));
+    if (acknowledged == null) {
+      // First sync for this user: remember the level, celebrate nothing.
+      await row.write(CacheStateCompanion(acknowledgedLevel: Value(level)));
+      return;
+    }
+    if (level < acknowledged) {
+      // A rules change can lower a level: never celebrate, just follow it down.
+      await row.write(
+        CacheStateCompanion(
+          acknowledgedLevel: Value(level),
+          pendingLevelUpJson: const Value(null),
+        ),
+      );
+      return;
+    }
+    final up = detectLevelUp(
+      acknowledged: acknowledged,
+      before: before,
+      after: after,
+    );
+    if (up != null) {
+      await row.write(
+        CacheStateCompanion(pendingLevelUpJson: Value(up.toJsonString())),
+      );
+    }
+  }
+
+  Future<void> _write(RemoteProjection r) async {
+    final c = r.character;
+    if (c != null) {
+      await _db
+          .into(_db.cachedCharacter)
+          .insert(
+            CachedCharacterCompanion.insert(
+              id: const Value(1),
+              totalXp: _d(c['total_xp']),
+              level: c['level'] as int,
+              levelFloorXp: _d(c['level_floor_xp']),
+              nextLevelXp: Value(_dn(c['next_level_xp'])),
+              restedPool: _d(c['rested_pool']),
+              taskXpToday: _d(c['task_xp_today']),
+            ),
+          );
+    }
+    await _db.batch((b) {
+      b.insertAll(_db.cachedSkillCatalog, [
+        for (final s in r.catalog)
+          CachedSkillCatalogCompanion.insert(
+            id: s['id'] as String,
+            name: s['name'] as String,
+            family: s['family'] as String,
+          ),
+      ]);
+      b.insertAll(_db.cachedUserSkills, [
+        for (final s in r.userSkills)
+          CachedUserSkillsCompanion.insert(
+            skillId: s['skill_id'] as String,
+            totalXp: _d(s['total_xp']),
+            verifiedXp: _d(s['verified_xp']),
+            ghostXp: _d(s['ghost_xp']),
+            level: s['level'] as int,
+            levelFloorXp: _d(s['level_floor_xp']),
+            nextLevelXp: Value(_dn(s['next_level_xp'])),
+          ),
+      ]);
+      b.insertAll(_db.cachedSnapshots, [
+        for (final s in r.snapshots)
+          CachedSnapshotsCompanion.insert(
+            date: s['date'] as String,
+            attr: s['attr'] as String,
+            effort: Value(_dn(s['effort'])),
+            capability: Value(_dn(s['capability'])),
+            raw: _d(s['raw']),
+            shown: _d(s['shown']),
+            peak: _d(s['peak']),
+            floor: Value(_dn(s['floor'])),
+            reasonJson: jsonEncode(s['reason']),
+          ),
+      ]);
+      b.insertAll(_db.cachedSignals, [
+        for (final s in r.signals)
+          CachedSignalsCompanion.insert(
+            id: s['id'] as String,
+            attr: s['attr'] as String,
+            kind: s['kind'] as String,
+            value: _d(s['value']),
+            percentile: _d(s['percentile']),
+            measuredAt: s['measured_at'] as String,
+          ),
+      ]);
+      b.insertAll(_db.cachedSources, [
+        for (final s in r.sources)
+          CachedSourcesCompanion.insert(
+            id: s['id'] as String,
+            kind: s['kind'] as String,
+            status: s['status'] as String,
+            lastSyncAt: Value(s['last_sync_at'] as String?),
+          ),
+      ]);
+      b.insertAll(_db.cachedEvents, [
+        for (final e in r.events)
+          CachedEventsCompanion.insert(
+            id: e['id'] as String,
+            kind: e['kind'] as String,
+            activity: Value(e['activity'] as String?),
+            startAt: e['start_at'] as String,
+            endAt: e['end_at'] as String,
+            quantityJson: jsonEncode(e['quantity'] ?? const {}),
+            tier: e['tier'] as String,
+            holdReason: Value(e['hold_reason'] as String?),
+            merged: e['event_links'] != null,
+            proofRef: Value(e['proof_ref'] as String?),
+            sourceKind: Value((e['sources'] as Map?)?['kind'] as String?),
+          ),
+      ]);
+      b.insertAll(_db.cachedLedger, [
+        for (final l in r.ledger)
+          CachedLedgerCompanion.insert(
+            eventId: Value(l['event_id'] as String?),
+            skillId: l['skill_id'] as String,
+            day: l['day'] as String,
+            effXp: _d(l['eff_xp']),
+            awardedXp: _d(l['awarded_xp']),
+            ghostXp: _d(l['ghost_xp']),
+          ),
+      ]);
+    });
+  }
+
+  static double _d(Object? v) => (v as num).toDouble();
+  static double? _dn(Object? v) => (v as num?)?.toDouble();
+}

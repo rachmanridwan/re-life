@@ -1,0 +1,72 @@
+// Writes app/test/fixtures/projection_sample.json: a projection computed by the REAL engine, shaped
+// like the rows the app reads from Supabase. Run: node tool/gen_app_fixture.mjs
+import { readFileSync, writeFileSync } from 'node:fs';
+
+const root = new URL('../', import.meta.url);
+const read = (p) => JSON.parse(readFileSync(new URL(p, root), 'utf8'));
+const { project, dayNumber, dayString } = await import(new URL('supabase/functions/_shared/engine/project.ts', root));
+const { ingest } = await import(new URL('supabase/functions/_shared/engine/ingest.ts', root));
+const { normalizeHealthKit } = await import(new URL('supabase/functions/_shared/engine/normalize.ts', root));
+
+const rules = read('config/rules/v1.json');
+const cfg = { rules, whitelist: read('config/source_whitelist.json'), workoutMap: read('config/workout_map.json') };
+const skills = read('config/skills.json').skills;
+const TZ = 'Asia/Jakarta';
+const TODAY = '2026-11-26';
+const WATCH = 'com.apple.health.5F2C3D1A-0000-4000-8000-000000000001';
+
+// ---- raw HealthKit points: 45 days of a plausible life --------------------------------------------------
+const pts = [];
+const at = (dayOffset, hour, minute = 0) => new Date(Date.UTC(2026, 10, 26) + dayOffset * 86_400_000 + hour * 3_600_000 + minute * 60_000);
+const add = (uuid, type, from, mins, extra = {}) => pts.push({ uuid, type, value: null, unit: null, date_from: from.toISOString(), date_to: new Date(from.getTime() + mins * 60_000).toISOString(), source_id: WATCH, recording_method: 'automatic', ...extra });
+for (let d = -45; d <= -1; d++) {
+  if (d % 2 === 0) add(`run${d}`, 'WORKOUT', at(d, 23, 10), 40, { workout: { type: 'RUNNING', distance_m: 7000 } }); // 06:10 Jakarta
+  if (d % 3 === 0) add(`lift${d}`, 'WORKOUT', at(d, 10), 50, { workout: { type: 'TRADITIONAL_STRENGTH_TRAINING' } });
+  add(`steps${d}`, 'STEPS', at(d - 1, 17), 24 * 60, { value: 6000 + ((d * 37) % 4000), source_id: 'com.apple.health.aggregate' });
+  // a night in five stage segments, 22:50 - 06:00 Jakarta
+  let t = at(d - 1, 15, 50);
+  for (let s = 0; s < 5; s++) { add(`sleep${d}-${s}`, 'SLEEP_ASLEEP', t, 80 + (s % 2) * 10); t = new Date(t.getTime() + (90 + (s % 2) * 10) * 60_000); }
+}
+// a typed (self-reported) badminton game, a typed duplicate of a run, an impossible run and a proof upgrade candidate
+add('typed-badminton', 'WORKOUT', at(-2, 11), 60, { recording_method: 'manual', workout: { type: 'BADMINTON' } });
+add('typed-run-dup', 'WORKOUT', at(-2, 23, 20), 30, { recording_method: 'manual', workout: { type: 'RUNNING', distance_m: 5000 } });
+add('fast-run', 'WORKOUT', at(-5, 8), 10, { workout: { type: 'RUNNING', distance_m: 9000 } });
+add('typed-yoga', 'WORKOUT', at(-1, 9), 45, { recording_method: 'manual', workout: { type: 'YOGA' } });
+
+const raw = pts.map((p) => normalizeHealthKit(p, cfg)).filter(Boolean);
+const r = ingest(raw, [], cfg, TZ);
+
+const id = (n) => `e0000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+const events = r.events.map((e, i) => ({ ...e, id: id(i + 1) }));
+const idOf = new Map(events.map((e) => [e.ref, e.id]));
+const merged = new Map(r.links.map((l) => [idOf.get(l.event), idOf.get(l.merged_into)]));
+const proofEvent = events.find((e) => e.external_id === 'typed-yoga');
+proofEvent.tier = 'B';
+proofEvent.proof_ref = 'https://www.strava.com/activities/123';
+
+const signals = [{ id: 'a0000000-0000-4000-8000-000000000001', attr: 'AGI', kind: 'vo2max', value: 44.1, percentile: 55, measured_at: '2026-11-10T02:00:00Z' }];
+const engineEvents = events.map((e) => ({ id: e.id, kind: e.kind, activity: e.activity, start_at: e.start_at, end_at: e.end_at, quantity: e.quantity, tier: e.tier, hold_reason: e.hold_reason, merged: merged.has(e.id) }));
+const p = project({ tz: TZ, today: TODAY, birthYear: 1996, events: engineEvents, signals, tasks: [], innStays: [], prologueCompletedAt: null, restedGrants: [], habitChecks: [], credentials: [], hasWearable: true }, rules);
+
+const sinceSnap = dayString(dayNumber(TODAY) - 35);
+const out = {
+  user_id: 'u-sample',
+  display_name: 'Rachman',
+  projected_at: '2026-11-26T09:00:00Z',
+  rules_version: 1,
+  rules,
+  character: { ...p.character },
+  catalog: skills.map(({ id, name, family }) => ({ id, name, family })),
+  user_skills: p.skills,
+  attribute_snapshots: p.snapshots.filter((s) => s.date >= sinceSnap),
+  capability_signals: signals,
+  sources: [{ id: 's0000000-0000-4000-8000-000000000001', kind: 'healthkit', status: 'connected', last_sync_at: '2026-11-26T08:55:00Z' }],
+  events: events.map((e) => ({
+    id: e.id, kind: e.kind, activity: e.activity, start_at: e.start_at, end_at: e.end_at, quantity: e.quantity, tier: e.tier, hold_reason: e.hold_reason,
+    proof_ref: e.proof_ref ?? null, sources: { kind: 'healthkit' }, event_links: merged.has(e.id) ? { merged_into_event_id: merged.get(e.id) } : null,
+  })),
+  xp_ledger: p.ledger.map((l) => ({ event_id: l.event_id, skill_id: l.skill_id, day: l.day, eff_xp: l.eff_xp, awarded_xp: l.awarded_xp, ghost_xp: l.ghost_xp })),
+};
+writeFileSync(new URL('app/test/fixtures/projection_sample.json', root), JSON.stringify(out));
+console.log(`events ${out.events.length}, ledger ${out.xp_ledger.length}, snapshots ${out.attribute_snapshots.length}, char level ${p.character.level}`);
+console.log(Object.fromEntries(p.snapshots.filter((s) => s.date === TODAY).map((s) => [s.attr, `${s.shown.toFixed(1)} (${s.reason.kind})`])));

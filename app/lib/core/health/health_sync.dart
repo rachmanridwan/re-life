@@ -37,14 +37,20 @@ class HealthSyncService {
     required HealthReader reader,
     required HealthBackend backend,
     required AppDatabase db,
+    required String userId,
     DateTime Function()? now,
     this.config = const HealthSyncConfig(),
   }) : _reader = reader,
        _backend = backend,
        _db = db,
+       _userId = userId,
        _now = now ?? DateTime.now;
 
-  static const cursorKey = 'healthkit.synced_to';
+  /// Namespaced by user: a second account on the same phone must not inherit the first one's cursor.
+  static String cursorKeyFor(String userId) => 'healthkit.synced_to:$userId';
+
+  final String _userId;
+  String get cursorKey => cursorKeyFor(_userId);
 
   final HealthReader _reader;
   final HealthBackend _backend;

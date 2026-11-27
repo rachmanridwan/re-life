@@ -10,8 +10,10 @@ import 'package:relife/design_system/design_system.dart';
 import 'package:relife/features/auth/login_screen.dart';
 import 'package:relife/features/auth/sign_up_screen.dart';
 import 'package:relife/features/auth/welcome_screen.dart';
+import 'package:relife/features/status/status_screen.dart';
 
 import '../support/fakes.dart';
+import '../support/fonts.dart';
 
 Future<ProviderContainer> pumpScreen(
   WidgetTester tester,
@@ -241,6 +243,7 @@ void main() {
     );
 
     Future<void> open(WidgetTester tester, GoRouter router) async {
+      await loadAppFonts();
       tester.view.physicalSize = const Size(390 * 3, 844 * 3);
       tester.view.devicePixelRatio = 3;
       addTearDown(tester.view.reset);
@@ -276,10 +279,8 @@ void main() {
       r.go('/login');
       await tester.pumpAndSettle();
       expect(find.byType(LoginScreen), findsNothing);
-      expect(
-        find.text('Your status window arrives in the next milestone.'),
-        findsOneWidget,
-      );
+      expect(find.byType(StatusScreen), findsOneWidget);
+      expect(find.byType(ReTabBar), findsOneWidget);
     });
 
     testWidgets(

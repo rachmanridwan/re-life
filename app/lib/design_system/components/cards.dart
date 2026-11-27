@@ -44,6 +44,9 @@ class AttributeTile extends StatelessWidget {
     required this.value,
     required this.kind,
     this.width = 110,
+    this.note,
+    this.noteIsWarning = false,
+    this.onTap,
   });
 
   final ReIconId icon;
@@ -52,40 +55,58 @@ class AttributeTile extends StatelessWidget {
   final AttributeKind kind;
   final double width;
 
+  /// Replaces the "Measured" / "Earned" caption (e.g. "Unrated", "At risk").
+  final String? note;
+  final bool noteIsWarning;
+  final VoidCallback? onTap;
+
   @override
   Widget build(BuildContext context) {
     final measured = kind == AttributeKind.measured;
     final bg = measured ? ReColors.accentTintSoft : ReColors.earnedTint;
     final fg = measured ? ReColors.accentText : ReColors.earnedText;
+    final caption = note ?? (measured ? 'Measured' : 'Earned');
     return Semantics(
       container: true,
-      label: '$code ${value ?? 'unrated'}, ${measured ? 'measured' : 'earned'}',
+      button: onTap != null,
+      onTap: onTap,
+      label: '$code ${value ?? 'unrated'}, $caption',
       excludeSemantics: true,
-      child: Container(
-        width: width,
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          color: bg,
+      child: Material(
+        color: bg,
+        borderRadius: BorderRadius.circular(ReRadius.tile),
+        child: InkWell(
           borderRadius: BorderRadius.circular(ReRadius.tile),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+          onTap: onTap,
+          child: Container(
+            width: width,
+            padding: const EdgeInsets.all(10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ReIcon(icon, size: 16, color: fg),
-                const SizedBox(width: 6),
-                Text(code, style: ReText.ui(12, weight: 600, color: fg)),
+                Row(
+                  children: [
+                    ReIcon(icon, size: 16, color: fg),
+                    const SizedBox(width: 6),
+                    Text(code, style: ReText.ui(12, weight: 600, color: fg)),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(value?.toString() ?? '—', style: ReText.mono(22)),
+                const SizedBox(height: 6),
+                Text(
+                  caption,
+                  style: ReText.ui(
+                    10,
+                    weight: noteIsWarning ? 600 : 400,
+                    color: noteIsWarning
+                        ? ReColors.warningText
+                        : ReColors.muted,
+                  ),
+                ),
               ],
             ),
-            const SizedBox(height: 6),
-            Text(value?.toString() ?? '—', style: ReText.mono(22)),
-            const SizedBox(height: 6),
-            Text(
-              measured ? 'Measured' : 'Earned',
-              style: ReText.ui(10, color: ReColors.muted),
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -102,6 +123,7 @@ class SkillTile extends StatelessWidget {
     required this.verified,
     this.ghost,
     this.width = 110,
+    this.onTap,
   });
 
   final ReIconId icon;
@@ -110,35 +132,51 @@ class SkillTile extends StatelessWidget {
   final double verified;
   final double? ghost;
   final double width;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
       container: true,
+      button: onTap != null,
+      onTap: onTap,
       label: '$name level $level',
       excludeSemantics: true,
-      child: Container(
-        width: width,
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(ReRadius.tile),
-          border: Border.all(color: ReColors.track),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                ReIcon(icon, size: 18),
-                Text('$level', style: ReText.mono(18)),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Text(name, style: ReText.ui(12, color: ReColors.muted)),
-            const SizedBox(height: 6),
-            ReSkillBar(verified: verified, ghost: ghost ?? verified, height: 4),
-          ],
+      child: InkWell(
+        borderRadius: BorderRadius.circular(ReRadius.tile),
+        onTap: onTap,
+        child: Container(
+          width: width,
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(ReRadius.tile),
+            border: Border.all(color: ReColors.track),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  ReIcon(icon, size: 18),
+                  Text('$level', style: ReText.mono(18)),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(
+                name,
+                style: ReText.ui(12, color: ReColors.muted),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: 6),
+              ReSkillBar(
+                verified: verified,
+                ghost: ghost ?? verified,
+                height: 4,
+              ),
+            ],
+          ),
         ),
       ),
     );

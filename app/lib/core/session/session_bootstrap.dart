@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../auth/auth_providers.dart';
 import '../backend/backend.dart';
+import '../cache/projection_providers.dart';
 import '../legal/consent_repository.dart';
 import '../providers.dart';
 
@@ -37,6 +38,13 @@ Future<void> bootstrapSession(
 final sessionBootstrapProvider = Provider<void>((ref) {
   if (!ref.watch(appEnvProvider).hasSupabase) return;
   ref.listen(signedInProvider, (prev, next) async {
+    if (prev?.value == true && next.value == false) {
+      // Signed out: health-derived rows must not stay on the phone, and a second account must start clean.
+      await ref.read(appDatabaseProvider).wipeUserData();
+      ref.invalidate(projectionProvider);
+      ref.invalidate(pendingLevelUpProvider);
+      return;
+    }
     if (next.value != true || prev?.value == true) return;
     final pending = ref.read(coreConsentPendingProvider);
     try {

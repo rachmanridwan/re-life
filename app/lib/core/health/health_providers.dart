@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../auth/auth_providers.dart';
 import '../backend/backend.dart';
 import '../providers.dart';
 import 'health_backend.dart';
@@ -19,6 +20,7 @@ final healthSyncProvider = Provider<HealthSyncService>(
     reader: ref.watch(healthReaderProvider),
     backend: ref.watch(healthBackendProvider),
     db: ref.watch(appDatabaseProvider),
+    userId: ref.watch(authRepositoryProvider).userId!,
   ),
 );
 
