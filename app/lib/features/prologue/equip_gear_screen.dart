@@ -9,6 +9,9 @@ import 'prologue_widgets.dart';
 
 enum _GearState { idle, connecting, equipped, failed }
 
+/// TODO(owner): GitHub, WakaTime and Strava rows are placeholders until their OAuth connectors
+/// exist (ROADMAP M1 "Deferred to owner").
+///
 /// Prologue step 2: connect sources. Only Apple Health works in M1; the platform connectors
 /// (GitHub, WakaTime, Strava) need OAuth credentials and arrive later in M1.
 class EquipGearScreen extends ConsumerStatefulWidget {

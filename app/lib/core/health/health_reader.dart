@@ -11,6 +11,9 @@ abstract class HealthReader {
   Future<List<HkPoint>> read(DateTime from, DateTime to);
 }
 
+/// TODO(owner): native Swift channel for HealthKit background delivery, VO2max and workout
+/// average heart rate (the `health` package has none of them). See ROADMAP M1 "Deferred to owner".
+///
 /// Types we read (PRD §5.1 / TECH_SPEC §5.1). Raw heart-rate samples are not read in M1: they are
 /// numerous and only needed for intensity (M2). VO2max is not exposed by the `health` package.
 const _pointTypes = <HealthDataType>[
