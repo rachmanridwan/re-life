@@ -813,5 +813,9 @@
     "bill_grace_days": 0,
     "min_rated_components": 2,
     "verified_share": 0.8
+  },
+  "account": {
+    "_note": "Sensitive actions need a recent sign-in. Deleting the account is refused unless the person signed in within this many minutes (a stolen or left-open session cannot delete it).",
+    "delete_reauth_minutes": 10
   }
 }

@@ -9,6 +9,11 @@ abstract class AuthRepository {
   Stream<bool> get signedIn;
   String? get userId;
 
+  /// The signed-in person's email, and how they signed in ('email', 'apple', 'google'), for the screens that
+  /// ask them to confirm it is really them before something sensitive.
+  String? get email;
+  String? get provider;
+
   /// Returns true when a session was created; false when the user must confirm their email first.
   Future<bool> signUpWithEmail(String email, String password);
   Future<void> signInWithEmail(String email, String password);
@@ -43,6 +48,10 @@ class SupabaseAuthRepository implements AuthRepository {
 
   @override
   String? get userId => _auth.currentUser?.id;
+  @override
+  String? get email => _auth.currentUser?.email;
+  @override
+  String? get provider => _auth.currentUser?.appMetadata['provider'] as String?;
 
   @override
   Future<bool> signUpWithEmail(String email, String password) async {
