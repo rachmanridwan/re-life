@@ -111,6 +111,12 @@ Manual log with keypad, categories, payment methods, budgets, savings goals, das
 
 **Accept:** Treasury data unreadable from the app's DB file without the Keychain key; no transaction rows exist server-side.
 
+**Status (2026-11-29): built.**
+- Storage: a separate SQLCipher file per account, key in the Keychain. Tests prove the accept line: the file is unreadable without the key (plain open fails, wrong key fails, no plaintext or SQLite header in the bytes), and no server table, function or catalog exists for Treasury (pgTAP `treasury_not_on_server`, plus a source scan that fails if the sync, cache, auth or health code ever mentions Treasury).
+- App: the Treasury tab (spent, budget left, savings rate, Treasury score with its breakdown, budgets, goals with the emergency fund in months, bills with "mark paid", recent entries, month browsing), the keypad Add/Edit/Delete screen with categories, payment methods and a day, all entries, and screens for budgets, savings goals and recurring bills. 72 new tests. Training chapter 6 gets its expense step from the local file.
+- Not built: auto-logging (so the label stays "Self-tracked"), export and erase (M9), currency choice.
+- Owner, on a device: confirm the Keychain key survives an app restart and is not restored to another phone.
+
 ## M9 — Privacy, settings, legal (M)
 Privacy center (raw events, per-source delete, export, delete account), settings, notifications, Inn check-in, medical disclaimer, privacy policy + terms screens, App Store health/privacy declarations. Legal review of UU PDP consent and data transfer (owner arranges).
 

@@ -795,5 +795,23 @@
     "min_attr_delta": 1.0,
     "max_items": 6,
     "write_after_days": 2
+  },
+  "treasury": {
+    "_note": "Client-side only: Treasury is computed on the phone from data that never leaves it (AGENTS rule 5). The server never reads this section; it lives here so every game number stays in versioned rules.",
+    "weights": {
+      "savings_rate": 0.3,
+      "budget_adherence": 0.25,
+      "emergency_fund": 0.2,
+      "bills_on_time": 0.15,
+      "consistency": 0.1
+    },
+    "savings_rate_target": 0.2,
+    "emergency_target_months": 3,
+    "emergency_strong_months": 6,
+    "consistency_months": 3,
+    "consistency_cv_zero": 0.5,
+    "bill_grace_days": 0,
+    "min_rated_components": 2,
+    "verified_share": 0.8
   }
 }

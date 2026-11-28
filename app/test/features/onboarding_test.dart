@@ -1,3 +1,4 @@
+import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +16,8 @@ import 'package:relife/features/prologue/prologue_complete_screen.dart';
 import 'package:relife/features/prologue/prologue_widgets.dart';
 import 'package:relife/features/prologue/reveal_screen.dart';
 import 'package:relife/features/training/chapter_screens.dart';
+import 'package:relife/features/treasury/treasury_database.dart';
+import 'package:relife/features/treasury/treasury_repository.dart';
 import 'package:relife/features/training/finale_screen.dart';
 import 'package:relife/features/training/training_hub_screen.dart';
 import 'package:relife/features/status/status_screen.dart';
@@ -59,6 +62,7 @@ Future<({ProviderContainer c, FakeOnboarding svc, ProjectionData? data})> boot(
   void Function(Map<String, dynamic>)? tweak,
   bool seed = true,
   double height = 1500,
+  Future<void> Function(TreasuryRepository)? treasury,
 }) async {
   await loadAppFonts();
   tester.view.physicalSize = Size(390 * 3, height * 3);
@@ -71,8 +75,13 @@ Future<({ProviderContainer c, FakeOnboarding svc, ProjectionData? data})> boot(
   final data = seed ? await tester.runAsync(() => t.repo.refresh()) : null;
   t.remote.failWith = Exception('offline');
   final svc = FakeOnboarding();
+  final trDb = TreasuryDatabase(NativeDatabase.memory());
+  addTearDown(trDb.close);
+  final trRepo = TreasuryRepository(trDb);
+  if (treasury != null) await tester.runAsync(() => treasury(trRepo));
   final c = ProviderContainer(
     overrides: [
+      treasuryRepositoryProvider.overrideWithValue(trRepo),
       currentUserIdProvider.overrideWithValue('u-sample'),
       projectionRepositoryProvider.overrideWithValue(t.repo),
       onboardingServiceProvider.overrideWithValue(svc),
@@ -505,11 +514,29 @@ void main() {
     );
 
     testWidgets(
-      'chapter 6 offers only the to-do step now and says the rest arrives later',
+      'chapter 6: the to-do ticks from real data, the expense from this phone, the privacy centre arrives later',
       (tester) async {
         await boot(tester, '/training/6/checklist');
-        expect(find.text('1 / 1'), findsOneWidget);
-        expect(find.textContaining('expense'), findsOneWidget);
+        expect(
+          find.text('1 / 2'),
+          findsOneWidget,
+          reason: 'a to-do exists in the sample; no expense is logged',
+        );
+        expect(find.text('Log an expense'), findsWidgets);
+        expect(find.textContaining('privacy center'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'chapter 6 is complete once an expense is logged on the phone',
+      (tester) async {
+        await boot(
+          tester,
+          '/training/6/checklist',
+          treasury: (r) =>
+              r.addTransaction(kind: 'expense', amount: 15000, categoryId: 1),
+        );
+        expect(find.text('2 / 2'), findsOneWidget);
       },
     );
   });
