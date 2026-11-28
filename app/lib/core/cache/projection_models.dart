@@ -423,6 +423,8 @@ class ProjectionData {
     this.onboarding,
     this.trainingProgress = const {},
     this.cosmetics = const {},
+    this.trialResults = const [],
+    this.focusSessions = const [],
   });
 
   final String ownerUserId;
@@ -449,6 +451,30 @@ class ProjectionData {
 
   /// unlocked cosmetic ids -> kind (title, frame, badge)
   final Map<String, String> cosmetics;
+
+  /// Trial results the server accepted, newest first.
+  final List<TrialResult> trialResults;
+
+  /// Finished focus sessions, newest first.
+  final List<FocusSessionInfo> focusSessions;
+
+  /// The latest accepted result of a Trial ('pushups' | 'plank' | 'cooper'), if any.
+  TrialResult? latestTrial(String trial) {
+    for (final t in trialResults) {
+      if (t.trial == trial) return t;
+    }
+    return null;
+  }
+
+  /// Whole days until [trial] can be taken again; 0 when it can be taken now.
+  int trialCooldownDays(String trial, DateTime now) {
+    final last = latestTrial(trial);
+    if (last == null) return 0;
+    final days = rule(['trials', 'retake_cooldown_days'], 7).toInt();
+    final ready = last.takenAt.add(Duration(days: days));
+    if (!ready.isAfter(now)) return 0;
+    return (ready.difference(now).inMinutes / 1440).ceil();
+  }
 
   /// The six Training chapters from the rules, with this user's progress.
   List<ChapterInfo> get chapters => [
@@ -527,6 +553,50 @@ class ProjectionData {
     }
     return cur is num ? cur : fallback;
   }
+}
+
+class TrialResult {
+  const TrialResult({
+    required this.id,
+    required this.trial,
+    required this.value,
+    required this.durationS,
+    required this.vo2max,
+    required this.percentile,
+    required this.takenAt,
+  });
+  final String id;
+
+  /// 'pushups' | 'plank' | 'cooper'
+  final String trial;
+
+  /// Reps, seconds or metres.
+  final double value;
+  final int durationS;
+  final double? vo2max;
+  final double percentile;
+  final DateTime takenAt;
+}
+
+class FocusSessionInfo {
+  const FocusSessionInfo({
+    required this.id,
+    required this.tag,
+    required this.skillId,
+    required this.actualMin,
+    required this.startedAt,
+    required this.endedAt,
+    required this.verified,
+    required this.unverifiedReason,
+  });
+  final String id;
+  final String tag;
+  final String skillId;
+  final double actualMin;
+  final DateTime startedAt;
+  final DateTime endedAt;
+  final bool verified;
+  final String? unverifiedReason;
 }
 
 Map<String, dynamic> decodeMap(String s) =>

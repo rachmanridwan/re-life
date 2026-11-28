@@ -79,15 +79,22 @@ Welcome, sign up/log in, create character, equip gear, history import moment, st
 
 **Accept:** a new user can finish Prologue + all Training chapters in one session (~15 min); first verified XP appears in the first session; skipping Training lands on the status window with chapters available in Settings; First Quests complete from real data.
 
-**Status (2026-11-27): built; chapters 2 and 3 wait for M6 (decision #67).**
+**Status (2026-11-27): built. Chapters 2 and 3 went live with M6 (decision #67).**
 - Server: `prologue` and `training` functions with once-only rewards, cosmetics, class catalog and target class, First Quests, onboarding gate data. `tool/e2e_m5.py` (48 checks): first verified XP in the first session, the Prologue completed twice gives one boost and one set of grants, a replay grants nothing, chapter conditions come from real rows, First Quests complete from ingested data and never from typed entries.
 - App: splash, Create character, Equip, Import, Reveal, Prologue complete, Training hub, chapter intros, checklists, rewards, finale with the Before / Now table, coach marks on the real Status screen, Training chip, Replay in Settings. 18 onboarding tests: skipping Training lands on Status, a mid-Prologue relaunch is sent back to the Prologue, locked chapters cannot be opened, a server refusal is shown.
-- "6 of 6 in one session" becomes true as M6 to M9 add their chapters' actions.
+- "6 of 6 in one session" is true for chapters 1 to 5 after M6; chapter 6 needs M8 (Treasury) and M9 (privacy centre) for its expense and privacy steps.
 
 ## M6 — Trials + focus sessions (L)
 Push-up and plank Trials (on-device pose detection, no video stored), Cooper 12-min GPS Trial, capability signals + norm lookup, focus sessions with foreground verification, optional Shield (if entitlement approved).
 
 **Accept:** push-up count within ±1 of manual count on 10 test sessions; Cooper result produces a VO₂max estimate and AGI capability; leaving the app > 30 s twice marks a focus session unverified.
+
+**Status (2026-11-28): built; the on-device checks below are the owner's.**
+- Server: `trial` and `focus` functions that re-check every submission (confidence, rep rate, GPS speed and gaps, 7-day cooldown, interruptions, overlaps), set the tier and write results, events and capability signals; norm tables for push-ups, plank and VO2max in the rules; a watch VO2max rates AGI; Cooper completes Touch grass; Training chapters 2 and 3 clear only against real rows. 27 new engine tests (131 in all), pgTAP for the new tables, `tool/e2e_m6.py` (65 checks).
+- App: Trials hub, push-up and plank (camera, Apple Vision) and Cooper (GPS) runs, focus sessions with a lifecycle tracker, Trials and Focus entries on the Quests tab, Training chapters 2 and 3 on the checklist, offline cache (schema v5). Rep counting, plank timing, interruption tracking and GPS recording are pure and tested on synthetic sequences; the screens are tested with fake camera and GPS sources. iOS simulator build passes.
+- Found and fixed a real M4/M5 bug: the live fetch never asked for habits, quests, to-dos, onboarding state, Training progress, cosmetics or classes (decision #81). `test/core/remote_live_test.dart` now exercises the real remote.
+- **Owner, on a device:** push-up count within +-1 of a manual count on 10 sessions; a real 12-minute run; camera and location permission prompts. `TODO(owner)` markers in `pose_source.dart` and `gps_source.dart`.
+- **Not built:** the distraction Shield (needs Apple's Family Controls entitlement); the resting-HR Trial (no norm table, O28).
 
 ## M7 — Classes, achievements, patch notes (M)
 Class families/specializations/ranks, dormant logic, build planner, achievements catalog + displayed title, weekly patch notes.

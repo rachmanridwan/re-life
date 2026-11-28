@@ -25,6 +25,8 @@ class RemoteProjection {
     this.trainingProgress = const [],
     this.cosmetics = const [],
     this.classes,
+    this.trialResults = const [],
+    this.focusSessions = const [],
   });
 
   final String userId;
@@ -49,6 +51,8 @@ class RemoteProjection {
   final List<Map<String, dynamic>> trainingProgress;
   final List<Map<String, dynamic>> cosmetics;
   final Map<String, dynamic>? classes;
+  final List<Map<String, dynamic>> trialResults;
+  final List<Map<String, dynamic>> focusSessions;
 }
 
 abstract class ProjectionRemote {
@@ -94,28 +98,35 @@ class SupabaseProjectionRemote implements ProjectionRemote {
     final uid = _client.auth.currentUser!.id;
     final state = await _client
         .from('projection_state')
-        .select('rules_version, projected_at')
+        .select(
+          'rules_version, projected_at, prologue_completed_at, training_started_at, training_before, training_finished_at, training_dismissed_at',
+        )
         .eq('user_id', uid)
         .maybeSingle();
     final version = state?['rules_version'] as int?;
 
-    final results = await Future.wait<Object?>([
-      _client
+    // Named, so a result can never be read from the wrong position.
+    final q = <String, Future<Object?>>{
+      'profile': _client
           .from('profiles')
-          .select('display_name')
+          .select('display_name, avatar, focus_goals, target_class_id')
           .eq('id', uid)
           .maybeSingle(),
-      version == null
+      'rules': version == null
           ? Future<Object?>.value(null)
           : _client
                 .from('rules')
                 .select('json')
                 .eq('version', version)
                 .maybeSingle(),
-      _client.from('character').select().eq('user_id', uid).maybeSingle(),
-      _client.from('skills').select('id, name, family'),
-      _client.from('user_skills').select().eq('user_id', uid),
-      _all(
+      'character': _client
+          .from('character')
+          .select()
+          .eq('user_id', uid)
+          .maybeSingle(),
+      'catalog': _client.from('skills').select('id, name, family'),
+      'userSkills': _client.from('user_skills').select().eq('user_id', uid),
+      'snapshots': _all(
         (a, b) => _client
             .from('attribute_snapshots')
             .select()
@@ -125,16 +136,16 @@ class SupabaseProjectionRemote implements ProjectionRemote {
             .order('attr')
             .range(a, b),
       ),
-      _client
+      'signals': _client
           .from('capability_signals')
           .select('id, attr, kind, value, percentile, measured_at')
           .eq('user_id', uid)
           .order('measured_at'),
-      _client
+      'sources': _client
           .from('sources')
           .select('id, kind, status, last_sync_at')
           .eq('user_id', uid),
-      _all(
+      'events': _all(
         (a, b) => _client
             .from('events')
             .select(
@@ -147,7 +158,7 @@ class SupabaseProjectionRemote implements ProjectionRemote {
             .order('id')
             .range(a, b),
       ),
-      _all(
+      'ledger': _all(
         (a, b) => _client
             .from('xp_ledger')
             .select('event_id, skill_id, day, eff_xp, awarded_xp, ghost_xp')
@@ -157,34 +168,96 @@ class SupabaseProjectionRemote implements ProjectionRemote {
             .order('id')
             .range(a, b),
       ),
-    ]);
+      'habits': _client
+          .from('habits')
+          .select('id, name, verified, rule, weekdays, created_on, archived_at')
+          .eq('user_id', uid)
+          .order('created_on'),
+      'habitChecks': _all(
+        (a, b) => _client
+            .from('habit_checks')
+            .select('habit_id, date, passed, source')
+            .eq('user_id', uid)
+            .gte('date', _day(cacheEventDays))
+            .order('date')
+            .order('habit_id')
+            .range(a, b),
+      ),
+      'quests': _client
+          .from('quests')
+          .select()
+          .eq('user_id', uid)
+          .or('scope.eq.first,period_end.gte.${_day(cacheSnapshotDays)}')
+          .order('period_start')
+          .order('slot'),
+      'todos': _client
+          .from('todos')
+          .select(
+            'id, title, category, size, kind, skill_id, link_rule, due_on, done_at, created_at',
+          )
+          .eq('user_id', uid)
+          .order('created_at'),
+      'trainingProgress': _client
+          .from('training_progress')
+          .select('chapter, status')
+          .eq('user_id', uid),
+      'cosmetics': _client
+          .from('user_cosmetics')
+          .select('id, kind')
+          .eq('user_id', uid),
+      'classes': _client
+          .from('catalogs')
+          .select('json')
+          .eq('name', 'classes')
+          .maybeSingle(),
+      'trialResults': _client
+          .from('trial_results')
+          .select('id, trial, value, duration_s, vo2max, percentile, taken_at')
+          .eq('user_id', uid)
+          .order('taken_at', ascending: false)
+          .limit(60),
+      'focusSessions': _client
+          .from('focus_sessions')
+          .select(
+            'id, tag, skill_id, actual_min, started_at, ended_at, verified, unverified_reason',
+          )
+          .eq('user_id', uid)
+          .gte('started_at', '${_day(cacheEventDays)}T00:00:00Z')
+          .order('started_at', ascending: false)
+          .limit(200),
+    };
+    final res = Map.fromIterables(q.keys, await Future.wait(q.values));
+    List<Map<String, dynamic>> rows(String k) =>
+        (res[k] as List).cast<Map<String, dynamic>>();
 
-    final profile = results[0] as Map<String, dynamic>?;
-    final rules = results[1] as Map<String, dynamic>?;
+    final profile = res['profile'] as Map<String, dynamic>?;
+    final rules = res['rules'] as Map<String, dynamic>?;
     return RemoteProjection(
       userId: uid,
       displayName: profile?['display_name'] as String?,
       projectedAt: state?['projected_at'] as String?,
       rulesVersion: version,
       rules: (rules?['json'] as Map?)?.cast<String, dynamic>(),
-      character: results[2] as Map<String, dynamic>?,
-      catalog: (results[3] as List).cast<Map<String, dynamic>>(),
-      userSkills: (results[4] as List).cast<Map<String, dynamic>>(),
-      snapshots: results[5] as List<Map<String, dynamic>>,
-      signals: (results[6] as List).cast<Map<String, dynamic>>(),
-      sources: (results[7] as List).cast<Map<String, dynamic>>(),
-      events: results[8] as List<Map<String, dynamic>>,
-      ledger: results[16] as List<Map<String, dynamic>>,
+      character: res['character'] as Map<String, dynamic>?,
+      catalog: rows('catalog'),
+      userSkills: rows('userSkills'),
+      snapshots: rows('snapshots'),
+      signals: rows('signals'),
+      sources: rows('sources'),
+      events: rows('events'),
+      ledger: rows('ledger'),
       profile: profile,
       state: state,
-      trainingProgress: (results[13] as List).cast<Map<String, dynamic>>(),
-      cosmetics: (results[14] as List).cast<Map<String, dynamic>>(),
-      classes: ((results[15] as Map?)?['json'] as Map?)
+      trainingProgress: rows('trainingProgress'),
+      cosmetics: rows('cosmetics'),
+      classes: ((res['classes'] as Map?)?['json'] as Map?)
           ?.cast<String, dynamic>(),
-      habits: results[9] as List<Map<String, dynamic>>,
-      habitChecks: results[10] as List<Map<String, dynamic>>,
-      quests: results[11] as List<Map<String, dynamic>>,
-      todos: results[12] as List<Map<String, dynamic>>,
+      habits: rows('habits'),
+      habitChecks: rows('habitChecks'),
+      quests: rows('quests'),
+      todos: rows('todos'),
+      trialResults: rows('trialResults'),
+      focusSessions: rows('focusSessions'),
     );
   }
 }

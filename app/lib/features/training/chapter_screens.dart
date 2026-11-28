@@ -168,7 +168,7 @@ class _Step {
   final bool done;
 }
 
-/// Chapter checklist (chapters 4, 5, 6). Steps tick when the app sees the real thing happen; the
+/// Chapter checklist (chapters 2 to 6). Steps tick when the app sees the real thing happen; the
 /// server re-checks the real rows before it grants the chapter reward.
 class ChapterChecklistScreen extends ConsumerStatefulWidget {
   const ChapterChecklistScreen({super.key, required this.chapter});
@@ -210,6 +210,41 @@ class _ChapterChecklistScreenState
             hasHabit,
           ),
         ];
+      case 2:
+        final took = d.latestTrial('pushups') != null;
+        return [
+          _Step(
+            TutorialStrings.checklistTrialOpen,
+            'Quests → Trials',
+            ReIconId.str,
+            _opened || took,
+          ),
+          _Step(
+            TutorialStrings.checklistTrialDo,
+            'One minute, camera on the floor',
+            ReIconId.target,
+            took,
+          ),
+        ];
+      case 3:
+        final minMin = d.rule(['training', 'lock_in_min_minutes'], 2);
+        final focused = d.focusSessions.any(
+          (s) => s.verified && s.actualMin >= minMin,
+        );
+        return [
+          _Step(
+            TutorialStrings.checklistFocusOpen,
+            'Quests → Focus',
+            ReIconId.focus,
+            _opened || focused,
+          ),
+          _Step(
+            TutorialStrings.checklistFocusDo,
+            'Stay in the app for $minMin minutes',
+            ReIconId.sleep,
+            focused,
+          ),
+        ];
       case 5:
         return [
           _Step(
@@ -236,6 +271,15 @@ class _ChapterChecklistScreenState
       case 4:
         setState(() => _opened = true);
         await context.push('/habit/new');
+        if (mounted) await ref.read(projectionProvider.notifier).refresh();
+      case 2:
+        setState(() => _opened = true);
+        await context.push('/trials/pushups');
+        if (mounted) await ref.read(projectionProvider.notifier).refresh();
+      case 3:
+        setState(() => _opened = true);
+        final mins = d.rule(['training', 'lock_in_min_minutes'], 2).toInt();
+        await context.push('/focus?tag=study&minutes=$mins');
         if (mounted) await ref.read(projectionProvider.notifier).refresh();
       case 6:
         await showAddTodo(context);
@@ -374,9 +418,12 @@ class _ChapterChecklistScreenState
                   if (!allDone && widget.chapter != 5) ...[
                     const SizedBox(height: 12),
                     ReButton(
-                      label: widget.chapter == 4
-                          ? 'Create a habit'
-                          : 'Add a to-do',
+                      label: switch (widget.chapter) {
+                        2 => 'Take the push-up Trial',
+                        3 => 'Start a focus session',
+                        4 => 'Create a habit',
+                        _ => 'Add a to-do',
+                      },
                       variant: ReButtonVariant.secondary,
                       expand: true,
                       onPressed: () => _act(d),

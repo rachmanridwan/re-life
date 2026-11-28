@@ -340,27 +340,46 @@ void main() {
     );
   });
 
+  /// Switches chapters 2 and 3 back off, the way the rules did before Trials and focus sessions shipped.
+  void lockTrialChapters(Map<String, dynamic> j) {
+    for (final c
+        in ((j['rules'] as Map)['training'] as Map)['chapters'] as List) {
+      if (c['n'] == 2 || c['n'] == 3) {
+        c['available'] = false;
+        c['arrives'] = c['n'] == 2 ? 'Trials' : 'focus sessions';
+      }
+    }
+  }
+
   group('Training hub', () {
+    testWidgets('lists all six chapters, every one of them playable (M6)', (
+      tester,
+    ) async {
+      await boot(tester, '/training');
+      for (final c in TutorialStrings.chapters.values) {
+        expect(find.text(c.title), findsOneWidget);
+      }
+      expect(find.textContaining('Arrives with'), findsNothing);
+      expect(
+        find.text('Cleared'),
+        findsNWidgets(2),
+        reason: 'chapters 1 and 4 are cleared in the sample',
+      );
+      expect(find.text('2 / 6'), findsOneWidget);
+      expect(find.text('FIRST QUESTS · NO DEADLINE'), findsOneWidget);
+    });
+
     testWidgets(
-      'lists all six chapters; the Trial and focus chapters are locked and say what unlocks them',
+      'a chapter the rules switch off is locked and says what unlocks it',
       (tester) async {
-        await boot(tester, '/training');
-        for (final c in TutorialStrings.chapters.values) {
-          expect(find.text(c.title), findsOneWidget);
-        }
+        await boot(tester, '/training', tweak: lockTrialChapters);
         expect(find.text('Arrives with Trials'), findsOneWidget);
         expect(find.text('Arrives with focus sessions'), findsOneWidget);
-        expect(
-          find.text('Cleared'),
-          findsNWidgets(2),
-          reason: 'chapters 1 and 4 are cleared in the sample',
-        );
         expect(
           find.text('2 / 4'),
           findsOneWidget,
           reason: 'only the available chapters count',
         );
-        expect(find.text('FIRST QUESTS · NO DEADLINE'), findsOneWidget);
       },
     );
 
@@ -379,6 +398,8 @@ void main() {
         tester,
         '/training',
         tweak: (j) => (j['training_progress'] as List).addAll([
+          {'chapter': 2, 'status': 'cleared'},
+          {'chapter': 3, 'status': 'cleared'},
           {'chapter': 5, 'status': 'skipped'},
           {'chapter': 6, 'status': 'cleared'},
         ]),
@@ -407,7 +428,7 @@ void main() {
     testWidgets(
       'tapping a locked chapter does nothing; an open one opens its intro',
       (tester) async {
-        await boot(tester, '/training');
+        await boot(tester, '/training', tweak: lockTrialChapters);
         await tester.tap(find.text('Prove it'));
         await settle(tester, rounds: 2);
         expect(find.text('CHAPTER 2'), findsNothing);

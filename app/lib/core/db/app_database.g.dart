@@ -7646,6 +7646,983 @@ class CachedCosmeticsCompanion extends UpdateCompanion<CachedCosmetic> {
   }
 }
 
+class $CachedTrialResultsTable extends CachedTrialResults
+    with TableInfo<$CachedTrialResultsTable, CachedTrialResult> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CachedTrialResultsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _trialMeta = const VerificationMeta('trial');
+  @override
+  late final GeneratedColumn<String> trial = GeneratedColumn<String>(
+    'trial',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _valueMeta = const VerificationMeta('value');
+  @override
+  late final GeneratedColumn<double> value = GeneratedColumn<double>(
+    'value',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _durationSMeta = const VerificationMeta(
+    'durationS',
+  );
+  @override
+  late final GeneratedColumn<int> durationS = GeneratedColumn<int>(
+    'duration_s',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _vo2maxMeta = const VerificationMeta('vo2max');
+  @override
+  late final GeneratedColumn<double> vo2max = GeneratedColumn<double>(
+    'vo2max',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _percentileMeta = const VerificationMeta(
+    'percentile',
+  );
+  @override
+  late final GeneratedColumn<double> percentile = GeneratedColumn<double>(
+    'percentile',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _takenAtMeta = const VerificationMeta(
+    'takenAt',
+  );
+  @override
+  late final GeneratedColumn<String> takenAt = GeneratedColumn<String>(
+    'taken_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    trial,
+    value,
+    durationS,
+    vo2max,
+    percentile,
+    takenAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cached_trial_results';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CachedTrialResult> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('trial')) {
+      context.handle(
+        _trialMeta,
+        trial.isAcceptableOrUnknown(data['trial']!, _trialMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_trialMeta);
+    }
+    if (data.containsKey('value')) {
+      context.handle(
+        _valueMeta,
+        value.isAcceptableOrUnknown(data['value']!, _valueMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_valueMeta);
+    }
+    if (data.containsKey('duration_s')) {
+      context.handle(
+        _durationSMeta,
+        durationS.isAcceptableOrUnknown(data['duration_s']!, _durationSMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_durationSMeta);
+    }
+    if (data.containsKey('vo2max')) {
+      context.handle(
+        _vo2maxMeta,
+        vo2max.isAcceptableOrUnknown(data['vo2max']!, _vo2maxMeta),
+      );
+    }
+    if (data.containsKey('percentile')) {
+      context.handle(
+        _percentileMeta,
+        percentile.isAcceptableOrUnknown(data['percentile']!, _percentileMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_percentileMeta);
+    }
+    if (data.containsKey('taken_at')) {
+      context.handle(
+        _takenAtMeta,
+        takenAt.isAcceptableOrUnknown(data['taken_at']!, _takenAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_takenAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CachedTrialResult map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CachedTrialResult(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      trial: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}trial'],
+      )!,
+      value: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}value'],
+      )!,
+      durationS: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}duration_s'],
+      )!,
+      vo2max: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}vo2max'],
+      ),
+      percentile: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}percentile'],
+      )!,
+      takenAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}taken_at'],
+      )!,
+    );
+  }
+
+  @override
+  $CachedTrialResultsTable createAlias(String alias) {
+    return $CachedTrialResultsTable(attachedDatabase, alias);
+  }
+}
+
+class CachedTrialResult extends DataClass
+    implements Insertable<CachedTrialResult> {
+  final String id;
+  final String trial;
+  final double value;
+  final int durationS;
+  final double? vo2max;
+  final double percentile;
+  final String takenAt;
+  const CachedTrialResult({
+    required this.id,
+    required this.trial,
+    required this.value,
+    required this.durationS,
+    this.vo2max,
+    required this.percentile,
+    required this.takenAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['trial'] = Variable<String>(trial);
+    map['value'] = Variable<double>(value);
+    map['duration_s'] = Variable<int>(durationS);
+    if (!nullToAbsent || vo2max != null) {
+      map['vo2max'] = Variable<double>(vo2max);
+    }
+    map['percentile'] = Variable<double>(percentile);
+    map['taken_at'] = Variable<String>(takenAt);
+    return map;
+  }
+
+  CachedTrialResultsCompanion toCompanion(bool nullToAbsent) {
+    return CachedTrialResultsCompanion(
+      id: Value(id),
+      trial: Value(trial),
+      value: Value(value),
+      durationS: Value(durationS),
+      vo2max: vo2max == null && nullToAbsent
+          ? const Value.absent()
+          : Value(vo2max),
+      percentile: Value(percentile),
+      takenAt: Value(takenAt),
+    );
+  }
+
+  factory CachedTrialResult.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CachedTrialResult(
+      id: serializer.fromJson<String>(json['id']),
+      trial: serializer.fromJson<String>(json['trial']),
+      value: serializer.fromJson<double>(json['value']),
+      durationS: serializer.fromJson<int>(json['durationS']),
+      vo2max: serializer.fromJson<double?>(json['vo2max']),
+      percentile: serializer.fromJson<double>(json['percentile']),
+      takenAt: serializer.fromJson<String>(json['takenAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'trial': serializer.toJson<String>(trial),
+      'value': serializer.toJson<double>(value),
+      'durationS': serializer.toJson<int>(durationS),
+      'vo2max': serializer.toJson<double?>(vo2max),
+      'percentile': serializer.toJson<double>(percentile),
+      'takenAt': serializer.toJson<String>(takenAt),
+    };
+  }
+
+  CachedTrialResult copyWith({
+    String? id,
+    String? trial,
+    double? value,
+    int? durationS,
+    Value<double?> vo2max = const Value.absent(),
+    double? percentile,
+    String? takenAt,
+  }) => CachedTrialResult(
+    id: id ?? this.id,
+    trial: trial ?? this.trial,
+    value: value ?? this.value,
+    durationS: durationS ?? this.durationS,
+    vo2max: vo2max.present ? vo2max.value : this.vo2max,
+    percentile: percentile ?? this.percentile,
+    takenAt: takenAt ?? this.takenAt,
+  );
+  CachedTrialResult copyWithCompanion(CachedTrialResultsCompanion data) {
+    return CachedTrialResult(
+      id: data.id.present ? data.id.value : this.id,
+      trial: data.trial.present ? data.trial.value : this.trial,
+      value: data.value.present ? data.value.value : this.value,
+      durationS: data.durationS.present ? data.durationS.value : this.durationS,
+      vo2max: data.vo2max.present ? data.vo2max.value : this.vo2max,
+      percentile: data.percentile.present
+          ? data.percentile.value
+          : this.percentile,
+      takenAt: data.takenAt.present ? data.takenAt.value : this.takenAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedTrialResult(')
+          ..write('id: $id, ')
+          ..write('trial: $trial, ')
+          ..write('value: $value, ')
+          ..write('durationS: $durationS, ')
+          ..write('vo2max: $vo2max, ')
+          ..write('percentile: $percentile, ')
+          ..write('takenAt: $takenAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, trial, value, durationS, vo2max, percentile, takenAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CachedTrialResult &&
+          other.id == this.id &&
+          other.trial == this.trial &&
+          other.value == this.value &&
+          other.durationS == this.durationS &&
+          other.vo2max == this.vo2max &&
+          other.percentile == this.percentile &&
+          other.takenAt == this.takenAt);
+}
+
+class CachedTrialResultsCompanion extends UpdateCompanion<CachedTrialResult> {
+  final Value<String> id;
+  final Value<String> trial;
+  final Value<double> value;
+  final Value<int> durationS;
+  final Value<double?> vo2max;
+  final Value<double> percentile;
+  final Value<String> takenAt;
+  final Value<int> rowid;
+  const CachedTrialResultsCompanion({
+    this.id = const Value.absent(),
+    this.trial = const Value.absent(),
+    this.value = const Value.absent(),
+    this.durationS = const Value.absent(),
+    this.vo2max = const Value.absent(),
+    this.percentile = const Value.absent(),
+    this.takenAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CachedTrialResultsCompanion.insert({
+    required String id,
+    required String trial,
+    required double value,
+    required int durationS,
+    this.vo2max = const Value.absent(),
+    required double percentile,
+    required String takenAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       trial = Value(trial),
+       value = Value(value),
+       durationS = Value(durationS),
+       percentile = Value(percentile),
+       takenAt = Value(takenAt);
+  static Insertable<CachedTrialResult> custom({
+    Expression<String>? id,
+    Expression<String>? trial,
+    Expression<double>? value,
+    Expression<int>? durationS,
+    Expression<double>? vo2max,
+    Expression<double>? percentile,
+    Expression<String>? takenAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (trial != null) 'trial': trial,
+      if (value != null) 'value': value,
+      if (durationS != null) 'duration_s': durationS,
+      if (vo2max != null) 'vo2max': vo2max,
+      if (percentile != null) 'percentile': percentile,
+      if (takenAt != null) 'taken_at': takenAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CachedTrialResultsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? trial,
+    Value<double>? value,
+    Value<int>? durationS,
+    Value<double?>? vo2max,
+    Value<double>? percentile,
+    Value<String>? takenAt,
+    Value<int>? rowid,
+  }) {
+    return CachedTrialResultsCompanion(
+      id: id ?? this.id,
+      trial: trial ?? this.trial,
+      value: value ?? this.value,
+      durationS: durationS ?? this.durationS,
+      vo2max: vo2max ?? this.vo2max,
+      percentile: percentile ?? this.percentile,
+      takenAt: takenAt ?? this.takenAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (trial.present) {
+      map['trial'] = Variable<String>(trial.value);
+    }
+    if (value.present) {
+      map['value'] = Variable<double>(value.value);
+    }
+    if (durationS.present) {
+      map['duration_s'] = Variable<int>(durationS.value);
+    }
+    if (vo2max.present) {
+      map['vo2max'] = Variable<double>(vo2max.value);
+    }
+    if (percentile.present) {
+      map['percentile'] = Variable<double>(percentile.value);
+    }
+    if (takenAt.present) {
+      map['taken_at'] = Variable<String>(takenAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedTrialResultsCompanion(')
+          ..write('id: $id, ')
+          ..write('trial: $trial, ')
+          ..write('value: $value, ')
+          ..write('durationS: $durationS, ')
+          ..write('vo2max: $vo2max, ')
+          ..write('percentile: $percentile, ')
+          ..write('takenAt: $takenAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CachedFocusSessionsTable extends CachedFocusSessions
+    with TableInfo<$CachedFocusSessionsTable, CachedFocusSession> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CachedFocusSessionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _tagMeta = const VerificationMeta('tag');
+  @override
+  late final GeneratedColumn<String> tag = GeneratedColumn<String>(
+    'tag',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _skillIdMeta = const VerificationMeta(
+    'skillId',
+  );
+  @override
+  late final GeneratedColumn<String> skillId = GeneratedColumn<String>(
+    'skill_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _actualMinMeta = const VerificationMeta(
+    'actualMin',
+  );
+  @override
+  late final GeneratedColumn<double> actualMin = GeneratedColumn<double>(
+    'actual_min',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _startedAtMeta = const VerificationMeta(
+    'startedAt',
+  );
+  @override
+  late final GeneratedColumn<String> startedAt = GeneratedColumn<String>(
+    'started_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _endedAtMeta = const VerificationMeta(
+    'endedAt',
+  );
+  @override
+  late final GeneratedColumn<String> endedAt = GeneratedColumn<String>(
+    'ended_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _verifiedMeta = const VerificationMeta(
+    'verified',
+  );
+  @override
+  late final GeneratedColumn<bool> verified = GeneratedColumn<bool>(
+    'verified',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("verified" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _unverifiedReasonMeta = const VerificationMeta(
+    'unverifiedReason',
+  );
+  @override
+  late final GeneratedColumn<String> unverifiedReason = GeneratedColumn<String>(
+    'unverified_reason',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    tag,
+    skillId,
+    actualMin,
+    startedAt,
+    endedAt,
+    verified,
+    unverifiedReason,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cached_focus_sessions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CachedFocusSession> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('tag')) {
+      context.handle(
+        _tagMeta,
+        tag.isAcceptableOrUnknown(data['tag']!, _tagMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_tagMeta);
+    }
+    if (data.containsKey('skill_id')) {
+      context.handle(
+        _skillIdMeta,
+        skillId.isAcceptableOrUnknown(data['skill_id']!, _skillIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_skillIdMeta);
+    }
+    if (data.containsKey('actual_min')) {
+      context.handle(
+        _actualMinMeta,
+        actualMin.isAcceptableOrUnknown(data['actual_min']!, _actualMinMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_actualMinMeta);
+    }
+    if (data.containsKey('started_at')) {
+      context.handle(
+        _startedAtMeta,
+        startedAt.isAcceptableOrUnknown(data['started_at']!, _startedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_startedAtMeta);
+    }
+    if (data.containsKey('ended_at')) {
+      context.handle(
+        _endedAtMeta,
+        endedAt.isAcceptableOrUnknown(data['ended_at']!, _endedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_endedAtMeta);
+    }
+    if (data.containsKey('verified')) {
+      context.handle(
+        _verifiedMeta,
+        verified.isAcceptableOrUnknown(data['verified']!, _verifiedMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_verifiedMeta);
+    }
+    if (data.containsKey('unverified_reason')) {
+      context.handle(
+        _unverifiedReasonMeta,
+        unverifiedReason.isAcceptableOrUnknown(
+          data['unverified_reason']!,
+          _unverifiedReasonMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CachedFocusSession map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CachedFocusSession(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      tag: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tag'],
+      )!,
+      skillId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}skill_id'],
+      )!,
+      actualMin: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}actual_min'],
+      )!,
+      startedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}started_at'],
+      )!,
+      endedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ended_at'],
+      )!,
+      verified: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}verified'],
+      )!,
+      unverifiedReason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}unverified_reason'],
+      ),
+    );
+  }
+
+  @override
+  $CachedFocusSessionsTable createAlias(String alias) {
+    return $CachedFocusSessionsTable(attachedDatabase, alias);
+  }
+}
+
+class CachedFocusSession extends DataClass
+    implements Insertable<CachedFocusSession> {
+  final String id;
+  final String tag;
+  final String skillId;
+  final double actualMin;
+  final String startedAt;
+  final String endedAt;
+  final bool verified;
+  final String? unverifiedReason;
+  const CachedFocusSession({
+    required this.id,
+    required this.tag,
+    required this.skillId,
+    required this.actualMin,
+    required this.startedAt,
+    required this.endedAt,
+    required this.verified,
+    this.unverifiedReason,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['tag'] = Variable<String>(tag);
+    map['skill_id'] = Variable<String>(skillId);
+    map['actual_min'] = Variable<double>(actualMin);
+    map['started_at'] = Variable<String>(startedAt);
+    map['ended_at'] = Variable<String>(endedAt);
+    map['verified'] = Variable<bool>(verified);
+    if (!nullToAbsent || unverifiedReason != null) {
+      map['unverified_reason'] = Variable<String>(unverifiedReason);
+    }
+    return map;
+  }
+
+  CachedFocusSessionsCompanion toCompanion(bool nullToAbsent) {
+    return CachedFocusSessionsCompanion(
+      id: Value(id),
+      tag: Value(tag),
+      skillId: Value(skillId),
+      actualMin: Value(actualMin),
+      startedAt: Value(startedAt),
+      endedAt: Value(endedAt),
+      verified: Value(verified),
+      unverifiedReason: unverifiedReason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(unverifiedReason),
+    );
+  }
+
+  factory CachedFocusSession.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CachedFocusSession(
+      id: serializer.fromJson<String>(json['id']),
+      tag: serializer.fromJson<String>(json['tag']),
+      skillId: serializer.fromJson<String>(json['skillId']),
+      actualMin: serializer.fromJson<double>(json['actualMin']),
+      startedAt: serializer.fromJson<String>(json['startedAt']),
+      endedAt: serializer.fromJson<String>(json['endedAt']),
+      verified: serializer.fromJson<bool>(json['verified']),
+      unverifiedReason: serializer.fromJson<String?>(json['unverifiedReason']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'tag': serializer.toJson<String>(tag),
+      'skillId': serializer.toJson<String>(skillId),
+      'actualMin': serializer.toJson<double>(actualMin),
+      'startedAt': serializer.toJson<String>(startedAt),
+      'endedAt': serializer.toJson<String>(endedAt),
+      'verified': serializer.toJson<bool>(verified),
+      'unverifiedReason': serializer.toJson<String?>(unverifiedReason),
+    };
+  }
+
+  CachedFocusSession copyWith({
+    String? id,
+    String? tag,
+    String? skillId,
+    double? actualMin,
+    String? startedAt,
+    String? endedAt,
+    bool? verified,
+    Value<String?> unverifiedReason = const Value.absent(),
+  }) => CachedFocusSession(
+    id: id ?? this.id,
+    tag: tag ?? this.tag,
+    skillId: skillId ?? this.skillId,
+    actualMin: actualMin ?? this.actualMin,
+    startedAt: startedAt ?? this.startedAt,
+    endedAt: endedAt ?? this.endedAt,
+    verified: verified ?? this.verified,
+    unverifiedReason: unverifiedReason.present
+        ? unverifiedReason.value
+        : this.unverifiedReason,
+  );
+  CachedFocusSession copyWithCompanion(CachedFocusSessionsCompanion data) {
+    return CachedFocusSession(
+      id: data.id.present ? data.id.value : this.id,
+      tag: data.tag.present ? data.tag.value : this.tag,
+      skillId: data.skillId.present ? data.skillId.value : this.skillId,
+      actualMin: data.actualMin.present ? data.actualMin.value : this.actualMin,
+      startedAt: data.startedAt.present ? data.startedAt.value : this.startedAt,
+      endedAt: data.endedAt.present ? data.endedAt.value : this.endedAt,
+      verified: data.verified.present ? data.verified.value : this.verified,
+      unverifiedReason: data.unverifiedReason.present
+          ? data.unverifiedReason.value
+          : this.unverifiedReason,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedFocusSession(')
+          ..write('id: $id, ')
+          ..write('tag: $tag, ')
+          ..write('skillId: $skillId, ')
+          ..write('actualMin: $actualMin, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('endedAt: $endedAt, ')
+          ..write('verified: $verified, ')
+          ..write('unverifiedReason: $unverifiedReason')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    tag,
+    skillId,
+    actualMin,
+    startedAt,
+    endedAt,
+    verified,
+    unverifiedReason,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CachedFocusSession &&
+          other.id == this.id &&
+          other.tag == this.tag &&
+          other.skillId == this.skillId &&
+          other.actualMin == this.actualMin &&
+          other.startedAt == this.startedAt &&
+          other.endedAt == this.endedAt &&
+          other.verified == this.verified &&
+          other.unverifiedReason == this.unverifiedReason);
+}
+
+class CachedFocusSessionsCompanion extends UpdateCompanion<CachedFocusSession> {
+  final Value<String> id;
+  final Value<String> tag;
+  final Value<String> skillId;
+  final Value<double> actualMin;
+  final Value<String> startedAt;
+  final Value<String> endedAt;
+  final Value<bool> verified;
+  final Value<String?> unverifiedReason;
+  final Value<int> rowid;
+  const CachedFocusSessionsCompanion({
+    this.id = const Value.absent(),
+    this.tag = const Value.absent(),
+    this.skillId = const Value.absent(),
+    this.actualMin = const Value.absent(),
+    this.startedAt = const Value.absent(),
+    this.endedAt = const Value.absent(),
+    this.verified = const Value.absent(),
+    this.unverifiedReason = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CachedFocusSessionsCompanion.insert({
+    required String id,
+    required String tag,
+    required String skillId,
+    required double actualMin,
+    required String startedAt,
+    required String endedAt,
+    required bool verified,
+    this.unverifiedReason = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       tag = Value(tag),
+       skillId = Value(skillId),
+       actualMin = Value(actualMin),
+       startedAt = Value(startedAt),
+       endedAt = Value(endedAt),
+       verified = Value(verified);
+  static Insertable<CachedFocusSession> custom({
+    Expression<String>? id,
+    Expression<String>? tag,
+    Expression<String>? skillId,
+    Expression<double>? actualMin,
+    Expression<String>? startedAt,
+    Expression<String>? endedAt,
+    Expression<bool>? verified,
+    Expression<String>? unverifiedReason,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (tag != null) 'tag': tag,
+      if (skillId != null) 'skill_id': skillId,
+      if (actualMin != null) 'actual_min': actualMin,
+      if (startedAt != null) 'started_at': startedAt,
+      if (endedAt != null) 'ended_at': endedAt,
+      if (verified != null) 'verified': verified,
+      if (unverifiedReason != null) 'unverified_reason': unverifiedReason,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CachedFocusSessionsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? tag,
+    Value<String>? skillId,
+    Value<double>? actualMin,
+    Value<String>? startedAt,
+    Value<String>? endedAt,
+    Value<bool>? verified,
+    Value<String?>? unverifiedReason,
+    Value<int>? rowid,
+  }) {
+    return CachedFocusSessionsCompanion(
+      id: id ?? this.id,
+      tag: tag ?? this.tag,
+      skillId: skillId ?? this.skillId,
+      actualMin: actualMin ?? this.actualMin,
+      startedAt: startedAt ?? this.startedAt,
+      endedAt: endedAt ?? this.endedAt,
+      verified: verified ?? this.verified,
+      unverifiedReason: unverifiedReason ?? this.unverifiedReason,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (tag.present) {
+      map['tag'] = Variable<String>(tag.value);
+    }
+    if (skillId.present) {
+      map['skill_id'] = Variable<String>(skillId.value);
+    }
+    if (actualMin.present) {
+      map['actual_min'] = Variable<double>(actualMin.value);
+    }
+    if (startedAt.present) {
+      map['started_at'] = Variable<String>(startedAt.value);
+    }
+    if (endedAt.present) {
+      map['ended_at'] = Variable<String>(endedAt.value);
+    }
+    if (verified.present) {
+      map['verified'] = Variable<bool>(verified.value);
+    }
+    if (unverifiedReason.present) {
+      map['unverified_reason'] = Variable<String>(unverifiedReason.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedFocusSessionsCompanion(')
+          ..write('id: $id, ')
+          ..write('tag: $tag, ')
+          ..write('skillId: $skillId, ')
+          ..write('actualMin: $actualMin, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('endedAt: $endedAt, ')
+          ..write('verified: $verified, ')
+          ..write('unverifiedReason: $unverifiedReason, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -7679,6 +8656,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $CachedCosmeticsTable cachedCosmetics = $CachedCosmeticsTable(
     this,
   );
+  late final $CachedTrialResultsTable cachedTrialResults =
+      $CachedTrialResultsTable(this);
+  late final $CachedFocusSessionsTable cachedFocusSessions =
+      $CachedFocusSessionsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -7701,6 +8682,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     cachedOnboarding,
     cachedTrainingProgress,
     cachedCosmetics,
+    cachedTrialResults,
+    cachedFocusSessions,
   ];
 }
 
@@ -11753,6 +12736,534 @@ typedef $$CachedCosmeticsTableProcessedTableManager =
       CachedCosmetic,
       PrefetchHooks Function()
     >;
+typedef $$CachedTrialResultsTableCreateCompanionBuilder =
+    CachedTrialResultsCompanion Function({
+      required String id,
+      required String trial,
+      required double value,
+      required int durationS,
+      Value<double?> vo2max,
+      required double percentile,
+      required String takenAt,
+      Value<int> rowid,
+    });
+typedef $$CachedTrialResultsTableUpdateCompanionBuilder =
+    CachedTrialResultsCompanion Function({
+      Value<String> id,
+      Value<String> trial,
+      Value<double> value,
+      Value<int> durationS,
+      Value<double?> vo2max,
+      Value<double> percentile,
+      Value<String> takenAt,
+      Value<int> rowid,
+    });
+
+class $$CachedTrialResultsTableFilterComposer
+    extends Composer<_$AppDatabase, $CachedTrialResultsTable> {
+  $$CachedTrialResultsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get trial => $composableBuilder(
+    column: $table.trial,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get value => $composableBuilder(
+    column: $table.value,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get durationS => $composableBuilder(
+    column: $table.durationS,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get vo2max => $composableBuilder(
+    column: $table.vo2max,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get percentile => $composableBuilder(
+    column: $table.percentile,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get takenAt => $composableBuilder(
+    column: $table.takenAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CachedTrialResultsTableOrderingComposer
+    extends Composer<_$AppDatabase, $CachedTrialResultsTable> {
+  $$CachedTrialResultsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get trial => $composableBuilder(
+    column: $table.trial,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get value => $composableBuilder(
+    column: $table.value,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get durationS => $composableBuilder(
+    column: $table.durationS,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get vo2max => $composableBuilder(
+    column: $table.vo2max,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get percentile => $composableBuilder(
+    column: $table.percentile,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get takenAt => $composableBuilder(
+    column: $table.takenAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CachedTrialResultsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CachedTrialResultsTable> {
+  $$CachedTrialResultsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get trial =>
+      $composableBuilder(column: $table.trial, builder: (column) => column);
+
+  GeneratedColumn<double> get value =>
+      $composableBuilder(column: $table.value, builder: (column) => column);
+
+  GeneratedColumn<int> get durationS =>
+      $composableBuilder(column: $table.durationS, builder: (column) => column);
+
+  GeneratedColumn<double> get vo2max =>
+      $composableBuilder(column: $table.vo2max, builder: (column) => column);
+
+  GeneratedColumn<double> get percentile => $composableBuilder(
+    column: $table.percentile,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get takenAt =>
+      $composableBuilder(column: $table.takenAt, builder: (column) => column);
+}
+
+class $$CachedTrialResultsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CachedTrialResultsTable,
+          CachedTrialResult,
+          $$CachedTrialResultsTableFilterComposer,
+          $$CachedTrialResultsTableOrderingComposer,
+          $$CachedTrialResultsTableAnnotationComposer,
+          $$CachedTrialResultsTableCreateCompanionBuilder,
+          $$CachedTrialResultsTableUpdateCompanionBuilder,
+          (
+            CachedTrialResult,
+            BaseReferences<
+              _$AppDatabase,
+              $CachedTrialResultsTable,
+              CachedTrialResult
+            >,
+          ),
+          CachedTrialResult,
+          PrefetchHooks Function()
+        > {
+  $$CachedTrialResultsTableTableManager(
+    _$AppDatabase db,
+    $CachedTrialResultsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CachedTrialResultsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CachedTrialResultsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CachedTrialResultsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> trial = const Value.absent(),
+                Value<double> value = const Value.absent(),
+                Value<int> durationS = const Value.absent(),
+                Value<double?> vo2max = const Value.absent(),
+                Value<double> percentile = const Value.absent(),
+                Value<String> takenAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CachedTrialResultsCompanion(
+                id: id,
+                trial: trial,
+                value: value,
+                durationS: durationS,
+                vo2max: vo2max,
+                percentile: percentile,
+                takenAt: takenAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String trial,
+                required double value,
+                required int durationS,
+                Value<double?> vo2max = const Value.absent(),
+                required double percentile,
+                required String takenAt,
+                Value<int> rowid = const Value.absent(),
+              }) => CachedTrialResultsCompanion.insert(
+                id: id,
+                trial: trial,
+                value: value,
+                durationS: durationS,
+                vo2max: vo2max,
+                percentile: percentile,
+                takenAt: takenAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CachedTrialResultsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CachedTrialResultsTable,
+      CachedTrialResult,
+      $$CachedTrialResultsTableFilterComposer,
+      $$CachedTrialResultsTableOrderingComposer,
+      $$CachedTrialResultsTableAnnotationComposer,
+      $$CachedTrialResultsTableCreateCompanionBuilder,
+      $$CachedTrialResultsTableUpdateCompanionBuilder,
+      (
+        CachedTrialResult,
+        BaseReferences<
+          _$AppDatabase,
+          $CachedTrialResultsTable,
+          CachedTrialResult
+        >,
+      ),
+      CachedTrialResult,
+      PrefetchHooks Function()
+    >;
+typedef $$CachedFocusSessionsTableCreateCompanionBuilder =
+    CachedFocusSessionsCompanion Function({
+      required String id,
+      required String tag,
+      required String skillId,
+      required double actualMin,
+      required String startedAt,
+      required String endedAt,
+      required bool verified,
+      Value<String?> unverifiedReason,
+      Value<int> rowid,
+    });
+typedef $$CachedFocusSessionsTableUpdateCompanionBuilder =
+    CachedFocusSessionsCompanion Function({
+      Value<String> id,
+      Value<String> tag,
+      Value<String> skillId,
+      Value<double> actualMin,
+      Value<String> startedAt,
+      Value<String> endedAt,
+      Value<bool> verified,
+      Value<String?> unverifiedReason,
+      Value<int> rowid,
+    });
+
+class $$CachedFocusSessionsTableFilterComposer
+    extends Composer<_$AppDatabase, $CachedFocusSessionsTable> {
+  $$CachedFocusSessionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tag => $composableBuilder(
+    column: $table.tag,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get skillId => $composableBuilder(
+    column: $table.skillId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get actualMin => $composableBuilder(
+    column: $table.actualMin,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get startedAt => $composableBuilder(
+    column: $table.startedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get endedAt => $composableBuilder(
+    column: $table.endedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get verified => $composableBuilder(
+    column: $table.verified,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get unverifiedReason => $composableBuilder(
+    column: $table.unverifiedReason,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CachedFocusSessionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $CachedFocusSessionsTable> {
+  $$CachedFocusSessionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get tag => $composableBuilder(
+    column: $table.tag,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get skillId => $composableBuilder(
+    column: $table.skillId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get actualMin => $composableBuilder(
+    column: $table.actualMin,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get startedAt => $composableBuilder(
+    column: $table.startedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get endedAt => $composableBuilder(
+    column: $table.endedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get verified => $composableBuilder(
+    column: $table.verified,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get unverifiedReason => $composableBuilder(
+    column: $table.unverifiedReason,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CachedFocusSessionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CachedFocusSessionsTable> {
+  $$CachedFocusSessionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get tag =>
+      $composableBuilder(column: $table.tag, builder: (column) => column);
+
+  GeneratedColumn<String> get skillId =>
+      $composableBuilder(column: $table.skillId, builder: (column) => column);
+
+  GeneratedColumn<double> get actualMin =>
+      $composableBuilder(column: $table.actualMin, builder: (column) => column);
+
+  GeneratedColumn<String> get startedAt =>
+      $composableBuilder(column: $table.startedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get endedAt =>
+      $composableBuilder(column: $table.endedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get verified =>
+      $composableBuilder(column: $table.verified, builder: (column) => column);
+
+  GeneratedColumn<String> get unverifiedReason => $composableBuilder(
+    column: $table.unverifiedReason,
+    builder: (column) => column,
+  );
+}
+
+class $$CachedFocusSessionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CachedFocusSessionsTable,
+          CachedFocusSession,
+          $$CachedFocusSessionsTableFilterComposer,
+          $$CachedFocusSessionsTableOrderingComposer,
+          $$CachedFocusSessionsTableAnnotationComposer,
+          $$CachedFocusSessionsTableCreateCompanionBuilder,
+          $$CachedFocusSessionsTableUpdateCompanionBuilder,
+          (
+            CachedFocusSession,
+            BaseReferences<
+              _$AppDatabase,
+              $CachedFocusSessionsTable,
+              CachedFocusSession
+            >,
+          ),
+          CachedFocusSession,
+          PrefetchHooks Function()
+        > {
+  $$CachedFocusSessionsTableTableManager(
+    _$AppDatabase db,
+    $CachedFocusSessionsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CachedFocusSessionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CachedFocusSessionsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$CachedFocusSessionsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> tag = const Value.absent(),
+                Value<String> skillId = const Value.absent(),
+                Value<double> actualMin = const Value.absent(),
+                Value<String> startedAt = const Value.absent(),
+                Value<String> endedAt = const Value.absent(),
+                Value<bool> verified = const Value.absent(),
+                Value<String?> unverifiedReason = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CachedFocusSessionsCompanion(
+                id: id,
+                tag: tag,
+                skillId: skillId,
+                actualMin: actualMin,
+                startedAt: startedAt,
+                endedAt: endedAt,
+                verified: verified,
+                unverifiedReason: unverifiedReason,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String tag,
+                required String skillId,
+                required double actualMin,
+                required String startedAt,
+                required String endedAt,
+                required bool verified,
+                Value<String?> unverifiedReason = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CachedFocusSessionsCompanion.insert(
+                id: id,
+                tag: tag,
+                skillId: skillId,
+                actualMin: actualMin,
+                startedAt: startedAt,
+                endedAt: endedAt,
+                verified: verified,
+                unverifiedReason: unverifiedReason,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CachedFocusSessionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CachedFocusSessionsTable,
+      CachedFocusSession,
+      $$CachedFocusSessionsTableFilterComposer,
+      $$CachedFocusSessionsTableOrderingComposer,
+      $$CachedFocusSessionsTableAnnotationComposer,
+      $$CachedFocusSessionsTableCreateCompanionBuilder,
+      $$CachedFocusSessionsTableUpdateCompanionBuilder,
+      (
+        CachedFocusSession,
+        BaseReferences<
+          _$AppDatabase,
+          $CachedFocusSessionsTable,
+          CachedFocusSession
+        >,
+      ),
+      CachedFocusSession,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -11794,4 +13305,8 @@ class $AppDatabaseManager {
       );
   $$CachedCosmeticsTableTableManager get cachedCosmetics =>
       $$CachedCosmeticsTableTableManager(_db, _db.cachedCosmetics);
+  $$CachedTrialResultsTableTableManager get cachedTrialResults =>
+      $$CachedTrialResultsTableTableManager(_db, _db.cachedTrialResults);
+  $$CachedFocusSessionsTableTableManager get cachedFocusSessions =>
+      $$CachedFocusSessionsTableTableManager(_db, _db.cachedFocusSessions);
 }

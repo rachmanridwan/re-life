@@ -26,6 +26,9 @@ import 'features/prologue/create_character_screen.dart';
 import 'features/prologue/prologue_complete_screen.dart';
 import 'features/prologue/reveal_screen.dart';
 import 'features/prologue/splash_screen.dart';
+import 'features/focus/focus_screen.dart';
+import 'features/trials/trial_run_screen.dart';
+import 'features/trials/trials_screen.dart';
 import 'features/training/chapter_screens.dart';
 import 'features/training/finale_screen.dart';
 import 'features/training/training_hub_screen.dart';
@@ -151,6 +154,26 @@ GoRouter buildRouter({
     ),
     GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
     GoRoute(path: '/habit/new', builder: (_, _) => const NewHabitScreen()),
+    GoRoute(path: '/trials', builder: (_, _) => const TrialsScreen()),
+    GoRoute(
+      path: '/trials/:trial',
+      redirect: (_, s) =>
+          const {
+            'pushups',
+            'plank',
+            'cooper',
+          }.contains(s.pathParameters['trial'])
+          ? null
+          : '/trials',
+      builder: (_, s) => TrialRunScreen(trial: s.pathParameters['trial']!),
+    ),
+    GoRoute(
+      path: '/focus',
+      builder: (_, s) => FocusScreen(
+        initialTag: s.uri.queryParameters['tag'],
+        initialMinutes: int.tryParse(s.uri.queryParameters['minutes'] ?? ''),
+      ),
+    ),
     GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
     GoRoute(path: '/create', builder: (_, _) => const CreateCharacterScreen()),
     GoRoute(path: '/reveal', builder: (_, _) => const RevealScreen()),

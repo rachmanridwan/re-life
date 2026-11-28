@@ -16,7 +16,7 @@ Tags: **[DECIDED]** · **[ASSUMPTION]** default to build with, owner may change 
 | Backend | Supabase: Postgres, Auth (email, Apple, Google), Edge Functions (TypeScript/Deno), Storage, pg_cron, Vault | DECIDED |
 | Region | Supabase Singapore (closest to Indonesia) | ASSUMPTION · VERIFY UU PDP transfer rules |
 | Push | APNs via Firebase Cloud Messaging | ASSUMPTION |
-| On-device ML | Google ML Kit pose detection (Trials), Apple Vision OCR (receipts) | ASSUMPTION · VERIFY iOS support in Flutter plugins |
+| On-device ML | Apple Vision body-pose (Trials) through a small platform channel, Apple Vision OCR (receipts) | DECIDED #80: ML Kit has no arm64-simulator build |
 | Analytics / crashes | PostHog, Sentry | ASSUMPTION |
 | LLM features | Claude API from Edge Functions (comprehension checks, patch-notes phrasing) | ASSUMPTION |
 

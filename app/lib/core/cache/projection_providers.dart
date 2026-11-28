@@ -9,6 +9,7 @@ import '../providers.dart';
 import 'level_up.dart';
 import 'projection_models.dart';
 import 'projection_remote.dart';
+import 'measure_service.dart';
 import 'onboarding_service.dart';
 import 'proof_service.dart';
 import 'quests_service.dart';
@@ -108,6 +109,10 @@ final proofServiceProvider = Provider<ProofService>(
 
 final questsServiceProvider = Provider<QuestsService>(
   (ref) => SupabaseQuestsService(ref.watch(supabaseClientProvider)),
+);
+
+final measureServiceProvider = Provider<MeasureService>(
+  (ref) => SupabaseMeasureService(ref.watch(supabaseClientProvider)),
 );
 
 final onboardingServiceProvider = Provider<OnboardingService>(
