@@ -252,6 +252,7 @@ class TreasuryRepository {
     required int dayOfMonth,
     required int categoryId,
     int? methodId,
+    String? createdOn,
   }) async {
     final n = _name(name);
     _amount(amount);
@@ -266,6 +267,7 @@ class TreasuryRepository {
             dayOfMonth: dayOfMonth,
             categoryId: categoryId,
             methodId: Value(methodId),
+            createdOn: Value(_day(createdOn ?? today)),
           ),
         );
   }
@@ -325,11 +327,15 @@ final treasuryKeyStoreProvider = Provider<TreasuryKeyStore>(
   (_) => KeychainTreasuryKeys(),
 );
 
+final treasuryStorageProvider = Provider<TreasuryStorage>(
+  (ref) => TreasuryStorage(keys: ref.watch(treasuryKeyStoreProvider)),
+);
+
 /// The signed-in person's encrypted Treasury file, or null when signed out. Closed when the account changes.
 final treasuryDatabaseProvider = Provider<TreasuryDatabase?>((ref) {
   final uid = ref.watch(currentUserIdProvider);
   if (uid == null) return null;
-  final db = TreasuryDatabase.open(uid, ref.watch(treasuryKeyStoreProvider));
+  final db = ref.watch(treasuryStorageProvider).open(uid);
   ref.onDispose(db.close);
   return db;
 });
@@ -341,8 +347,21 @@ final treasuryRepositoryProvider = Provider<TreasuryRepository?>((ref) {
 
 class TreasuryController extends AsyncNotifier<TreasuryData?> {
   @override
-  Future<TreasuryData?> build() async =>
-      ref.watch(treasuryRepositoryProvider)?.load();
+  Future<TreasuryData?> build() async {
+    final repo = ref.watch(treasuryRepositoryProvider);
+    if (repo == null) return null;
+    try {
+      final data = await repo.load();
+      final uid = ref.read(currentUserIdProvider);
+      if (uid != null)
+        await ref.read(treasuryStorageProvider).keepOutOfBackups(uid);
+      return data;
+    } catch (e) {
+      // A file this phone cannot unlock is a state of its own, not a failure to retry.
+      if (looksLocked(e)) throw const TreasuryLocked();
+      rethrow;
+    }
+  }
 
   /// Runs a change and reloads. Failures reach the caller as [TreasuryFailure].
   Future<T> change<T>(Future<T> Function(TreasuryRepository repo) job) async {
@@ -352,9 +371,27 @@ class TreasuryController extends AsyncNotifier<TreasuryData?> {
     state = AsyncData(await repo.load());
     return out;
   }
+
+  /// Deletes the Treasury this phone cannot open (and its key) and starts an empty one.
+  Future<void> startOver() async {
+    final uid = ref.read(currentUserIdProvider);
+    if (uid == null) return;
+    ref.invalidate(
+      treasuryDatabaseProvider,
+    ); // closes the connection to the old file
+    await ref.read(treasuryStorageProvider).erase(uid);
+    ref.invalidate(treasuryRepositoryProvider);
+    ref.invalidateSelf();
+    await future;
+  }
 }
 
+/// A Treasury that cannot be unlocked is not retried (Riverpod 3 retries a throwing provider by default):
+/// trying again can never succeed, and the person has to be told. Other failures retry a few times.
 final treasuryProvider =
     AsyncNotifierProvider<TreasuryController, TreasuryData?>(
       TreasuryController.new,
+      retry: (count, error) => error is TreasuryLocked || count >= 3
+          ? null
+          : Duration(seconds: count + 1),
     );

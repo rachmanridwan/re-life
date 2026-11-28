@@ -8,7 +8,7 @@ import '../../core/errors.dart';
 import '../../design_system/design_system.dart';
 import '../../l10n/treasury_strings.dart';
 import '../shared_widgets.dart';
-import 'treasury_database.dart' show TrGoal;
+import 'treasury_database.dart' show TrGoal, TreasuryLocked;
 import 'treasury_logic.dart';
 import 'treasury_repository.dart';
 
@@ -80,6 +80,8 @@ class _TreasuryScreenState extends ConsumerState<TreasuryScreen> {
             const SizedBox(height: 12),
             if (async.isLoading && data == null)
               const SkeletonCards()
+            else if (async.hasError && async.error is TreasuryLocked)
+              _LockedPanel(onStartOver: _confirmStartOver)
             else if (async.hasError && data == null)
               StatePanel(
                 icon: ReIconId.treasury,
@@ -122,6 +124,30 @@ class _TreasuryScreenState extends ConsumerState<TreasuryScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> _confirmStartOver() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Start a new Treasury?'),
+        content: const Text(
+          'This deletes the locked file on this phone for good. It cannot be recovered, because its key stayed on the other phone. You will start with an empty Treasury.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Keep it'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Delete and start new'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await _run(() => ref.read(treasuryProvider.notifier).startOver());
   }
 
   List<Widget> _content(
@@ -596,7 +622,7 @@ class _BillRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final late = !bill.paid && bill.dueOn.compareTo(today) < 0;
+    final late = bill.counts && !bill.paid && bill.dueOn.compareTo(today) < 0;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
@@ -628,4 +654,18 @@ class _BillRow extends StatelessWidget {
       ),
     );
   }
+}
+
+class _LockedPanel extends StatelessWidget {
+  const _LockedPanel({required this.onStartOver});
+  final VoidCallback onStartOver;
+
+  @override
+  Widget build(BuildContext context) => StatePanel(
+    icon: ReIconId.treasury,
+    title: 'This Treasury is locked',
+    body: TreasuryStrings.locked,
+    actionLabel: 'Start a new Treasury',
+    onAction: onStartOver,
+  );
 }

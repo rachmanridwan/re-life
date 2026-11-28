@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -82,6 +83,11 @@ class TrRecurring extends Table {
   IntColumn get categoryId => integer().references(TrCategories, #id)();
   IntColumn get methodId => integer().nullable().references(TrMethods, #id)();
   BoolColumn get active => boolean().withDefault(const Constant(true))();
+
+  /// The day the bill was added. A bill counts from its first due date on or after this day, so adding rent
+  /// on the 28th does not make this month's 5th a missed payment.
+  TextColumn get createdOn =>
+      text().withDefault(const Constant('1970-01-01'))();
 }
 
 /// One row per bill per month once it is paid.
@@ -124,23 +130,8 @@ const defaultMethods = ['Cash', 'Bank', 'E-wallet', 'Card'];
 class TreasuryDatabase extends _$TreasuryDatabase {
   TreasuryDatabase(super.e);
 
-  /// Opens the encrypted Treasury file of one signed-in user. The file is `treasury-<user>.sqlite` in the
-  /// app-support folder and the key is `treasury_key_<user>` in the Keychain, so a second account on the
-  /// same phone gets its own, empty Treasury and cannot read the first one's.
-  factory TreasuryDatabase.open(String userId, TreasuryKeyStore keys) =>
-      TreasuryDatabase(
-        LazyDatabase(() async {
-          final dir = await getApplicationSupportDirectory();
-          final key = await keys.keyFor(userId);
-          return NativeDatabase.createInBackground(
-            File(p.join(dir.path, 'treasury-$userId.sqlite')),
-            setup: (db) => applyKey(db, key),
-          );
-        }),
-      );
-
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -157,6 +148,9 @@ class TreasuryDatabase extends _$TreasuryDatabase {
           for (final n in defaultMethods) TrMethodsCompanion.insert(name: n),
         ]);
       });
+    },
+    onUpgrade: (m, from, to) async {
+      if (from < 2) await m.addColumn(trRecurring, trRecurring.createdOn);
     },
   );
 }
@@ -211,4 +205,80 @@ class KeychainTreasuryKeys implements TreasuryKeyStore {
 
   @override
   Future<void> forget(String userId) => _storage.delete(key: _name(userId));
+}
+
+/// The file a person's Treasury cannot be opened with the key this phone has: it was backed up from another
+/// phone (the key never travels), or the Keychain item is gone. The data cannot be recovered.
+class TreasuryLocked implements Exception {
+  const TreasuryLocked();
+  @override
+  String toString() =>
+      'This Treasury was locked on another phone and cannot be opened here.';
+}
+
+/// SQLite's "file is not a database" (code 26) is what a wrong key looks like.
+bool looksLocked(Object e) {
+  if (e is TreasuryLocked) return true;
+  final t = e.toString().toLowerCase();
+  return t.contains('not a database') ||
+      t.contains('code 26') ||
+      t.contains('sqlite_notadb');
+}
+
+/// Where Treasury files live and how they are opened, erased and kept out of backups.
+class TreasuryStorage {
+  TreasuryStorage({
+    required this.keys,
+    Future<Directory> Function()? directory,
+    this.background = true,
+  }) : _directory = directory ?? getApplicationSupportDirectory;
+  final TreasuryKeyStore keys;
+  final Future<Directory> Function() _directory;
+
+  /// Open on a background isolate (the app). Tests open in the foreground.
+  final bool background;
+
+  static const _channel = MethodChannel('relife/files');
+
+  Future<File> fileFor(String userId) async =>
+      File(p.join((await _directory()).path, 'treasury-$userId.sqlite'));
+
+  /// Opens one signed-in user's encrypted Treasury. The file is `treasury-<user>.sqlite` and the key is
+  /// `treasury_key_<user>` in the Keychain, so a second account on the same phone gets its own, empty Treasury.
+  TreasuryDatabase open(String userId) => TreasuryDatabase(
+    LazyDatabase(() async {
+      final file = await fileFor(userId);
+      final key = await keys.keyFor(userId);
+      void setup(dynamic db) => applyKey(db as Database, key);
+      return background
+          ? NativeDatabase.createInBackground(file, setup: setup)
+          : NativeDatabase(file, setup: setup);
+    }),
+  );
+
+  /// Deletes the file (and SQLite's side files) and forgets the key. Used to start a new Treasury when the old
+  /// one can no longer be opened, and by "erase Treasury" and "delete account" (M9).
+  Future<void> erase(String userId) async {
+    final file = await fileFor(userId);
+    for (final suffix in ['', '-wal', '-shm', '-journal']) {
+      final f = File('${file.path}$suffix');
+      if (await f.exists()) await f.delete();
+    }
+    await keys.forget(userId);
+  }
+
+  /// A backed-up copy could never be read on another phone (the key stays here), so keep the file out of
+  /// iCloud backups. Best effort: it only matters on iOS.
+  Future<void> keepOutOfBackups(String userId) async {
+    try {
+      await _channel.invokeMethod<void>(
+        'excludeFromBackup',
+        (await fileFor(userId)).path,
+      );
+    } on MissingPluginException {
+      // not iOS (tests): nothing to exclude
+    } on PlatformException {
+      // a file that does not exist yet: tried again at the next load
+    }
+  }
 }

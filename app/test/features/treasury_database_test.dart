@@ -135,4 +135,94 @@ void main() {
       expect(k, matches(RegExp(r'^[0-9a-f]{64}$')));
     });
   });
+
+  group('a Treasury this phone cannot unlock', () {
+    test('a wrong key reads as locked, and a transient error does not', () async {
+      await writeSecret();
+      final wrong = TreasuryStorage(
+        keys: _FixedKeys(_keyB),
+        directory: () async => dir,
+        background: false,
+      );
+      // the file was written as treasury.sqlite above; copy it to the name storage uses
+      file.copySync('${dir.path}/treasury-u1.sqlite');
+      final db = wrong.open('u1');
+      addTearDown(db.close);
+      Object? error;
+      try {
+        await db.select(db.trCategories).get();
+      } catch (e) {
+        error = e;
+      }
+      expect(error, isNotNull);
+      expect(looksLocked(error!), isTrue);
+      expect(looksLocked(StateError('disk full')), isFalse);
+      expect(looksLocked(const TreasuryLocked()), isTrue);
+    });
+
+    test(
+      'erasing deletes the file and its side files and forgets the key',
+      () async {
+        final keys = _FixedKeys(_keyA);
+        final storage = TreasuryStorage(
+          keys: keys,
+          directory: () async => dir,
+          background: false,
+        );
+        final db = storage.open('u1');
+        await db.select(db.trCategories).get();
+        await db.close();
+        for (final suffix in ['-wal', '-shm']) {
+          File('${dir.path}/treasury-u1.sqlite$suffix').writeAsStringSync('x');
+        }
+        expect(File('${dir.path}/treasury-u1.sqlite').existsSync(), isTrue);
+        await storage.erase('u1');
+        expect(
+          Directory(
+            dir.path,
+          ).listSync().where((f) => f.path.contains('treasury-u1')),
+          isEmpty,
+        );
+        expect(keys.forgotten, ['u1']);
+      },
+    );
+
+    test(
+      'an existing v1 file gains the bill creation day when it is opened',
+      () async {
+        // a v1 database: the recurring table without created_on
+        final raw = sql.sqlite3.open(file.path);
+        applyKey(raw, _keyA);
+        raw.execute(
+          'CREATE TABLE tr_categories (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, kind TEXT NOT NULL, archived INTEGER NOT NULL DEFAULT 0)',
+        );
+        raw.execute(
+          'CREATE TABLE tr_recurring (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, amount INTEGER NOT NULL, day_of_month INTEGER NOT NULL, category_id INTEGER NOT NULL, method_id INTEGER, active INTEGER NOT NULL DEFAULT 1)',
+        );
+        raw.execute(
+          "INSERT INTO tr_recurring (name, amount, day_of_month, category_id) VALUES ('Rent', 100, 5, 1)",
+        );
+        raw.execute('PRAGMA user_version = 1');
+        raw.close();
+        final db = open(_keyA);
+        addTearDown(db.close);
+        final bills = await db.select(db.trRecurring).get();
+        expect(
+          bills.single.createdOn,
+          '1970-01-01',
+          reason: 'an old bill counts from the start',
+        );
+      },
+    );
+  });
+}
+
+class _FixedKeys implements TreasuryKeyStore {
+  _FixedKeys(this._key);
+  final String _key;
+  final forgotten = <String>[];
+  @override
+  Future<String> keyFor(String userId) async => _key;
+  @override
+  Future<void> forget(String userId) async => forgotten.add(userId);
 }

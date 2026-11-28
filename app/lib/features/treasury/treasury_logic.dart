@@ -218,8 +218,8 @@ double? emergencyMonths(Iterable<TrGoal> goals, double? avgMonthlySpend) {
   return g.savedAmount / avgMonthlySpend;
 }
 
-/// Average monthly spending over the last [months] complete months that have any, or this month's spending
-/// when there is no history yet.
+/// Average monthly spending over the last [months] complete months that have any. Null until one full month
+/// of spending exists: a few days of a first month would make any fund look like a year of cover.
 double? averageMonthlySpend(
   Iterable<TrTransaction> txs,
   String thisMonth,
@@ -231,9 +231,7 @@ double? averageMonthlySpend(
     final s = summarize(txs, m).spent;
     if (s > 0) totals.add(s.toDouble());
   }
-  if (totals.isNotEmpty) return totals.reduce((a, b) => a + b) / totals.length;
-  final now = summarize(txs, thisMonth).spent;
-  return now > 0 ? now.toDouble() : null;
+  return totals.isEmpty ? null : totals.reduce((a, b) => a + b) / totals.length;
 }
 
 /// Share of consistency 0..1 from the steadiness of monthly spending over the last complete months.
@@ -262,6 +260,10 @@ class BillDue {
   final String dueOn;
   final String? paidOn;
   bool get paid => paidOn != null;
+
+  /// A bill counts from its first due date on or after the day it was added: adding rent on the 28th does
+  /// not turn this month's 5th into a missed payment.
+  bool get counts => dueOn.compareTo(bill.createdOn) >= 0;
 }
 
 /// The bills of [month] with their due day and whether they were paid.

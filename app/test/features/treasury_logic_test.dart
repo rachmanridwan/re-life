@@ -31,15 +31,17 @@ TrGoal goal(int target, int saved, {bool emergency = false}) => TrGoal(
   emergency: emergency,
   createdAt: '',
 );
-TrRecurringData bill(int day) => TrRecurringData(
-  id: ++_id,
-  name: 'Rent',
-  amount: 1000000,
-  dayOfMonth: day,
-  categoryId: 3,
-  methodId: null,
-  active: true,
-);
+TrRecurringData bill(int day, {String created = '2000-01-01'}) =>
+    TrRecurringData(
+      id: ++_id,
+      name: 'Rent',
+      amount: 1000000,
+      dayOfMonth: day,
+      categoryId: 3,
+      methodId: null,
+      active: true,
+      createdOn: created,
+    );
 TrBillPayment paid(int billId, String month, String on) => TrBillPayment(
   recurringId: billId,
   month: month,
@@ -251,7 +253,7 @@ void main() {
     });
 
     test(
-      'the average spend ignores empty months and falls back to this month',
+      'the average spend ignores empty months and waits for one full month',
       () {
         expect(
           averageMonthlySpend(
@@ -266,7 +268,9 @@ void main() {
         );
         expect(
           averageMonthlySpend([tx('expense', 700, '2026-11-05')], '2026-11', 3),
-          700,
+          isNull,
+          reason:
+              'a partial first month would make any fund look like a year of cover',
         );
         expect(averageMonthlySpend([], '2026-11', 3), isNull);
       },
