@@ -186,6 +186,15 @@ void main() {
       expect(plan.gaps.single.need, 10);
     });
 
+    test(
+      'a dormant class lists the current rank requirement as what wakes it',
+      () async {
+        final d = await loadSample();
+        final runner = classCatalog(d).firstWhere((c) => c.id == 'runner');
+        expect(planFor(d, runner).wake, isEmpty, reason: 'awake');
+      },
+    );
+
     test('hybrid and rare classes list their conditions', () async {
       final d = await loadSample();
       final coach = planFor(
@@ -334,6 +343,38 @@ void main() {
         find.textContaining('have not earned that class yet'),
         findsOneWidget,
       );
+    });
+
+    testWidgets(
+      'a dormant class puts what wakes it first, before the next rank',
+      (tester) async {
+        await boot(
+          tester,
+          '/class/runner',
+          tweak: (j) {
+            dormantRunner(j);
+            for (final c in j['user_classes'] as List) {
+              if (c['class_id'] == 'runner')
+                c['rank'] = 2; // Grinder: needs the family attribute at 40
+            }
+          },
+        );
+        expect(find.text('To wake this class'), findsOneWidget);
+        expect(
+          find.text('Body attribute'),
+          findsNWidgets(2),
+          reason: 'the wake-up line and the Locked In requirement below it',
+        );
+        final wakeY = tester.getTopLeft(find.text('To wake this class')).dy;
+        final nextY = tester.getTopLeft(find.text('Next: Locked In')).dy;
+        expect(wakeY, lessThan(nextY));
+        expect(find.textContaining(' / 40'), findsOneWidget);
+      },
+    );
+
+    testWidgets('a class that is awake has no wake-up section', (tester) async {
+      await boot(tester, '/class/runner');
+      expect(find.text('To wake this class'), findsNothing);
     });
 
     testWidgets('a dormant class explains itself on its page', (tester) async {

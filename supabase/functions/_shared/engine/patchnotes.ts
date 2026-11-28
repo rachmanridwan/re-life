@@ -3,6 +3,7 @@
 // never written by hand; only `new content` and `known issues` come from config/patch_notes.json.
 // A drop appears here under Nerfs with the reason, and is never pushed as a notification.
 // Pure and deterministic.
+import { localDay } from './holds.ts';
 import { dayNumber, dayString } from './project.ts';
 import type { AttributeSnapshot } from './project.ts';
 import type { ClassEvent } from './classes.ts';
@@ -23,6 +24,7 @@ export interface PatchContent {
 }
 
 export interface PatchNoteInput {
+  tz: string;
   weekStart: string; // Monday
   snapshots: Pick<AttributeSnapshot, 'date' | 'attr' | 'shown' | 'effort' | 'capability' | 'reason'>[];
   skillLevels: Map<string, Map<string, number>>;
@@ -67,14 +69,19 @@ export const mondayOf = (day: string): string => {
   return dayString(n - ((n + 3) % 7)); // 1970-01-01 was a Thursday
 };
 
-/** Completed weeks (Monday starts) that still need a note: after the first day of data, before this week. */
-export function weeksToWrite(today: string, firstDay: string, existing: Set<string>, weeksBack: number): string[] {
+/**
+ * Weeks (Monday starts) whose note should be (re)built today: completed at least `writeAfterDays` ago, so
+ * a late HealthKit sync (it only runs when the app is opened) has had time to arrive, and not frozen.
+ * A note is frozen once it has been opened; until then it is rebuilt from the latest data.
+ */
+export function weeksToWrite(today: string, firstDay: string, frozen: Set<string>, weeksBack: number, writeAfterDays = 0): string[] {
   const thisMonday = dayNumber(mondayOf(today));
   const out: string[] = [];
   for (let w = thisMonday - 7; w >= thisMonday - 7 * weeksBack; w -= 7) {
     const start = dayString(w);
     if (dayString(w + 6) < firstDay) break; // the person did not exist yet
-    if (!existing.has(start)) out.push(start);
+    if (dayNumber(today) - (w + 6) < writeAfterDays) continue; // still waiting for late data
+    if (!frozen.has(start)) out.push(start);
   }
   return out.reverse();
 }
@@ -85,7 +92,7 @@ function reasonsFor(attr: string, start: Input1, end: Input1, up: boolean, inp: 
   const e1 = end.effort;
   const c0 = start.capability;
   const c1 = end.capability;
-  const newSignals = inp.signals.filter((s) => s.attr === attr && s.measured_at.slice(0, 10) >= inp.weekStart && s.measured_at.slice(0, 10) <= weekEnd);
+  const newSignals = inp.signals.filter((s) => s.attr === attr && localDay(s.measured_at, inp.tz) >= inp.weekStart && localDay(s.measured_at, inp.tz) <= weekEnd);
   if (e0 !== null && e1 !== null && Math.abs(e1 - e0) >= 0.01) {
     out.push(
       up

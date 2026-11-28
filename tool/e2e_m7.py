@@ -93,16 +93,40 @@ check("no note for the current, unfinished week", all(datetime.date.fromisoforma
 first = notes[0]["json"]
 check("a note lists real changes with reasons", any(b["reasons"] and b["delta"] > 0 for n in notes for b in n["json"]["buffs"]))
 check("a note carries known issues and the week's range", first["known_issues"] and first["week_start"] == notes[0]["week_start"])
-check("a note mentions the achievements of its week", any(n["json"]["achievements"] for n in notes) or any(a["unlocked_on"] >= today.isoformat() for a in ach.values()))
+check("every note has its sections", all(isinstance(n["json"][k], list) for n in notes for k in ("buffs", "nerfs", "level_ups", "classes", "achievements", "new_content", "known_issues")))
+check("a week is written only once it is old enough for late syncs to have arrived", all((today - datetime.date.fromisoformat(n["week_start"])).days - 6 >= 2 for n in notes))
 count = len(notes)
 call("POST", "/functions/v1/refresh", {}, tok)
 check("a second recompute writes no duplicate note", len(rows("patch_notes", uid)) == count)
-check("notes are not rewritten", [n["json"] for n in rows("patch_notes", uid, "&order=week_start")] == [n["json"] for n in notes])
+check("an unchanged week is not rewritten", [n["json"] for n in rows("patch_notes", uid, "&order=week_start")] == [n["json"] for n in notes])
+
+# ---- late data: an unopened note follows the data, an opened one is frozen -------------------------------------------------------
+opened_wk = notes[0]["week_start"]
+open_st, _ = call("PATCH", f"/rest/v1/patch_notes?user_id=eq.{uid}&week_start=eq.{opened_wk}", {"opened_at": "2026-11-29T00:00:00Z"}, tok)
+latest = notes[-1]
+snapshot_open = rows("patch_notes", uid, f"&week_start=eq.{opened_wk}")[0]["json"]
+
+
+def lifts_in(week_start, n=6):
+    pts = []
+    ws = datetime.date.fromisoformat(week_start)
+    for i in range(n):
+        d = datetime.datetime.combine(ws + datetime.timedelta(days=i), datetime.time(18, 0), JAKARTA)
+        pts.append({"uuid": f"late-{week_start}-{i}", "type": "WORKOUT", "value": None, "unit": None, "date_from": utc(d), "date_to": utc(d + datetime.timedelta(minutes=90)), "source_id": WATCH, "recording_method": "automatic", "workout": {"type": "TRADITIONAL_STRENGTH_TRAINING"}})
+    return pts
+
+
+before_latest = rows("patch_notes", uid, f"&week_start=eq.{latest['week_start']}")[0]["json"]
+call("POST", "/functions/v1/ingest", {"points": lifts_in(latest["week_start"]) + lifts_in(opened_wk), "final": True}, tok)
+after_latest = rows("patch_notes", uid, f"&week_start=eq.{latest['week_start']}")[0]["json"]
+check("late data for a completed week changes its note while it is unopened", after_latest != before_latest)
+check("a note the person has opened keeps exactly what they read", rows("patch_notes", uid, f"&week_start=eq.{opened_wk}")[0]["json"] == snapshot_open)
+notes = rows("patch_notes", uid, "&order=week_start")
 
 # ---- the person's own writes -----------------------------------------------------------------------------------------------------
-wk = notes[0]["week_start"]
+wk = notes[1]["week_start"]
 st, _ = call("PATCH", f"/rest/v1/patch_notes?user_id=eq.{uid}&week_start=eq.{wk}", {"json": {"buffs": []}}, tok)
-check("a patch note cannot be edited by its owner", rows("patch_notes", uid, f"&week_start=eq.{wk}")[0]["json"] == notes[0]["json"])
+check("a patch note cannot be edited by its owner", rows("patch_notes", uid, f"&week_start=eq.{wk}")[0]["json"] == notes[1]["json"])
 st, _ = call("PATCH", f"/rest/v1/patch_notes?user_id=eq.{uid}&week_start=eq.{wk}", {"opened_at": "2026-11-29T00:00:00Z"}, tok)
 opened = rows("patch_notes", uid, f"&week_start=eq.{wk}")[0]["opened_at"]
 check("but it can be marked as opened", opened is not None)

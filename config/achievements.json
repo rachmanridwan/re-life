@@ -308,7 +308,8 @@
         "type": "prologue"
       },
       "hidden": false,
-      "available": true
+      "available": true,
+      "title": "title:prologue_complete"
     },
     {
       "id": "tut_placed",

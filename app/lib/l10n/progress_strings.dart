@@ -12,6 +12,8 @@ abstract final class ProgressStrings {
       'Your highest awake class. You can pick a different one.';
   static const plannerNote =
       'Compared with your numbers today. Skill levels never drop; the rest can.';
+  static const wakeNote =
+      'Meet these again and the class wakes up the same day. Keep going on the next rank in the meantime.';
   static const topRank = 'This class is at its top rank.';
   static String dormantExplain(String since) =>
       'Dormant since $since: an attribute or Willpower requirement of this rank has been missed for 14 days. The rank is kept and wakes up the day you meet it again.';

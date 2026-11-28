@@ -175,6 +175,7 @@ test('the catalog is complete and every available achievement can be evaluated',
   assert.equal(ids.length, 30);
   assert.deepEqual(earned({}), [], 'nothing is earned from nothing');
   assert.ok(achievementCatalog.filter((a) => !a.available).every((a) => a.rule.type === 'credential'));
+  assert.equal(achievementCatalog.find((a) => a.id === 'tut_prologue')!.title, 'title:prologue_complete', 'the Prologue reuses its existing title instead of adding a second one');
 });
 
 test('milestones, tutorial, trial and standard achievements', () => {
@@ -257,6 +258,7 @@ test('achievements never change a stat: evaluating them cannot touch a projectio
 // ---------------------------------------------------------------- patch notes
 
 const note = (over: Partial<PatchNoteInput> = {}): PatchNoteInput => ({
+  tz: 'Asia/Jakarta',
   weekStart: '2026-11-16',
   snapshots: [],
   skillLevels: new Map(),
@@ -280,11 +282,34 @@ test('weeks are Monday to Sunday', () => {
   assert.equal(weekEndOf('2026-11-16'), '2026-11-22');
 });
 
-test('weeksToWrite lists completed weeks after the first day of data, oldest first, skipping the written ones', () => {
+test('weeksToWrite lists completed weeks after the first day of data, oldest first, skipping frozen ones', () => {
   assert.deepEqual(weeksToWrite('2026-11-25', '2026-11-01', new Set(), 8), ['2026-10-26', '2026-11-02', '2026-11-09', '2026-11-16']);
   assert.deepEqual(weeksToWrite('2026-11-25', '2026-11-01', new Set(['2026-11-09']), 8), ['2026-10-26', '2026-11-02', '2026-11-16']);
   assert.deepEqual(weeksToWrite('2026-11-25', '2026-11-20', new Set(), 8), ['2026-11-16'], 'a person who joined on the 20th gets the week that contains it');
   assert.deepEqual(weeksToWrite('2026-11-18', '2026-11-17', new Set(), 8), [], 'no completed week yet');
+});
+
+test('a week waits for late syncs: its note is not built until write_after_days after its Sunday', () => {
+  // the week of Nov 16-22 ends on Sunday the 22nd
+  assert.deepEqual(weeksToWrite('2026-11-23', '2026-11-01', new Set(), 1, 2), [], 'Monday: the week may still be syncing');
+  assert.deepEqual(weeksToWrite('2026-11-24', '2026-11-01', new Set(), 1, 2), ['2026-11-16'], 'Tuesday: two days after');
+  assert.equal(rules.patch_notes.write_after_days, rules.habits.late_sync_days, 'the same late-sync allowance as habits');
+});
+
+test('an opened note is frozen and an unopened one is rebuilt', () => {
+  const frozen = new Set(['2026-11-09']);
+  assert.ok(!weeksToWrite('2026-11-25', '2026-11-01', frozen, 8, 2).includes('2026-11-09'));
+  assert.ok(weeksToWrite('2026-11-25', '2026-11-01', frozen, 8, 2).includes('2026-11-16'));
+});
+
+test('a new reading counts in the week of the person\'s own calendar, not UTC', () => {
+  // Monday 00:30 in Jakarta is still Sunday in UTC
+  const sig = { kind: 'pushup_trial', attr: 'STR', percentile: 52, measured_at: '2026-11-22T17:30:00Z' };
+  const snaps = (w: string[]) => [snap(w[0], 'STR', 30, { effort: 0.3 }), snap(w[1], 'STR', 40, { effort: 0.3, capability: 50 })];
+  const prev = buildPatchNote(note({ snapshots: snaps(['2026-11-15', '2026-11-22']), signals: [sig] }), rules);
+  assert.ok(!prev.buffs[0].reasons.join(' ').includes('new pushup trial'), 'it belongs to the week that starts on the 23rd');
+  const next = buildPatchNote(note({ weekStart: '2026-11-23', snapshots: snaps(['2026-11-22', '2026-11-29']), signals: [sig] }), rules);
+  assert.match(next.buffs[0].reasons.join(' '), /new pushup trial reading/);
 });
 
 test('a buff lists the attribute, the change and a real reason; a drop is a nerf with its reason', () => {
