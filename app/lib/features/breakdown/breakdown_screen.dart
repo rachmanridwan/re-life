@@ -282,13 +282,16 @@ class _Content extends StatelessWidget {
         .reversed
         .toList();
     final cap = s.capabilityInfo;
+    // A reading derived from the watch (VO2max) rates the attribute without being a stored row, so the
+    // snapshot is the only place that knows about it.
+    final derived = cap != null && !list.any((x) => x.id == cap['signal_id']);
     return ReCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('Capability signals', style: ReText.heading(16)),
           const SizedBox(height: 12),
-          if (list.isEmpty)
+          if (list.isEmpty && !derived)
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
@@ -298,6 +301,26 @@ class _Content extends StatelessWidget {
               child: Text(
                 'Unrated. This half of ${meta.code} needs a measurement: a Trial or a wearable reading. Until then it counts as 0 and your effort carries the number.',
                 style: ReText.ui(12, color: ReColors.muted, height: 1.45),
+              ),
+            ),
+          if (derived)
+            Container(
+              margin: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: ReColors.paper,
+                borderRadius: BorderRadius.circular(ReRadius.buttonSmall),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Watch reading', style: ReText.ui(14, weight: 600)),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${(cap['percentile'] as num).round()}th percentile · ${cap['age_days']} days ago from Apple Health${(cap['age_weight'] as num) < 1 ? ' · counts at ${(((cap['age_weight'] as num) * 100)).round()}% (older readings fade)' : ''}',
+                    style: ReText.caption,
+                  ),
+                ],
               ),
             ),
           for (final x in list)

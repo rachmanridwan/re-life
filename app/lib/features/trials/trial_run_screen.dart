@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/cache/measure_service.dart';
 import '../../core/cache/projection_providers.dart';
+import '../../core/screen_awake.dart';
 import '../../design_system/design_system.dart';
 import '../../l10n/measure_strings.dart';
 import '../prologue/prologue_widgets.dart';
@@ -44,6 +45,7 @@ class _TrialRunScreenState extends ConsumerState<TrialRunScreen>
   late DateTime _t0;
   Duration _elapsed = Duration.zero;
   String _clientId = newClientId();
+  late final AwakeLease _awake;
 
   // measuring
   PushupCounter _reps = PushupCounter();
@@ -70,6 +72,7 @@ class _TrialRunScreenState extends ConsumerState<TrialRunScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _awake = AwakeLease(ref.read(screenAwakeProvider));
   }
 
   @override
@@ -88,6 +91,7 @@ class _TrialRunScreenState extends ConsumerState<TrialRunScreen>
     WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
     _sub?.cancel();
+    _awake.release();
     super.dispose();
   }
 
@@ -119,6 +123,7 @@ class _TrialRunScreenState extends ConsumerState<TrialRunScreen>
       return;
     }
     if (!mounted) return;
+    _awake.acquire();
     setState(() {
       _phase = _Phase.countdown;
       _countdown = 3;
@@ -194,6 +199,7 @@ class _TrialRunScreenState extends ConsumerState<TrialRunScreen>
   Future<void> _finish() async {
     if (_phase != _Phase.running) return;
     _timer?.cancel();
+    _awake.release();
     await _sub?.cancel();
     _sub = null;
     await _pose?.stop();
@@ -380,6 +386,7 @@ class _TrialRunScreenState extends ConsumerState<TrialRunScreen>
 
   void _cancel() {
     _timer?.cancel();
+    _awake.release();
     _sub?.cancel();
     _pose?.stop();
     leave(context);

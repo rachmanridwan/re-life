@@ -37,13 +37,20 @@ typedef Env = ({
 });
 
 /// Seeds the on-device cache (as a previous session would have), then makes the network fail.
-Future<Env> boot(WidgetTester tester, {bool seed = true}) async {
+Future<Env> boot(
+  WidgetTester tester, {
+  bool seed = true,
+  void Function(Map<String, dynamic>)? tweak,
+}) async {
   await loadAppFonts();
   tester.view.physicalSize = const Size(390 * 3, 844 * 3);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
   final t = newRepo(
     now: DateTime.now().toUtc().subtract(const Duration(hours: 2)),
+    remote: tweak == null
+        ? null
+        : FakeProjectionRemote(() => sampleRemote(tweak: tweak)),
   ); // a stale cache, as after a long offline spell
   final proof = FakeProof();
   ProjectionData? cached;
@@ -460,6 +467,38 @@ void main() {
         await tester.tap(find.text("Let's go"));
         await tester.pumpAndSettle();
         expect(find.text('LEVEL UP'), findsNothing);
+      },
+    );
+  });
+
+  group('Breakdown: capability from a watch', () {
+    testWidgets(
+      'a watch VO2max rates AGI without being a stored row, and the screen says so',
+      (tester) async {
+        final env = await boot(
+          tester,
+          tweak: (j) {
+            j['capability_signals'] = [];
+            for (final s in j['attribute_snapshots'] as List) {
+              if (s['attr'] == 'AGI') {
+                (s['reason'] as Map)['unrated'] = false;
+                (s['reason'] as Map)['capability'] = {
+                  'signal_id': 'hk:abc',
+                  'percentile': 60,
+                  'age_days': 3,
+                  'age_weight': 1,
+                };
+              }
+            }
+          },
+        );
+        await pumpRouter(tester, env.container, start: '/attribute/AGI');
+        expect(find.text('Watch reading'), findsOneWidget);
+        expect(find.textContaining('60th percentile'), findsOneWidget);
+        expect(
+          find.textContaining('This half of AGI needs a measurement'),
+          findsNothing,
+        );
       },
     );
   });

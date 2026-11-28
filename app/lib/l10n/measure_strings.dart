@@ -22,10 +22,12 @@ abstract final class MeasureStrings {
   };
 
   static const pushupsSetup =
-      'Prop your phone on the floor, screen up, a metre or two away. Lie side-on so your whole body is in view, '
-      'arms straight, then start. Go all the way down and all the way up: half reps do not count.';
+      'Stand your phone upright on the floor, leaning against something, screen facing you, a metre or two away. '
+      'Get into position side-on to it so your whole body is in view, arms straight, then start. '
+      'Go all the way down and all the way up: half reps do not count.';
   static const plankSetup =
-      'Prop your phone on the floor, side-on, so your whole body is in view. Get into a plank, straight from shoulders to ankles. '
+      'Stand your phone upright on the floor, leaning against something, screen facing you. Get into a plank side-on to it '
+      'so your whole body is in view, straight from shoulders to ankles. '
       'The clock stops when your hips drop or rise for more than a couple of seconds.';
   static const cooperSetup =
       'Find open ground with a clear sky. Keep this screen open for the whole 12 minutes: the GPS is only read while the app is open. '
@@ -129,6 +131,8 @@ abstract final class MeasureStrings {
     'overlaps_session' => 'That overlaps another focus session.',
     'rejected' => switch (r.reason) {
       'too_short' => 'That was too short to count.',
+      'too_old' =>
+        'That session ended too long ago to be counted. Sessions have to be sent soon after they finish.',
       _ => 'That session could not be saved.',
     },
     _ => 'Could not reach the server. Check your connection and try again.',

@@ -12,10 +12,12 @@ import Vision
   }
 
   private let bodyPose = BodyPoseChannel()
+  private let screen = ScreenChannel()
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     bodyPose.register(messenger: engineBridge.applicationRegistrar.messenger())
+    screen.register(messenger: engineBridge.applicationRegistrar.messenger())
   }
 }
 
@@ -106,6 +108,24 @@ final class BodyPoseChannel {
       DispatchQueue.main.async {
         self?.busy = false
         result(out)
+      }
+    }
+  }
+}
+
+/// Keeps the screen from auto-locking while a Trial or a focus session runs. A locked phone sends the app to
+/// the background, which would count as leaving a focus session and stop the GPS during the Cooper run.
+final class ScreenChannel {
+  func register(messenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(name: "relife/screen", binaryMessenger: messenger)
+    channel.setMethodCallHandler { call, result in
+      guard call.method == "keepAwake", let on = call.arguments as? Bool else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      DispatchQueue.main.async {
+        UIApplication.shared.isIdleTimerDisabled = on
+        result(nil)
       }
     }
   }

@@ -8,12 +8,15 @@ import type { Rules, Sex } from './rules.ts';
 const VO2_SANE: [number, number] = [10, 90];
 
 /**
- * The latest verified VO2MAX reading (Apple Watch) as an AGI capability signal. The same kind as the
- * Cooper Trial ('vo2max'), so the more recent of the two wins. Returns [] when there is none in range.
+ * Every verified VO2MAX reading in range (Apple Watch) as an AGI capability signal. All of them, not only
+ * the newest: `project()` rebuilds the whole history and uses each signal from its own day on, so
+ * dropping the older readings would show AGI as Unrated before the latest one and change the decline
+ * history the person has already seen. The same kind as the Cooper Trial ('vo2max'), so the more
+ * recent of the two wins on any given day.
  */
 export function wearableSignals(events: EngineEvent[], profile: { birth_year: number | null; sex_for_norms: Sex | null }, now: Date, r: Rules): CapabilitySignal[] {
   const since = now.getTime() - r.norms.wearable_vo2max_max_age_days * 86_400_000;
-  let best: EngineEvent | null = null;
+  const out: CapabilitySignal[] = [];
   for (const e of events) {
     if (e.kind !== 'metric' || e.quantity.metric !== 'VO2MAX' || e.merged || e.hold_reason !== null) continue;
     if (!r.tiers[e.tier].counts_to_attributes) continue;
@@ -21,18 +24,14 @@ export function wearableSignals(events: EngineEvent[], profile: { birth_year: nu
     if (typeof v !== 'number' || !Number.isFinite(v) || v < VO2_SANE[0] || v > VO2_SANE[1]) continue;
     const at = Date.parse(e.end_at);
     if (at < since || at > now.getTime() + 86_400_000) continue;
-    if (!best || at > Date.parse(best.end_at) || (at === Date.parse(best.end_at) && e.id > best.id)) best = e;
-  }
-  if (!best) return [];
-  const value = best.quantity.value as number;
-  return [
-    {
-      id: `hk:${best.id}`,
+    out.push({
+      id: `hk:${e.id}`,
       attr: 'AGI',
       kind: 'vo2max',
-      value,
-      percentile: vo2maxPercentile(value, profile.birth_year, profile.sex_for_norms, now.getUTCFullYear(), r),
-      measured_at: best.end_at,
-    },
-  ];
+      value: v,
+      percentile: vo2maxPercentile(v, profile.birth_year, profile.sex_for_norms, now.getUTCFullYear(), r),
+      measured_at: e.end_at,
+    });
+  }
+  return out.sort((a, b) => a.measured_at.localeCompare(b.measured_at) || a.id.localeCompare(b.id));
 }

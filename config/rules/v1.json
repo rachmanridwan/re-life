@@ -465,7 +465,8 @@
       "reading": "reading",
       "language": "language"
     },
-    "coding_overlap_guard": true
+    "coding_overlap_guard": true,
+    "max_report_delay_min": 180
   },
   "norms": {
     "_note": "Percentile lookups for capability signals (GAME_DESIGN 5.1). All [ASSUMPTION] anchors are TUNABLE; every table is marked [VERIFY] until the owner confirms the source edition.",
