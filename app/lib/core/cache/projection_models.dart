@@ -345,7 +345,11 @@ class OnboardingInfo {
     required this.trainingFinishedAt,
     required this.trainingDismissedAt,
     required this.classes,
+    this.mainClassId,
+    this.displayedTitle,
   });
+  final String? mainClassId;
+  final String? displayedTitle;
   final String? displayName;
   final Map<String, dynamic> avatar;
   final List<String> focusGoals;
@@ -425,6 +429,10 @@ class ProjectionData {
     this.cosmetics = const {},
     this.trialResults = const [],
     this.focusSessions = const [],
+    this.classes = const [],
+    this.unlocked = const {},
+    this.achievementCatalog = const [],
+    this.patchNotes = const [],
   });
 
   final String ownerUserId;
@@ -457,6 +465,19 @@ class ProjectionData {
 
   /// Finished focus sessions, newest first.
   final List<FocusSessionInfo> focusSessions;
+
+  /// State of every class (rank 0 = not earned yet), from the server.
+  final List<ClassInfo> classes;
+
+  /// Unlocked achievement id -> the day it was noticed.
+  final Map<String, String> unlocked;
+  final List<AchievementInfo> achievementCatalog;
+
+  /// Weekly patch notes, newest week first.
+  final List<PatchNoteInfo> patchNotes;
+
+  int get unreadPatchNotes =>
+      patchNotes.where((n) => n.openedAt == null).length;
 
   /// The latest accepted result of a Trial ('pushups' | 'plank' | 'cooper'), if any.
   TrialResult? latestTrial(String trial) {
@@ -553,6 +574,81 @@ class ProjectionData {
     }
     return cur is num ? cur : fallback;
   }
+}
+
+class ClassEventInfo {
+  const ClassEventInfo(this.date, this.event, this.rank);
+  final String date;
+
+  /// earned | rank_up | dormant | reactivated
+  final String event;
+  final int rank;
+}
+
+class ClassInfo {
+  const ClassInfo({
+    required this.classId,
+    required this.family,
+    required this.kind,
+    required this.rank,
+    required this.dormant,
+    required this.dormantSince,
+    required this.heldSince,
+    required this.rankSince,
+    required this.history,
+  });
+  final String classId;
+  final String family;
+
+  /// ranked | hybrid | rare
+  final String kind;
+
+  /// 0 = not earned; 1.. = position in the rules' rank list.
+  final int rank;
+  final bool dormant;
+  final String? dormantSince;
+  final String? heldSince;
+  final String? rankSince;
+  final List<ClassEventInfo> history;
+
+  bool get earned => rank > 0;
+  bool get awake => earned && !dormant;
+}
+
+class AchievementInfo {
+  const AchievementInfo({
+    required this.id,
+    required this.name,
+    required this.description,
+    required this.kind,
+    required this.hidden,
+    required this.available,
+  });
+  final String id;
+  final String name;
+  final String description;
+  final String kind;
+  final bool hidden;
+  final bool available;
+}
+
+/// One weekly patch note: the server's JSON, read through typed getters.
+class PatchNoteInfo {
+  const PatchNoteInfo({
+    required this.weekStart,
+    required this.json,
+    required this.openedAt,
+  });
+  final String weekStart;
+  final Map<String, dynamic> json;
+  final DateTime? openedAt;
+
+  String get weekEnd => '${json['week_end'] ?? weekStart}';
+  bool get quiet => json['quiet'] == true;
+  List<Map<String, dynamic>> list(String key) =>
+      ((json[key] as List?) ?? const []).cast<Map<String, dynamic>>();
+  List<String> strings(String key) =>
+      ((json[key] as List?) ?? const []).cast<String>();
 }
 
 class TrialResult {

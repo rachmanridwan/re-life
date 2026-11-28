@@ -111,6 +111,13 @@ void main() {
         reason: 'the push-up Trial stored an STR capability signal',
       );
       expect(r.events.map((e) => e['kind']), containsAll(['trial', 'focus']));
+      expect(r.achievementCatalog, isNotNull);
+      expect(
+        r.achievements.map((a) => a['achievement_id']),
+        contains('tut_prologue'),
+      );
+      expect(r.patchNotes, isEmpty, reason: 'no completed week yet');
+      expect(r.profile, containsPair('main_class_id', null));
 
       // ...and the cache layer takes exactly those shapes.
       final db = AppDatabase(NativeDatabase.memory());
@@ -121,6 +128,8 @@ void main() {
       expect(data.latestTrial('pushups')!.value, 24);
       expect(data.focusSessions.single.verified, isTrue);
       expect(data.onboarding?.prologueCompletedAt, isNotNull);
+      expect(data.achievementCatalog, hasLength(30));
+      expect(data.unlocked, contains('tut_prologue'));
       expect(data.chapters.firstWhere((c) => c.n == 2).available, isTrue);
       await db.close();
       await client.dispose();

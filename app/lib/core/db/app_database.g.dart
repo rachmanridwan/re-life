@@ -6626,6 +6626,28 @@ class $CachedOnboardingTable extends CachedOnboarding
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _mainClassIdMeta = const VerificationMeta(
+    'mainClassId',
+  );
+  @override
+  late final GeneratedColumn<String> mainClassId = GeneratedColumn<String>(
+    'main_class_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _displayedTitleMeta = const VerificationMeta(
+    'displayedTitle',
+  );
+  @override
+  late final GeneratedColumn<String> displayedTitle = GeneratedColumn<String>(
+    'displayed_title',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -6639,6 +6661,8 @@ class $CachedOnboardingTable extends CachedOnboarding
     trainingFinishedAt,
     trainingDismissedAt,
     classesJson,
+    mainClassId,
+    displayedTitle,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -6746,6 +6770,24 @@ class $CachedOnboardingTable extends CachedOnboarding
         ),
       );
     }
+    if (data.containsKey('main_class_id')) {
+      context.handle(
+        _mainClassIdMeta,
+        mainClassId.isAcceptableOrUnknown(
+          data['main_class_id']!,
+          _mainClassIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('displayed_title')) {
+      context.handle(
+        _displayedTitleMeta,
+        displayedTitle.isAcceptableOrUnknown(
+          data['displayed_title']!,
+          _displayedTitleMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -6799,6 +6841,14 @@ class $CachedOnboardingTable extends CachedOnboarding
         DriftSqlType.string,
         data['${effectivePrefix}classes_json'],
       ),
+      mainClassId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}main_class_id'],
+      ),
+      displayedTitle: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}displayed_title'],
+      ),
     );
   }
 
@@ -6821,6 +6871,8 @@ class CachedOnboardingData extends DataClass
   final String? trainingFinishedAt;
   final String? trainingDismissedAt;
   final String? classesJson;
+  final String? mainClassId;
+  final String? displayedTitle;
   const CachedOnboardingData({
     required this.id,
     this.displayName,
@@ -6833,6 +6885,8 @@ class CachedOnboardingData extends DataClass
     this.trainingFinishedAt,
     this.trainingDismissedAt,
     this.classesJson,
+    this.mainClassId,
+    this.displayedTitle,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -6863,6 +6917,12 @@ class CachedOnboardingData extends DataClass
     }
     if (!nullToAbsent || classesJson != null) {
       map['classes_json'] = Variable<String>(classesJson);
+    }
+    if (!nullToAbsent || mainClassId != null) {
+      map['main_class_id'] = Variable<String>(mainClassId);
+    }
+    if (!nullToAbsent || displayedTitle != null) {
+      map['displayed_title'] = Variable<String>(displayedTitle);
     }
     return map;
   }
@@ -6896,6 +6956,12 @@ class CachedOnboardingData extends DataClass
       classesJson: classesJson == null && nullToAbsent
           ? const Value.absent()
           : Value(classesJson),
+      mainClassId: mainClassId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(mainClassId),
+      displayedTitle: displayedTitle == null && nullToAbsent
+          ? const Value.absent()
+          : Value(displayedTitle),
     );
   }
 
@@ -6926,6 +6992,8 @@ class CachedOnboardingData extends DataClass
         json['trainingDismissedAt'],
       ),
       classesJson: serializer.fromJson<String?>(json['classesJson']),
+      mainClassId: serializer.fromJson<String?>(json['mainClassId']),
+      displayedTitle: serializer.fromJson<String?>(json['displayedTitle']),
     );
   }
   @override
@@ -6943,6 +7011,8 @@ class CachedOnboardingData extends DataClass
       'trainingFinishedAt': serializer.toJson<String?>(trainingFinishedAt),
       'trainingDismissedAt': serializer.toJson<String?>(trainingDismissedAt),
       'classesJson': serializer.toJson<String?>(classesJson),
+      'mainClassId': serializer.toJson<String?>(mainClassId),
+      'displayedTitle': serializer.toJson<String?>(displayedTitle),
     };
   }
 
@@ -6958,6 +7028,8 @@ class CachedOnboardingData extends DataClass
     Value<String?> trainingFinishedAt = const Value.absent(),
     Value<String?> trainingDismissedAt = const Value.absent(),
     Value<String?> classesJson = const Value.absent(),
+    Value<String?> mainClassId = const Value.absent(),
+    Value<String?> displayedTitle = const Value.absent(),
   }) => CachedOnboardingData(
     id: id ?? this.id,
     displayName: displayName.present ? displayName.value : this.displayName,
@@ -6982,6 +7054,10 @@ class CachedOnboardingData extends DataClass
         ? trainingDismissedAt.value
         : this.trainingDismissedAt,
     classesJson: classesJson.present ? classesJson.value : this.classesJson,
+    mainClassId: mainClassId.present ? mainClassId.value : this.mainClassId,
+    displayedTitle: displayedTitle.present
+        ? displayedTitle.value
+        : this.displayedTitle,
   );
   CachedOnboardingData copyWithCompanion(CachedOnboardingCompanion data) {
     return CachedOnboardingData(
@@ -7016,6 +7092,12 @@ class CachedOnboardingData extends DataClass
       classesJson: data.classesJson.present
           ? data.classesJson.value
           : this.classesJson,
+      mainClassId: data.mainClassId.present
+          ? data.mainClassId.value
+          : this.mainClassId,
+      displayedTitle: data.displayedTitle.present
+          ? data.displayedTitle.value
+          : this.displayedTitle,
     );
   }
 
@@ -7032,7 +7114,9 @@ class CachedOnboardingData extends DataClass
           ..write('trainingBeforeJson: $trainingBeforeJson, ')
           ..write('trainingFinishedAt: $trainingFinishedAt, ')
           ..write('trainingDismissedAt: $trainingDismissedAt, ')
-          ..write('classesJson: $classesJson')
+          ..write('classesJson: $classesJson, ')
+          ..write('mainClassId: $mainClassId, ')
+          ..write('displayedTitle: $displayedTitle')
           ..write(')'))
         .toString();
   }
@@ -7050,6 +7134,8 @@ class CachedOnboardingData extends DataClass
     trainingFinishedAt,
     trainingDismissedAt,
     classesJson,
+    mainClassId,
+    displayedTitle,
   );
   @override
   bool operator ==(Object other) =>
@@ -7065,7 +7151,9 @@ class CachedOnboardingData extends DataClass
           other.trainingBeforeJson == this.trainingBeforeJson &&
           other.trainingFinishedAt == this.trainingFinishedAt &&
           other.trainingDismissedAt == this.trainingDismissedAt &&
-          other.classesJson == this.classesJson);
+          other.classesJson == this.classesJson &&
+          other.mainClassId == this.mainClassId &&
+          other.displayedTitle == this.displayedTitle);
 }
 
 class CachedOnboardingCompanion extends UpdateCompanion<CachedOnboardingData> {
@@ -7080,6 +7168,8 @@ class CachedOnboardingCompanion extends UpdateCompanion<CachedOnboardingData> {
   final Value<String?> trainingFinishedAt;
   final Value<String?> trainingDismissedAt;
   final Value<String?> classesJson;
+  final Value<String?> mainClassId;
+  final Value<String?> displayedTitle;
   const CachedOnboardingCompanion({
     this.id = const Value.absent(),
     this.displayName = const Value.absent(),
@@ -7092,6 +7182,8 @@ class CachedOnboardingCompanion extends UpdateCompanion<CachedOnboardingData> {
     this.trainingFinishedAt = const Value.absent(),
     this.trainingDismissedAt = const Value.absent(),
     this.classesJson = const Value.absent(),
+    this.mainClassId = const Value.absent(),
+    this.displayedTitle = const Value.absent(),
   });
   CachedOnboardingCompanion.insert({
     this.id = const Value.absent(),
@@ -7105,6 +7197,8 @@ class CachedOnboardingCompanion extends UpdateCompanion<CachedOnboardingData> {
     this.trainingFinishedAt = const Value.absent(),
     this.trainingDismissedAt = const Value.absent(),
     this.classesJson = const Value.absent(),
+    this.mainClassId = const Value.absent(),
+    this.displayedTitle = const Value.absent(),
   }) : avatarJson = Value(avatarJson),
        focusGoalsJson = Value(focusGoalsJson);
   static Insertable<CachedOnboardingData> custom({
@@ -7119,6 +7213,8 @@ class CachedOnboardingCompanion extends UpdateCompanion<CachedOnboardingData> {
     Expression<String>? trainingFinishedAt,
     Expression<String>? trainingDismissedAt,
     Expression<String>? classesJson,
+    Expression<String>? mainClassId,
+    Expression<String>? displayedTitle,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -7136,6 +7232,8 @@ class CachedOnboardingCompanion extends UpdateCompanion<CachedOnboardingData> {
       if (trainingDismissedAt != null)
         'training_dismissed_at': trainingDismissedAt,
       if (classesJson != null) 'classes_json': classesJson,
+      if (mainClassId != null) 'main_class_id': mainClassId,
+      if (displayedTitle != null) 'displayed_title': displayedTitle,
     });
   }
 
@@ -7151,6 +7249,8 @@ class CachedOnboardingCompanion extends UpdateCompanion<CachedOnboardingData> {
     Value<String?>? trainingFinishedAt,
     Value<String?>? trainingDismissedAt,
     Value<String?>? classesJson,
+    Value<String?>? mainClassId,
+    Value<String?>? displayedTitle,
   }) {
     return CachedOnboardingCompanion(
       id: id ?? this.id,
@@ -7164,6 +7264,8 @@ class CachedOnboardingCompanion extends UpdateCompanion<CachedOnboardingData> {
       trainingFinishedAt: trainingFinishedAt ?? this.trainingFinishedAt,
       trainingDismissedAt: trainingDismissedAt ?? this.trainingDismissedAt,
       classesJson: classesJson ?? this.classesJson,
+      mainClassId: mainClassId ?? this.mainClassId,
+      displayedTitle: displayedTitle ?? this.displayedTitle,
     );
   }
 
@@ -7207,6 +7309,12 @@ class CachedOnboardingCompanion extends UpdateCompanion<CachedOnboardingData> {
     if (classesJson.present) {
       map['classes_json'] = Variable<String>(classesJson.value);
     }
+    if (mainClassId.present) {
+      map['main_class_id'] = Variable<String>(mainClassId.value);
+    }
+    if (displayedTitle.present) {
+      map['displayed_title'] = Variable<String>(displayedTitle.value);
+    }
     return map;
   }
 
@@ -7223,7 +7331,9 @@ class CachedOnboardingCompanion extends UpdateCompanion<CachedOnboardingData> {
           ..write('trainingBeforeJson: $trainingBeforeJson, ')
           ..write('trainingFinishedAt: $trainingFinishedAt, ')
           ..write('trainingDismissedAt: $trainingDismissedAt, ')
-          ..write('classesJson: $classesJson')
+          ..write('classesJson: $classesJson, ')
+          ..write('mainClassId: $mainClassId, ')
+          ..write('displayedTitle: $displayedTitle')
           ..write(')'))
         .toString();
   }
@@ -8623,6 +8733,1275 @@ class CachedFocusSessionsCompanion extends UpdateCompanion<CachedFocusSession> {
   }
 }
 
+class $CachedUserClassesTable extends CachedUserClasses
+    with TableInfo<$CachedUserClassesTable, CachedUserClassesData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CachedUserClassesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _classIdMeta = const VerificationMeta(
+    'classId',
+  );
+  @override
+  late final GeneratedColumn<String> classId = GeneratedColumn<String>(
+    'class_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _familyMeta = const VerificationMeta('family');
+  @override
+  late final GeneratedColumn<String> family = GeneratedColumn<String>(
+    'family',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _rankMeta = const VerificationMeta('rank');
+  @override
+  late final GeneratedColumn<int> rank = GeneratedColumn<int>(
+    'rank',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dormantMeta = const VerificationMeta(
+    'dormant',
+  );
+  @override
+  late final GeneratedColumn<bool> dormant = GeneratedColumn<bool>(
+    'dormant',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("dormant" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _dormantSinceMeta = const VerificationMeta(
+    'dormantSince',
+  );
+  @override
+  late final GeneratedColumn<String> dormantSince = GeneratedColumn<String>(
+    'dormant_since',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _heldSinceMeta = const VerificationMeta(
+    'heldSince',
+  );
+  @override
+  late final GeneratedColumn<String> heldSince = GeneratedColumn<String>(
+    'held_since',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _rankSinceMeta = const VerificationMeta(
+    'rankSince',
+  );
+  @override
+  late final GeneratedColumn<String> rankSince = GeneratedColumn<String>(
+    'rank_since',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _historyJsonMeta = const VerificationMeta(
+    'historyJson',
+  );
+  @override
+  late final GeneratedColumn<String> historyJson = GeneratedColumn<String>(
+    'history_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    classId,
+    family,
+    kind,
+    rank,
+    dormant,
+    dormantSince,
+    heldSince,
+    rankSince,
+    historyJson,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cached_user_classes';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CachedUserClassesData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('class_id')) {
+      context.handle(
+        _classIdMeta,
+        classId.isAcceptableOrUnknown(data['class_id']!, _classIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_classIdMeta);
+    }
+    if (data.containsKey('family')) {
+      context.handle(
+        _familyMeta,
+        family.isAcceptableOrUnknown(data['family']!, _familyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_familyMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('rank')) {
+      context.handle(
+        _rankMeta,
+        rank.isAcceptableOrUnknown(data['rank']!, _rankMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_rankMeta);
+    }
+    if (data.containsKey('dormant')) {
+      context.handle(
+        _dormantMeta,
+        dormant.isAcceptableOrUnknown(data['dormant']!, _dormantMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dormantMeta);
+    }
+    if (data.containsKey('dormant_since')) {
+      context.handle(
+        _dormantSinceMeta,
+        dormantSince.isAcceptableOrUnknown(
+          data['dormant_since']!,
+          _dormantSinceMeta,
+        ),
+      );
+    }
+    if (data.containsKey('held_since')) {
+      context.handle(
+        _heldSinceMeta,
+        heldSince.isAcceptableOrUnknown(data['held_since']!, _heldSinceMeta),
+      );
+    }
+    if (data.containsKey('rank_since')) {
+      context.handle(
+        _rankSinceMeta,
+        rankSince.isAcceptableOrUnknown(data['rank_since']!, _rankSinceMeta),
+      );
+    }
+    if (data.containsKey('history_json')) {
+      context.handle(
+        _historyJsonMeta,
+        historyJson.isAcceptableOrUnknown(
+          data['history_json']!,
+          _historyJsonMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_historyJsonMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {classId};
+  @override
+  CachedUserClassesData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CachedUserClassesData(
+      classId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}class_id'],
+      )!,
+      family: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}family'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      rank: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}rank'],
+      )!,
+      dormant: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}dormant'],
+      )!,
+      dormantSince: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}dormant_since'],
+      ),
+      heldSince: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}held_since'],
+      ),
+      rankSince: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}rank_since'],
+      ),
+      historyJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}history_json'],
+      )!,
+    );
+  }
+
+  @override
+  $CachedUserClassesTable createAlias(String alias) {
+    return $CachedUserClassesTable(attachedDatabase, alias);
+  }
+}
+
+class CachedUserClassesData extends DataClass
+    implements Insertable<CachedUserClassesData> {
+  final String classId;
+  final String family;
+  final String kind;
+  final int rank;
+  final bool dormant;
+  final String? dormantSince;
+  final String? heldSince;
+  final String? rankSince;
+  final String historyJson;
+  const CachedUserClassesData({
+    required this.classId,
+    required this.family,
+    required this.kind,
+    required this.rank,
+    required this.dormant,
+    this.dormantSince,
+    this.heldSince,
+    this.rankSince,
+    required this.historyJson,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['class_id'] = Variable<String>(classId);
+    map['family'] = Variable<String>(family);
+    map['kind'] = Variable<String>(kind);
+    map['rank'] = Variable<int>(rank);
+    map['dormant'] = Variable<bool>(dormant);
+    if (!nullToAbsent || dormantSince != null) {
+      map['dormant_since'] = Variable<String>(dormantSince);
+    }
+    if (!nullToAbsent || heldSince != null) {
+      map['held_since'] = Variable<String>(heldSince);
+    }
+    if (!nullToAbsent || rankSince != null) {
+      map['rank_since'] = Variable<String>(rankSince);
+    }
+    map['history_json'] = Variable<String>(historyJson);
+    return map;
+  }
+
+  CachedUserClassesCompanion toCompanion(bool nullToAbsent) {
+    return CachedUserClassesCompanion(
+      classId: Value(classId),
+      family: Value(family),
+      kind: Value(kind),
+      rank: Value(rank),
+      dormant: Value(dormant),
+      dormantSince: dormantSince == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dormantSince),
+      heldSince: heldSince == null && nullToAbsent
+          ? const Value.absent()
+          : Value(heldSince),
+      rankSince: rankSince == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rankSince),
+      historyJson: Value(historyJson),
+    );
+  }
+
+  factory CachedUserClassesData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CachedUserClassesData(
+      classId: serializer.fromJson<String>(json['classId']),
+      family: serializer.fromJson<String>(json['family']),
+      kind: serializer.fromJson<String>(json['kind']),
+      rank: serializer.fromJson<int>(json['rank']),
+      dormant: serializer.fromJson<bool>(json['dormant']),
+      dormantSince: serializer.fromJson<String?>(json['dormantSince']),
+      heldSince: serializer.fromJson<String?>(json['heldSince']),
+      rankSince: serializer.fromJson<String?>(json['rankSince']),
+      historyJson: serializer.fromJson<String>(json['historyJson']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'classId': serializer.toJson<String>(classId),
+      'family': serializer.toJson<String>(family),
+      'kind': serializer.toJson<String>(kind),
+      'rank': serializer.toJson<int>(rank),
+      'dormant': serializer.toJson<bool>(dormant),
+      'dormantSince': serializer.toJson<String?>(dormantSince),
+      'heldSince': serializer.toJson<String?>(heldSince),
+      'rankSince': serializer.toJson<String?>(rankSince),
+      'historyJson': serializer.toJson<String>(historyJson),
+    };
+  }
+
+  CachedUserClassesData copyWith({
+    String? classId,
+    String? family,
+    String? kind,
+    int? rank,
+    bool? dormant,
+    Value<String?> dormantSince = const Value.absent(),
+    Value<String?> heldSince = const Value.absent(),
+    Value<String?> rankSince = const Value.absent(),
+    String? historyJson,
+  }) => CachedUserClassesData(
+    classId: classId ?? this.classId,
+    family: family ?? this.family,
+    kind: kind ?? this.kind,
+    rank: rank ?? this.rank,
+    dormant: dormant ?? this.dormant,
+    dormantSince: dormantSince.present ? dormantSince.value : this.dormantSince,
+    heldSince: heldSince.present ? heldSince.value : this.heldSince,
+    rankSince: rankSince.present ? rankSince.value : this.rankSince,
+    historyJson: historyJson ?? this.historyJson,
+  );
+  CachedUserClassesData copyWithCompanion(CachedUserClassesCompanion data) {
+    return CachedUserClassesData(
+      classId: data.classId.present ? data.classId.value : this.classId,
+      family: data.family.present ? data.family.value : this.family,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      rank: data.rank.present ? data.rank.value : this.rank,
+      dormant: data.dormant.present ? data.dormant.value : this.dormant,
+      dormantSince: data.dormantSince.present
+          ? data.dormantSince.value
+          : this.dormantSince,
+      heldSince: data.heldSince.present ? data.heldSince.value : this.heldSince,
+      rankSince: data.rankSince.present ? data.rankSince.value : this.rankSince,
+      historyJson: data.historyJson.present
+          ? data.historyJson.value
+          : this.historyJson,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedUserClassesData(')
+          ..write('classId: $classId, ')
+          ..write('family: $family, ')
+          ..write('kind: $kind, ')
+          ..write('rank: $rank, ')
+          ..write('dormant: $dormant, ')
+          ..write('dormantSince: $dormantSince, ')
+          ..write('heldSince: $heldSince, ')
+          ..write('rankSince: $rankSince, ')
+          ..write('historyJson: $historyJson')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    classId,
+    family,
+    kind,
+    rank,
+    dormant,
+    dormantSince,
+    heldSince,
+    rankSince,
+    historyJson,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CachedUserClassesData &&
+          other.classId == this.classId &&
+          other.family == this.family &&
+          other.kind == this.kind &&
+          other.rank == this.rank &&
+          other.dormant == this.dormant &&
+          other.dormantSince == this.dormantSince &&
+          other.heldSince == this.heldSince &&
+          other.rankSince == this.rankSince &&
+          other.historyJson == this.historyJson);
+}
+
+class CachedUserClassesCompanion
+    extends UpdateCompanion<CachedUserClassesData> {
+  final Value<String> classId;
+  final Value<String> family;
+  final Value<String> kind;
+  final Value<int> rank;
+  final Value<bool> dormant;
+  final Value<String?> dormantSince;
+  final Value<String?> heldSince;
+  final Value<String?> rankSince;
+  final Value<String> historyJson;
+  final Value<int> rowid;
+  const CachedUserClassesCompanion({
+    this.classId = const Value.absent(),
+    this.family = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.rank = const Value.absent(),
+    this.dormant = const Value.absent(),
+    this.dormantSince = const Value.absent(),
+    this.heldSince = const Value.absent(),
+    this.rankSince = const Value.absent(),
+    this.historyJson = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CachedUserClassesCompanion.insert({
+    required String classId,
+    required String family,
+    required String kind,
+    required int rank,
+    required bool dormant,
+    this.dormantSince = const Value.absent(),
+    this.heldSince = const Value.absent(),
+    this.rankSince = const Value.absent(),
+    required String historyJson,
+    this.rowid = const Value.absent(),
+  }) : classId = Value(classId),
+       family = Value(family),
+       kind = Value(kind),
+       rank = Value(rank),
+       dormant = Value(dormant),
+       historyJson = Value(historyJson);
+  static Insertable<CachedUserClassesData> custom({
+    Expression<String>? classId,
+    Expression<String>? family,
+    Expression<String>? kind,
+    Expression<int>? rank,
+    Expression<bool>? dormant,
+    Expression<String>? dormantSince,
+    Expression<String>? heldSince,
+    Expression<String>? rankSince,
+    Expression<String>? historyJson,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (classId != null) 'class_id': classId,
+      if (family != null) 'family': family,
+      if (kind != null) 'kind': kind,
+      if (rank != null) 'rank': rank,
+      if (dormant != null) 'dormant': dormant,
+      if (dormantSince != null) 'dormant_since': dormantSince,
+      if (heldSince != null) 'held_since': heldSince,
+      if (rankSince != null) 'rank_since': rankSince,
+      if (historyJson != null) 'history_json': historyJson,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CachedUserClassesCompanion copyWith({
+    Value<String>? classId,
+    Value<String>? family,
+    Value<String>? kind,
+    Value<int>? rank,
+    Value<bool>? dormant,
+    Value<String?>? dormantSince,
+    Value<String?>? heldSince,
+    Value<String?>? rankSince,
+    Value<String>? historyJson,
+    Value<int>? rowid,
+  }) {
+    return CachedUserClassesCompanion(
+      classId: classId ?? this.classId,
+      family: family ?? this.family,
+      kind: kind ?? this.kind,
+      rank: rank ?? this.rank,
+      dormant: dormant ?? this.dormant,
+      dormantSince: dormantSince ?? this.dormantSince,
+      heldSince: heldSince ?? this.heldSince,
+      rankSince: rankSince ?? this.rankSince,
+      historyJson: historyJson ?? this.historyJson,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (classId.present) {
+      map['class_id'] = Variable<String>(classId.value);
+    }
+    if (family.present) {
+      map['family'] = Variable<String>(family.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (rank.present) {
+      map['rank'] = Variable<int>(rank.value);
+    }
+    if (dormant.present) {
+      map['dormant'] = Variable<bool>(dormant.value);
+    }
+    if (dormantSince.present) {
+      map['dormant_since'] = Variable<String>(dormantSince.value);
+    }
+    if (heldSince.present) {
+      map['held_since'] = Variable<String>(heldSince.value);
+    }
+    if (rankSince.present) {
+      map['rank_since'] = Variable<String>(rankSince.value);
+    }
+    if (historyJson.present) {
+      map['history_json'] = Variable<String>(historyJson.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedUserClassesCompanion(')
+          ..write('classId: $classId, ')
+          ..write('family: $family, ')
+          ..write('kind: $kind, ')
+          ..write('rank: $rank, ')
+          ..write('dormant: $dormant, ')
+          ..write('dormantSince: $dormantSince, ')
+          ..write('heldSince: $heldSince, ')
+          ..write('rankSince: $rankSince, ')
+          ..write('historyJson: $historyJson, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CachedAchievementsTable extends CachedAchievements
+    with TableInfo<$CachedAchievementsTable, CachedAchievement> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CachedAchievementsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _unlockedOnMeta = const VerificationMeta(
+    'unlockedOn',
+  );
+  @override
+  late final GeneratedColumn<String> unlockedOn = GeneratedColumn<String>(
+    'unlocked_on',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, unlockedOn];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cached_achievements';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CachedAchievement> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('unlocked_on')) {
+      context.handle(
+        _unlockedOnMeta,
+        unlockedOn.isAcceptableOrUnknown(data['unlocked_on']!, _unlockedOnMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_unlockedOnMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CachedAchievement map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CachedAchievement(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      unlockedOn: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}unlocked_on'],
+      )!,
+    );
+  }
+
+  @override
+  $CachedAchievementsTable createAlias(String alias) {
+    return $CachedAchievementsTable(attachedDatabase, alias);
+  }
+}
+
+class CachedAchievement extends DataClass
+    implements Insertable<CachedAchievement> {
+  final String id;
+  final String unlockedOn;
+  const CachedAchievement({required this.id, required this.unlockedOn});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['unlocked_on'] = Variable<String>(unlockedOn);
+    return map;
+  }
+
+  CachedAchievementsCompanion toCompanion(bool nullToAbsent) {
+    return CachedAchievementsCompanion(
+      id: Value(id),
+      unlockedOn: Value(unlockedOn),
+    );
+  }
+
+  factory CachedAchievement.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CachedAchievement(
+      id: serializer.fromJson<String>(json['id']),
+      unlockedOn: serializer.fromJson<String>(json['unlockedOn']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'unlockedOn': serializer.toJson<String>(unlockedOn),
+    };
+  }
+
+  CachedAchievement copyWith({String? id, String? unlockedOn}) =>
+      CachedAchievement(
+        id: id ?? this.id,
+        unlockedOn: unlockedOn ?? this.unlockedOn,
+      );
+  CachedAchievement copyWithCompanion(CachedAchievementsCompanion data) {
+    return CachedAchievement(
+      id: data.id.present ? data.id.value : this.id,
+      unlockedOn: data.unlockedOn.present
+          ? data.unlockedOn.value
+          : this.unlockedOn,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedAchievement(')
+          ..write('id: $id, ')
+          ..write('unlockedOn: $unlockedOn')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, unlockedOn);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CachedAchievement &&
+          other.id == this.id &&
+          other.unlockedOn == this.unlockedOn);
+}
+
+class CachedAchievementsCompanion extends UpdateCompanion<CachedAchievement> {
+  final Value<String> id;
+  final Value<String> unlockedOn;
+  final Value<int> rowid;
+  const CachedAchievementsCompanion({
+    this.id = const Value.absent(),
+    this.unlockedOn = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CachedAchievementsCompanion.insert({
+    required String id,
+    required String unlockedOn,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       unlockedOn = Value(unlockedOn);
+  static Insertable<CachedAchievement> custom({
+    Expression<String>? id,
+    Expression<String>? unlockedOn,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (unlockedOn != null) 'unlocked_on': unlockedOn,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CachedAchievementsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? unlockedOn,
+    Value<int>? rowid,
+  }) {
+    return CachedAchievementsCompanion(
+      id: id ?? this.id,
+      unlockedOn: unlockedOn ?? this.unlockedOn,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (unlockedOn.present) {
+      map['unlocked_on'] = Variable<String>(unlockedOn.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedAchievementsCompanion(')
+          ..write('id: $id, ')
+          ..write('unlockedOn: $unlockedOn, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CachedPatchNotesTable extends CachedPatchNotes
+    with TableInfo<$CachedPatchNotesTable, CachedPatchNote> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CachedPatchNotesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _weekStartMeta = const VerificationMeta(
+    'weekStart',
+  );
+  @override
+  late final GeneratedColumn<String> weekStart = GeneratedColumn<String>(
+    'week_start',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _jsonMeta = const VerificationMeta('json');
+  @override
+  late final GeneratedColumn<String> json = GeneratedColumn<String>(
+    'json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _openedAtMeta = const VerificationMeta(
+    'openedAt',
+  );
+  @override
+  late final GeneratedColumn<String> openedAt = GeneratedColumn<String>(
+    'opened_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [weekStart, json, openedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cached_patch_notes';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CachedPatchNote> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('week_start')) {
+      context.handle(
+        _weekStartMeta,
+        weekStart.isAcceptableOrUnknown(data['week_start']!, _weekStartMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_weekStartMeta);
+    }
+    if (data.containsKey('json')) {
+      context.handle(
+        _jsonMeta,
+        json.isAcceptableOrUnknown(data['json']!, _jsonMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_jsonMeta);
+    }
+    if (data.containsKey('opened_at')) {
+      context.handle(
+        _openedAtMeta,
+        openedAt.isAcceptableOrUnknown(data['opened_at']!, _openedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {weekStart};
+  @override
+  CachedPatchNote map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CachedPatchNote(
+      weekStart: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}week_start'],
+      )!,
+      json: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}json'],
+      )!,
+      openedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}opened_at'],
+      ),
+    );
+  }
+
+  @override
+  $CachedPatchNotesTable createAlias(String alias) {
+    return $CachedPatchNotesTable(attachedDatabase, alias);
+  }
+}
+
+class CachedPatchNote extends DataClass implements Insertable<CachedPatchNote> {
+  final String weekStart;
+  final String json;
+  final String? openedAt;
+  const CachedPatchNote({
+    required this.weekStart,
+    required this.json,
+    this.openedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['week_start'] = Variable<String>(weekStart);
+    map['json'] = Variable<String>(json);
+    if (!nullToAbsent || openedAt != null) {
+      map['opened_at'] = Variable<String>(openedAt);
+    }
+    return map;
+  }
+
+  CachedPatchNotesCompanion toCompanion(bool nullToAbsent) {
+    return CachedPatchNotesCompanion(
+      weekStart: Value(weekStart),
+      json: Value(json),
+      openedAt: openedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(openedAt),
+    );
+  }
+
+  factory CachedPatchNote.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CachedPatchNote(
+      weekStart: serializer.fromJson<String>(json['weekStart']),
+      json: serializer.fromJson<String>(json['json']),
+      openedAt: serializer.fromJson<String?>(json['openedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'weekStart': serializer.toJson<String>(weekStart),
+      'json': serializer.toJson<String>(json),
+      'openedAt': serializer.toJson<String?>(openedAt),
+    };
+  }
+
+  CachedPatchNote copyWith({
+    String? weekStart,
+    String? json,
+    Value<String?> openedAt = const Value.absent(),
+  }) => CachedPatchNote(
+    weekStart: weekStart ?? this.weekStart,
+    json: json ?? this.json,
+    openedAt: openedAt.present ? openedAt.value : this.openedAt,
+  );
+  CachedPatchNote copyWithCompanion(CachedPatchNotesCompanion data) {
+    return CachedPatchNote(
+      weekStart: data.weekStart.present ? data.weekStart.value : this.weekStart,
+      json: data.json.present ? data.json.value : this.json,
+      openedAt: data.openedAt.present ? data.openedAt.value : this.openedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedPatchNote(')
+          ..write('weekStart: $weekStart, ')
+          ..write('json: $json, ')
+          ..write('openedAt: $openedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(weekStart, json, openedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CachedPatchNote &&
+          other.weekStart == this.weekStart &&
+          other.json == this.json &&
+          other.openedAt == this.openedAt);
+}
+
+class CachedPatchNotesCompanion extends UpdateCompanion<CachedPatchNote> {
+  final Value<String> weekStart;
+  final Value<String> json;
+  final Value<String?> openedAt;
+  final Value<int> rowid;
+  const CachedPatchNotesCompanion({
+    this.weekStart = const Value.absent(),
+    this.json = const Value.absent(),
+    this.openedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CachedPatchNotesCompanion.insert({
+    required String weekStart,
+    required String json,
+    this.openedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : weekStart = Value(weekStart),
+       json = Value(json);
+  static Insertable<CachedPatchNote> custom({
+    Expression<String>? weekStart,
+    Expression<String>? json,
+    Expression<String>? openedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (weekStart != null) 'week_start': weekStart,
+      if (json != null) 'json': json,
+      if (openedAt != null) 'opened_at': openedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CachedPatchNotesCompanion copyWith({
+    Value<String>? weekStart,
+    Value<String>? json,
+    Value<String?>? openedAt,
+    Value<int>? rowid,
+  }) {
+    return CachedPatchNotesCompanion(
+      weekStart: weekStart ?? this.weekStart,
+      json: json ?? this.json,
+      openedAt: openedAt ?? this.openedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (weekStart.present) {
+      map['week_start'] = Variable<String>(weekStart.value);
+    }
+    if (json.present) {
+      map['json'] = Variable<String>(json.value);
+    }
+    if (openedAt.present) {
+      map['opened_at'] = Variable<String>(openedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedPatchNotesCompanion(')
+          ..write('weekStart: $weekStart, ')
+          ..write('json: $json, ')
+          ..write('openedAt: $openedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CachedCatalogsTable extends CachedCatalogs
+    with TableInfo<$CachedCatalogsTable, CachedCatalog> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CachedCatalogsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _jsonMeta = const VerificationMeta('json');
+  @override
+  late final GeneratedColumn<String> json = GeneratedColumn<String>(
+    'json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [name, json];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cached_catalogs';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CachedCatalog> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('json')) {
+      context.handle(
+        _jsonMeta,
+        json.isAcceptableOrUnknown(data['json']!, _jsonMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_jsonMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {name};
+  @override
+  CachedCatalog map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CachedCatalog(
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      json: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}json'],
+      )!,
+    );
+  }
+
+  @override
+  $CachedCatalogsTable createAlias(String alias) {
+    return $CachedCatalogsTable(attachedDatabase, alias);
+  }
+}
+
+class CachedCatalog extends DataClass implements Insertable<CachedCatalog> {
+  final String name;
+  final String json;
+  const CachedCatalog({required this.name, required this.json});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['name'] = Variable<String>(name);
+    map['json'] = Variable<String>(json);
+    return map;
+  }
+
+  CachedCatalogsCompanion toCompanion(bool nullToAbsent) {
+    return CachedCatalogsCompanion(name: Value(name), json: Value(json));
+  }
+
+  factory CachedCatalog.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CachedCatalog(
+      name: serializer.fromJson<String>(json['name']),
+      json: serializer.fromJson<String>(json['json']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'name': serializer.toJson<String>(name),
+      'json': serializer.toJson<String>(json),
+    };
+  }
+
+  CachedCatalog copyWith({String? name, String? json}) =>
+      CachedCatalog(name: name ?? this.name, json: json ?? this.json);
+  CachedCatalog copyWithCompanion(CachedCatalogsCompanion data) {
+    return CachedCatalog(
+      name: data.name.present ? data.name.value : this.name,
+      json: data.json.present ? data.json.value : this.json,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedCatalog(')
+          ..write('name: $name, ')
+          ..write('json: $json')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(name, json);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CachedCatalog &&
+          other.name == this.name &&
+          other.json == this.json);
+}
+
+class CachedCatalogsCompanion extends UpdateCompanion<CachedCatalog> {
+  final Value<String> name;
+  final Value<String> json;
+  final Value<int> rowid;
+  const CachedCatalogsCompanion({
+    this.name = const Value.absent(),
+    this.json = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CachedCatalogsCompanion.insert({
+    required String name,
+    required String json,
+    this.rowid = const Value.absent(),
+  }) : name = Value(name),
+       json = Value(json);
+  static Insertable<CachedCatalog> custom({
+    Expression<String>? name,
+    Expression<String>? json,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (name != null) 'name': name,
+      if (json != null) 'json': json,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CachedCatalogsCompanion copyWith({
+    Value<String>? name,
+    Value<String>? json,
+    Value<int>? rowid,
+  }) {
+    return CachedCatalogsCompanion(
+      name: name ?? this.name,
+      json: json ?? this.json,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (json.present) {
+      map['json'] = Variable<String>(json.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedCatalogsCompanion(')
+          ..write('name: $name, ')
+          ..write('json: $json, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -8660,6 +10039,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $CachedTrialResultsTable(this);
   late final $CachedFocusSessionsTable cachedFocusSessions =
       $CachedFocusSessionsTable(this);
+  late final $CachedUserClassesTable cachedUserClasses =
+      $CachedUserClassesTable(this);
+  late final $CachedAchievementsTable cachedAchievements =
+      $CachedAchievementsTable(this);
+  late final $CachedPatchNotesTable cachedPatchNotes = $CachedPatchNotesTable(
+    this,
+  );
+  late final $CachedCatalogsTable cachedCatalogs = $CachedCatalogsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -8684,6 +10071,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     cachedCosmetics,
     cachedTrialResults,
     cachedFocusSessions,
+    cachedUserClasses,
+    cachedAchievements,
+    cachedPatchNotes,
+    cachedCatalogs,
   ];
 }
 
@@ -12110,6 +13501,8 @@ typedef $$CachedOnboardingTableCreateCompanionBuilder =
       Value<String?> trainingFinishedAt,
       Value<String?> trainingDismissedAt,
       Value<String?> classesJson,
+      Value<String?> mainClassId,
+      Value<String?> displayedTitle,
     });
 typedef $$CachedOnboardingTableUpdateCompanionBuilder =
     CachedOnboardingCompanion Function({
@@ -12124,6 +13517,8 @@ typedef $$CachedOnboardingTableUpdateCompanionBuilder =
       Value<String?> trainingFinishedAt,
       Value<String?> trainingDismissedAt,
       Value<String?> classesJson,
+      Value<String?> mainClassId,
+      Value<String?> displayedTitle,
     });
 
 class $$CachedOnboardingTableFilterComposer
@@ -12187,6 +13582,16 @@ class $$CachedOnboardingTableFilterComposer
 
   ColumnFilters<String> get classesJson => $composableBuilder(
     column: $table.classesJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get mainClassId => $composableBuilder(
+    column: $table.mainClassId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get displayedTitle => $composableBuilder(
+    column: $table.displayedTitle,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -12254,6 +13659,16 @@ class $$CachedOnboardingTableOrderingComposer
     column: $table.classesJson,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get mainClassId => $composableBuilder(
+    column: $table.mainClassId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get displayedTitle => $composableBuilder(
+    column: $table.displayedTitle,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$CachedOnboardingTableAnnotationComposer
@@ -12317,6 +13732,16 @@ class $$CachedOnboardingTableAnnotationComposer
     column: $table.classesJson,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get mainClassId => $composableBuilder(
+    column: $table.mainClassId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get displayedTitle => $composableBuilder(
+    column: $table.displayedTitle,
+    builder: (column) => column,
+  );
 }
 
 class $$CachedOnboardingTableTableManager
@@ -12367,6 +13792,8 @@ class $$CachedOnboardingTableTableManager
                 Value<String?> trainingFinishedAt = const Value.absent(),
                 Value<String?> trainingDismissedAt = const Value.absent(),
                 Value<String?> classesJson = const Value.absent(),
+                Value<String?> mainClassId = const Value.absent(),
+                Value<String?> displayedTitle = const Value.absent(),
               }) => CachedOnboardingCompanion(
                 id: id,
                 displayName: displayName,
@@ -12379,6 +13806,8 @@ class $$CachedOnboardingTableTableManager
                 trainingFinishedAt: trainingFinishedAt,
                 trainingDismissedAt: trainingDismissedAt,
                 classesJson: classesJson,
+                mainClassId: mainClassId,
+                displayedTitle: displayedTitle,
               ),
           createCompanionCallback:
               ({
@@ -12393,6 +13822,8 @@ class $$CachedOnboardingTableTableManager
                 Value<String?> trainingFinishedAt = const Value.absent(),
                 Value<String?> trainingDismissedAt = const Value.absent(),
                 Value<String?> classesJson = const Value.absent(),
+                Value<String?> mainClassId = const Value.absent(),
+                Value<String?> displayedTitle = const Value.absent(),
               }) => CachedOnboardingCompanion.insert(
                 id: id,
                 displayName: displayName,
@@ -12405,6 +13836,8 @@ class $$CachedOnboardingTableTableManager
                 trainingFinishedAt: trainingFinishedAt,
                 trainingDismissedAt: trainingDismissedAt,
                 classesJson: classesJson,
+                mainClassId: mainClassId,
+                displayedTitle: displayedTitle,
               ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
@@ -13264,6 +14697,767 @@ typedef $$CachedFocusSessionsTableProcessedTableManager =
       CachedFocusSession,
       PrefetchHooks Function()
     >;
+typedef $$CachedUserClassesTableCreateCompanionBuilder =
+    CachedUserClassesCompanion Function({
+      required String classId,
+      required String family,
+      required String kind,
+      required int rank,
+      required bool dormant,
+      Value<String?> dormantSince,
+      Value<String?> heldSince,
+      Value<String?> rankSince,
+      required String historyJson,
+      Value<int> rowid,
+    });
+typedef $$CachedUserClassesTableUpdateCompanionBuilder =
+    CachedUserClassesCompanion Function({
+      Value<String> classId,
+      Value<String> family,
+      Value<String> kind,
+      Value<int> rank,
+      Value<bool> dormant,
+      Value<String?> dormantSince,
+      Value<String?> heldSince,
+      Value<String?> rankSince,
+      Value<String> historyJson,
+      Value<int> rowid,
+    });
+
+class $$CachedUserClassesTableFilterComposer
+    extends Composer<_$AppDatabase, $CachedUserClassesTable> {
+  $$CachedUserClassesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get classId => $composableBuilder(
+    column: $table.classId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get family => $composableBuilder(
+    column: $table.family,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get rank => $composableBuilder(
+    column: $table.rank,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get dormant => $composableBuilder(
+    column: $table.dormant,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get dormantSince => $composableBuilder(
+    column: $table.dormantSince,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get heldSince => $composableBuilder(
+    column: $table.heldSince,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get rankSince => $composableBuilder(
+    column: $table.rankSince,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get historyJson => $composableBuilder(
+    column: $table.historyJson,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CachedUserClassesTableOrderingComposer
+    extends Composer<_$AppDatabase, $CachedUserClassesTable> {
+  $$CachedUserClassesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get classId => $composableBuilder(
+    column: $table.classId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get family => $composableBuilder(
+    column: $table.family,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get rank => $composableBuilder(
+    column: $table.rank,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get dormant => $composableBuilder(
+    column: $table.dormant,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get dormantSince => $composableBuilder(
+    column: $table.dormantSince,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get heldSince => $composableBuilder(
+    column: $table.heldSince,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get rankSince => $composableBuilder(
+    column: $table.rankSince,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get historyJson => $composableBuilder(
+    column: $table.historyJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CachedUserClassesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CachedUserClassesTable> {
+  $$CachedUserClassesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get classId =>
+      $composableBuilder(column: $table.classId, builder: (column) => column);
+
+  GeneratedColumn<String> get family =>
+      $composableBuilder(column: $table.family, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<int> get rank =>
+      $composableBuilder(column: $table.rank, builder: (column) => column);
+
+  GeneratedColumn<bool> get dormant =>
+      $composableBuilder(column: $table.dormant, builder: (column) => column);
+
+  GeneratedColumn<String> get dormantSince => $composableBuilder(
+    column: $table.dormantSince,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get heldSince =>
+      $composableBuilder(column: $table.heldSince, builder: (column) => column);
+
+  GeneratedColumn<String> get rankSince =>
+      $composableBuilder(column: $table.rankSince, builder: (column) => column);
+
+  GeneratedColumn<String> get historyJson => $composableBuilder(
+    column: $table.historyJson,
+    builder: (column) => column,
+  );
+}
+
+class $$CachedUserClassesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CachedUserClassesTable,
+          CachedUserClassesData,
+          $$CachedUserClassesTableFilterComposer,
+          $$CachedUserClassesTableOrderingComposer,
+          $$CachedUserClassesTableAnnotationComposer,
+          $$CachedUserClassesTableCreateCompanionBuilder,
+          $$CachedUserClassesTableUpdateCompanionBuilder,
+          (
+            CachedUserClassesData,
+            BaseReferences<
+              _$AppDatabase,
+              $CachedUserClassesTable,
+              CachedUserClassesData
+            >,
+          ),
+          CachedUserClassesData,
+          PrefetchHooks Function()
+        > {
+  $$CachedUserClassesTableTableManager(
+    _$AppDatabase db,
+    $CachedUserClassesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CachedUserClassesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CachedUserClassesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CachedUserClassesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> classId = const Value.absent(),
+                Value<String> family = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<int> rank = const Value.absent(),
+                Value<bool> dormant = const Value.absent(),
+                Value<String?> dormantSince = const Value.absent(),
+                Value<String?> heldSince = const Value.absent(),
+                Value<String?> rankSince = const Value.absent(),
+                Value<String> historyJson = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CachedUserClassesCompanion(
+                classId: classId,
+                family: family,
+                kind: kind,
+                rank: rank,
+                dormant: dormant,
+                dormantSince: dormantSince,
+                heldSince: heldSince,
+                rankSince: rankSince,
+                historyJson: historyJson,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String classId,
+                required String family,
+                required String kind,
+                required int rank,
+                required bool dormant,
+                Value<String?> dormantSince = const Value.absent(),
+                Value<String?> heldSince = const Value.absent(),
+                Value<String?> rankSince = const Value.absent(),
+                required String historyJson,
+                Value<int> rowid = const Value.absent(),
+              }) => CachedUserClassesCompanion.insert(
+                classId: classId,
+                family: family,
+                kind: kind,
+                rank: rank,
+                dormant: dormant,
+                dormantSince: dormantSince,
+                heldSince: heldSince,
+                rankSince: rankSince,
+                historyJson: historyJson,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CachedUserClassesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CachedUserClassesTable,
+      CachedUserClassesData,
+      $$CachedUserClassesTableFilterComposer,
+      $$CachedUserClassesTableOrderingComposer,
+      $$CachedUserClassesTableAnnotationComposer,
+      $$CachedUserClassesTableCreateCompanionBuilder,
+      $$CachedUserClassesTableUpdateCompanionBuilder,
+      (
+        CachedUserClassesData,
+        BaseReferences<
+          _$AppDatabase,
+          $CachedUserClassesTable,
+          CachedUserClassesData
+        >,
+      ),
+      CachedUserClassesData,
+      PrefetchHooks Function()
+    >;
+typedef $$CachedAchievementsTableCreateCompanionBuilder =
+    CachedAchievementsCompanion Function({
+      required String id,
+      required String unlockedOn,
+      Value<int> rowid,
+    });
+typedef $$CachedAchievementsTableUpdateCompanionBuilder =
+    CachedAchievementsCompanion Function({
+      Value<String> id,
+      Value<String> unlockedOn,
+      Value<int> rowid,
+    });
+
+class $$CachedAchievementsTableFilterComposer
+    extends Composer<_$AppDatabase, $CachedAchievementsTable> {
+  $$CachedAchievementsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get unlockedOn => $composableBuilder(
+    column: $table.unlockedOn,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CachedAchievementsTableOrderingComposer
+    extends Composer<_$AppDatabase, $CachedAchievementsTable> {
+  $$CachedAchievementsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get unlockedOn => $composableBuilder(
+    column: $table.unlockedOn,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CachedAchievementsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CachedAchievementsTable> {
+  $$CachedAchievementsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get unlockedOn => $composableBuilder(
+    column: $table.unlockedOn,
+    builder: (column) => column,
+  );
+}
+
+class $$CachedAchievementsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CachedAchievementsTable,
+          CachedAchievement,
+          $$CachedAchievementsTableFilterComposer,
+          $$CachedAchievementsTableOrderingComposer,
+          $$CachedAchievementsTableAnnotationComposer,
+          $$CachedAchievementsTableCreateCompanionBuilder,
+          $$CachedAchievementsTableUpdateCompanionBuilder,
+          (
+            CachedAchievement,
+            BaseReferences<
+              _$AppDatabase,
+              $CachedAchievementsTable,
+              CachedAchievement
+            >,
+          ),
+          CachedAchievement,
+          PrefetchHooks Function()
+        > {
+  $$CachedAchievementsTableTableManager(
+    _$AppDatabase db,
+    $CachedAchievementsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CachedAchievementsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CachedAchievementsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CachedAchievementsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> unlockedOn = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CachedAchievementsCompanion(
+                id: id,
+                unlockedOn: unlockedOn,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String unlockedOn,
+                Value<int> rowid = const Value.absent(),
+              }) => CachedAchievementsCompanion.insert(
+                id: id,
+                unlockedOn: unlockedOn,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CachedAchievementsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CachedAchievementsTable,
+      CachedAchievement,
+      $$CachedAchievementsTableFilterComposer,
+      $$CachedAchievementsTableOrderingComposer,
+      $$CachedAchievementsTableAnnotationComposer,
+      $$CachedAchievementsTableCreateCompanionBuilder,
+      $$CachedAchievementsTableUpdateCompanionBuilder,
+      (
+        CachedAchievement,
+        BaseReferences<
+          _$AppDatabase,
+          $CachedAchievementsTable,
+          CachedAchievement
+        >,
+      ),
+      CachedAchievement,
+      PrefetchHooks Function()
+    >;
+typedef $$CachedPatchNotesTableCreateCompanionBuilder =
+    CachedPatchNotesCompanion Function({
+      required String weekStart,
+      required String json,
+      Value<String?> openedAt,
+      Value<int> rowid,
+    });
+typedef $$CachedPatchNotesTableUpdateCompanionBuilder =
+    CachedPatchNotesCompanion Function({
+      Value<String> weekStart,
+      Value<String> json,
+      Value<String?> openedAt,
+      Value<int> rowid,
+    });
+
+class $$CachedPatchNotesTableFilterComposer
+    extends Composer<_$AppDatabase, $CachedPatchNotesTable> {
+  $$CachedPatchNotesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get weekStart => $composableBuilder(
+    column: $table.weekStart,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get json => $composableBuilder(
+    column: $table.json,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get openedAt => $composableBuilder(
+    column: $table.openedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CachedPatchNotesTableOrderingComposer
+    extends Composer<_$AppDatabase, $CachedPatchNotesTable> {
+  $$CachedPatchNotesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get weekStart => $composableBuilder(
+    column: $table.weekStart,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get json => $composableBuilder(
+    column: $table.json,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get openedAt => $composableBuilder(
+    column: $table.openedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CachedPatchNotesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CachedPatchNotesTable> {
+  $$CachedPatchNotesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get weekStart =>
+      $composableBuilder(column: $table.weekStart, builder: (column) => column);
+
+  GeneratedColumn<String> get json =>
+      $composableBuilder(column: $table.json, builder: (column) => column);
+
+  GeneratedColumn<String> get openedAt =>
+      $composableBuilder(column: $table.openedAt, builder: (column) => column);
+}
+
+class $$CachedPatchNotesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CachedPatchNotesTable,
+          CachedPatchNote,
+          $$CachedPatchNotesTableFilterComposer,
+          $$CachedPatchNotesTableOrderingComposer,
+          $$CachedPatchNotesTableAnnotationComposer,
+          $$CachedPatchNotesTableCreateCompanionBuilder,
+          $$CachedPatchNotesTableUpdateCompanionBuilder,
+          (
+            CachedPatchNote,
+            BaseReferences<
+              _$AppDatabase,
+              $CachedPatchNotesTable,
+              CachedPatchNote
+            >,
+          ),
+          CachedPatchNote,
+          PrefetchHooks Function()
+        > {
+  $$CachedPatchNotesTableTableManager(
+    _$AppDatabase db,
+    $CachedPatchNotesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CachedPatchNotesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CachedPatchNotesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CachedPatchNotesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> weekStart = const Value.absent(),
+                Value<String> json = const Value.absent(),
+                Value<String?> openedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CachedPatchNotesCompanion(
+                weekStart: weekStart,
+                json: json,
+                openedAt: openedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String weekStart,
+                required String json,
+                Value<String?> openedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CachedPatchNotesCompanion.insert(
+                weekStart: weekStart,
+                json: json,
+                openedAt: openedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CachedPatchNotesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CachedPatchNotesTable,
+      CachedPatchNote,
+      $$CachedPatchNotesTableFilterComposer,
+      $$CachedPatchNotesTableOrderingComposer,
+      $$CachedPatchNotesTableAnnotationComposer,
+      $$CachedPatchNotesTableCreateCompanionBuilder,
+      $$CachedPatchNotesTableUpdateCompanionBuilder,
+      (
+        CachedPatchNote,
+        BaseReferences<_$AppDatabase, $CachedPatchNotesTable, CachedPatchNote>,
+      ),
+      CachedPatchNote,
+      PrefetchHooks Function()
+    >;
+typedef $$CachedCatalogsTableCreateCompanionBuilder =
+    CachedCatalogsCompanion Function({
+      required String name,
+      required String json,
+      Value<int> rowid,
+    });
+typedef $$CachedCatalogsTableUpdateCompanionBuilder =
+    CachedCatalogsCompanion Function({
+      Value<String> name,
+      Value<String> json,
+      Value<int> rowid,
+    });
+
+class $$CachedCatalogsTableFilterComposer
+    extends Composer<_$AppDatabase, $CachedCatalogsTable> {
+  $$CachedCatalogsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get json => $composableBuilder(
+    column: $table.json,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CachedCatalogsTableOrderingComposer
+    extends Composer<_$AppDatabase, $CachedCatalogsTable> {
+  $$CachedCatalogsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get json => $composableBuilder(
+    column: $table.json,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CachedCatalogsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CachedCatalogsTable> {
+  $$CachedCatalogsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get json =>
+      $composableBuilder(column: $table.json, builder: (column) => column);
+}
+
+class $$CachedCatalogsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CachedCatalogsTable,
+          CachedCatalog,
+          $$CachedCatalogsTableFilterComposer,
+          $$CachedCatalogsTableOrderingComposer,
+          $$CachedCatalogsTableAnnotationComposer,
+          $$CachedCatalogsTableCreateCompanionBuilder,
+          $$CachedCatalogsTableUpdateCompanionBuilder,
+          (
+            CachedCatalog,
+            BaseReferences<_$AppDatabase, $CachedCatalogsTable, CachedCatalog>,
+          ),
+          CachedCatalog,
+          PrefetchHooks Function()
+        > {
+  $$CachedCatalogsTableTableManager(
+    _$AppDatabase db,
+    $CachedCatalogsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CachedCatalogsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CachedCatalogsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CachedCatalogsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> name = const Value.absent(),
+                Value<String> json = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) =>
+                  CachedCatalogsCompanion(name: name, json: json, rowid: rowid),
+          createCompanionCallback:
+              ({
+                required String name,
+                required String json,
+                Value<int> rowid = const Value.absent(),
+              }) => CachedCatalogsCompanion.insert(
+                name: name,
+                json: json,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CachedCatalogsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CachedCatalogsTable,
+      CachedCatalog,
+      $$CachedCatalogsTableFilterComposer,
+      $$CachedCatalogsTableOrderingComposer,
+      $$CachedCatalogsTableAnnotationComposer,
+      $$CachedCatalogsTableCreateCompanionBuilder,
+      $$CachedCatalogsTableUpdateCompanionBuilder,
+      (
+        CachedCatalog,
+        BaseReferences<_$AppDatabase, $CachedCatalogsTable, CachedCatalog>,
+      ),
+      CachedCatalog,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -13309,4 +15503,12 @@ class $AppDatabaseManager {
       $$CachedTrialResultsTableTableManager(_db, _db.cachedTrialResults);
   $$CachedFocusSessionsTableTableManager get cachedFocusSessions =>
       $$CachedFocusSessionsTableTableManager(_db, _db.cachedFocusSessions);
+  $$CachedUserClassesTableTableManager get cachedUserClasses =>
+      $$CachedUserClassesTableTableManager(_db, _db.cachedUserClasses);
+  $$CachedAchievementsTableTableManager get cachedAchievements =>
+      $$CachedAchievementsTableTableManager(_db, _db.cachedAchievements);
+  $$CachedPatchNotesTableTableManager get cachedPatchNotes =>
+      $$CachedPatchNotesTableTableManager(_db, _db.cachedPatchNotes);
+  $$CachedCatalogsTableTableManager get cachedCatalogs =>
+      $$CachedCatalogsTableTableManager(_db, _db.cachedCatalogs);
 }

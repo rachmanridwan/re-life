@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/misc.dart' show ProviderException;
 
 import 'auth/auth_repository.dart';
+import 'cache/quests_service.dart' show ServiceFailure;
 import 'health/health_backend.dart';
 
 /// Turns an exception into text that is safe to show. Never includes request payloads (health
@@ -17,6 +18,7 @@ String describeError(
     ),
     AuthFailure() => e.message,
     StateError() => e.message,
+    ServiceFailure() => e.message,
     IngestFailure(code: 'consent_required') =>
       'Health consent is missing. Connect Apple Health again.',
     IngestFailure(code: 'source_not_connected') =>

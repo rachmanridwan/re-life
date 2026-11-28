@@ -26,7 +26,10 @@ import 'features/prologue/create_character_screen.dart';
 import 'features/prologue/prologue_complete_screen.dart';
 import 'features/prologue/reveal_screen.dart';
 import 'features/prologue/splash_screen.dart';
+import 'features/achievements/achievements_screen.dart';
+import 'features/classes/classes_screens.dart';
 import 'features/focus/focus_screen.dart';
+import 'features/patch_notes/patch_notes_screens.dart';
 import 'features/trials/trial_run_screen.dart';
 import 'features/trials/trials_screen.dart';
 import 'features/training/chapter_screens.dart';
@@ -154,6 +157,20 @@ GoRouter buildRouter({
     ),
     GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
     GoRoute(path: '/habit/new', builder: (_, _) => const NewHabitScreen()),
+    GoRoute(path: '/classes', builder: (_, _) => const ClassesScreen()),
+    GoRoute(
+      path: '/class/:id',
+      builder: (_, s) => ClassDetailScreen(classId: s.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: '/achievements',
+      builder: (_, _) => const AchievementsScreen(),
+    ),
+    GoRoute(path: '/patch-notes', builder: (_, _) => const PatchNotesScreen()),
+    GoRoute(
+      path: '/patch-notes/:week',
+      builder: (_, s) => PatchNoteScreen(weekStart: s.pathParameters['week']!),
+    ),
     GoRoute(path: '/trials', builder: (_, _) => const TrialsScreen()),
     GoRoute(
       path: '/trials/:trial',

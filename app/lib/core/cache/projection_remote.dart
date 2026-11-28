@@ -27,6 +27,10 @@ class RemoteProjection {
     this.classes,
     this.trialResults = const [],
     this.focusSessions = const [],
+    this.userClasses = const [],
+    this.achievements = const [],
+    this.patchNotes = const [],
+    this.achievementCatalog,
   });
 
   final String userId;
@@ -53,6 +57,10 @@ class RemoteProjection {
   final Map<String, dynamic>? classes;
   final List<Map<String, dynamic>> trialResults;
   final List<Map<String, dynamic>> focusSessions;
+  final List<Map<String, dynamic>> userClasses;
+  final List<Map<String, dynamic>> achievements;
+  final List<Map<String, dynamic>> patchNotes;
+  final Map<String, dynamic>? achievementCatalog;
 }
 
 abstract class ProjectionRemote {
@@ -109,7 +117,9 @@ class SupabaseProjectionRemote implements ProjectionRemote {
     final q = <String, Future<Object?>>{
       'profile': _client
           .from('profiles')
-          .select('display_name, avatar, focus_goals, target_class_id')
+          .select(
+            'display_name, avatar, focus_goals, target_class_id, main_class_id, displayed_title',
+          )
           .eq('id', uid)
           .maybeSingle(),
       'rules': version == null
@@ -216,6 +226,27 @@ class SupabaseProjectionRemote implements ProjectionRemote {
           .eq('user_id', uid)
           .order('taken_at', ascending: false)
           .limit(60),
+      'userClasses': _client
+          .from('user_classes')
+          .select(
+            'class_id, family, kind, rank, dormant, dormant_since, held_since, rank_since, history',
+          )
+          .eq('user_id', uid),
+      'achievements': _client
+          .from('user_achievements')
+          .select('achievement_id, unlocked_on')
+          .eq('user_id', uid),
+      'patchNotes': _client
+          .from('patch_notes')
+          .select('week_start, json, opened_at')
+          .eq('user_id', uid)
+          .order('week_start', ascending: false)
+          .limit(26),
+      'achievementCatalog': _client
+          .from('catalogs')
+          .select('json')
+          .eq('name', 'achievements')
+          .maybeSingle(),
       'focusSessions': _client
           .from('focus_sessions')
           .select(
@@ -258,6 +289,11 @@ class SupabaseProjectionRemote implements ProjectionRemote {
       todos: rows('todos'),
       trialResults: rows('trialResults'),
       focusSessions: rows('focusSessions'),
+      userClasses: rows('userClasses'),
+      achievements: rows('achievements'),
+      patchNotes: rows('patchNotes'),
+      achievementCatalog: ((res['achievementCatalog'] as Map?)?['json'] as Map?)
+          ?.cast<String, dynamic>(),
     );
   }
 }

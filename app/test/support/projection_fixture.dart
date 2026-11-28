@@ -46,6 +46,11 @@ RemoteProjection sampleRemote({
     classes: (j['classes'] as Map?)?.cast<String, dynamic>(),
     trialResults: _rows(j['trial_results'] ?? []),
     focusSessions: _rows(j['focus_sessions'] ?? []),
+    userClasses: _rows(j['user_classes'] ?? []),
+    achievements: _rows(j['user_achievements'] ?? []),
+    patchNotes: _rows(j['patch_notes'] ?? []),
+    achievementCatalog: (j['achievement_catalog'] as Map?)
+        ?.cast<String, dynamic>(),
   );
 }
 
