@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/analytics/analytics.dart';
+import '../../core/analytics/analytics_providers.dart';
 import '../../core/cache/measure_service.dart';
 import '../../core/cache/projection_providers.dart';
 import '../../core/screen_awake.dart';
@@ -264,6 +266,11 @@ class _TrialRunScreenState extends ConsumerState<TrialRunScreen>
     });
     final r = await _send!();
     if (!mounted) return;
+    // Which Trial and whether it was accepted: never the count, the time or the distance.
+    ref.read(analyticsProvider).track(AnalyticsEvent.trialTaken, {
+      'trial': widget.trial,
+      'accepted': r.ok,
+    });
     if (r.ok) {
       await ref.read(projectionProvider.notifier).refresh();
       if (!mounted) return;

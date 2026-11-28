@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/analytics/analytics.dart';
+import '../../core/analytics/analytics_providers.dart';
 import '../../core/auth/auth_providers.dart';
 import '../../core/cache/privacy_service.dart';
 import '../../core/cache/projection_models.dart';
@@ -96,6 +98,7 @@ class _PrivacyCenterScreenState extends ConsumerState<PrivacyCenterScreen> {
       false;
 
   Future<void> _export() => _run(() async {
+    ref.read(analyticsProvider).track(AnalyticsEvent.exportRequested);
     final data = await ref.read(privacyServiceProvider).exportAll();
     await ref
         .read(fileSharerProvider)
@@ -136,6 +139,9 @@ class _PrivacyCenterScreenState extends ConsumerState<PrivacyCenterScreen> {
     if (!ok) return;
     await _run(() async {
       final r = await ref.read(privacyServiceProvider).deleteSource(s.kind);
+      ref.read(analyticsProvider).track(AnalyticsEvent.sourceDeleted, {
+        'kind': s.kind,
+      });
       if (s.kind == 'healthkit') {
         // The next connection imports your history again from the start.
         final uid = ref.read(authRepositoryProvider).userId;

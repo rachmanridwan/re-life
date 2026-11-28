@@ -11,17 +11,23 @@ class AppEnv {
     required this.flavor,
     required this.supabaseUrl,
     required this.supabaseAnonKey,
+    this.sentryDsn = '',
   });
 
   factory AppEnv.fromEnvironment() => AppEnv(
     flavor: appFlavor ?? 'dev',
     supabaseUrl: const String.fromEnvironment('SUPABASE_URL'),
     supabaseAnonKey: const String.fromEnvironment('SUPABASE_ANON_KEY'),
+    sentryDsn: const String.fromEnvironment('SENTRY_DSN'),
   );
 
   final String flavor;
   final String supabaseUrl;
   final String supabaseAnonKey;
+
+  /// Crash reporting. Empty (or a placeholder) means off; it also needs the person's consent in Settings.
+  final String sentryDsn;
+  bool get hasSentry => _real(sentryDsn);
 
   bool get isDev => flavor == 'dev';
 

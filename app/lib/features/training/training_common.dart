@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/analytics/analytics.dart';
+import '../../core/analytics/analytics_providers.dart';
 import '../../core/cache/onboarding_service.dart';
 import '../../core/cache/projection_providers.dart';
 import '../../design_system/design_system.dart';
@@ -34,7 +36,15 @@ Future<TrainingResult> runTraining(
     final r = await ref
         .read(onboardingServiceProvider)
         .training(action, chapter: chapter);
-    if (r.ok) await ref.read(projectionProvider.notifier).refresh();
+    if (r.ok) {
+      await ref.read(projectionProvider.notifier).refresh();
+      if (chapter != null && (action == 'clear' || action == 'skip')) {
+        ref.read(analyticsProvider).track(AnalyticsEvent.trainingChapter, {
+          'chapter': chapter,
+          'action': action == 'clear' ? 'cleared' : 'skipped',
+        });
+      }
+    }
     return r;
   } catch (_) {
     return const TrainingResult(error: 'network');
