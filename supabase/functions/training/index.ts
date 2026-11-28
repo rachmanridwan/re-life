@@ -4,8 +4,8 @@
 //   skip     a chapter is skipped (no reward)
 //   finish   every available chapter is cleared or skipped; grants the completion reward once
 //   dismiss  skip all of Training
-// Chapters and their availability come from the rules (`training.chapters`): the Trial and focus
-// chapters switch on when those features ship. Replaying Training grants nothing new.
+// Chapters and their availability come from the rules (`training.chapters`). Prove it needs a real
+// push-up Trial result and Lock in a verified focus session, both written only by the server. Replaying Training grants nothing new.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 import { grantCosmetic, grantRested } from '../_shared/grants.ts';
@@ -64,7 +64,15 @@ Deno.serve(async (req) => {
 
       // Each chapter completes on its setup action; the server looks at the real rows.
       let ready = true;
-      if (chapter.n === 4) {
+      if (chapter.n === 2) {
+        // Prove it: a push-up Trial the server accepted (it only stores results that passed its checks).
+        const { count } = await db.from('trial_results').select('id', { count: 'exact', head: true }).eq('user_id', userId).eq('trial', 'pushups');
+        ready = (count ?? 0) > 0;
+      } else if (chapter.n === 3) {
+        // Lock in: a verified focus session of at least the configured length (the server re-checked it).
+        const { count } = await db.from('focus_sessions').select('id', { count: 'exact', head: true }).eq('user_id', userId).eq('verified', true).gte('actual_min', rules.training.lock_in_min_minutes);
+        ready = (count ?? 0) > 0;
+      } else if (chapter.n === 4) {
         const { count } = await db.from('habits').select('id', { count: 'exact', head: true }).eq('user_id', userId).eq('verified', true).is('archived_at', null);
         ready = (count ?? 0) > 0;
       } else if (chapter.n === 5) {

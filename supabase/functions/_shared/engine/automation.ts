@@ -6,7 +6,7 @@
 // Only verified events (a tier that earns XP, not held, not merged) are looked at. Self-reported
 // entries can never complete a habit, a quest or a linked task (AGENTS.md rule 1).
 import { localDay } from './holds.ts';
-import { dayNumber, dayString } from './project.ts';
+import { dayNumber, dayString, overlapsCoding } from './project.ts';
 import type { EngineEvent } from './project.ts';
 import type { AttrCode, Rules } from './rules.ts';
 
@@ -130,6 +130,8 @@ export interface DayStats {
   minutes: Record<string, number>;
   workouts: number;
   workoutMinutes: number;
+  /** A verified Cooper Trial happened this day (counts for Touch grass). */
+  cooper: boolean;
 }
 
 export interface NightStat {
@@ -144,7 +146,7 @@ function earns(e: EngineEvent, r: Rules): boolean {
 
 export function dayStats(events: EngineEvent[], tz: string, r: Rules): Map<string, DayStats> {
   const out = new Map<string, DayStats>();
-  const get = (d: string) => out.get(d) ?? out.set(d, { steps: null, minutes: {}, workouts: 0, workoutMinutes: 0 }).get(d)!;
+  const get = (d: string) => out.get(d) ?? out.set(d, { steps: null, minutes: {}, workouts: 0, workoutMinutes: 0, cooper: false }).get(d)!;
   for (const e of events) {
     if (!earns(e, r)) continue;
     const day = localDay(e.start_at, tz);
@@ -152,6 +154,13 @@ export function dayStats(events: EngineEvent[], tz: string, r: Rules): Map<strin
     if (e.kind === 'steps') {
       const s = get(day);
       s.steps = (s.steps ?? 0) + (typeof e.quantity.steps === 'number' ? e.quantity.steps : 0);
+    } else if (e.kind === 'trial' && e.quantity.trial === 'cooper') {
+      get(day).cooper = true;
+    } else if (e.activity && e.kind === 'focus') {
+      // Focus minutes feed the skill's minutes unless WakaTime already counted the same hours.
+      if (r.focus.coding_overlap_guard && overlapsCoding(e, events, r)) continue;
+      const s = get(day);
+      s.minutes[e.activity] = (s.minutes[e.activity] ?? 0) + mins;
     } else if (e.activity && (e.kind === 'workout' || e.kind === 'mindful' || e.kind === 'coding')) {
       const s = get(day);
       s.minutes[e.activity] = (s.minutes[e.activity] ?? 0) + mins;
@@ -438,7 +447,8 @@ export function questProgress(q: Pick<QuestRow, 'scope' | 'type' | 'params' | 't
       let on: string | null = null;
       for (let n = from; n <= to; n++) {
         const s = c.stats.get(dayString(n));
-        const m = (s?.minutes.walking ?? 0) + (s?.minutes.running ?? 0);
+        // The Cooper Trial is a 12-minute outdoor run: it completes the quest on its own (GAME_DESIGN §12).
+        const m = s?.cooper ? q.target : (s?.minutes.walking ?? 0) + (s?.minutes.running ?? 0);
         best = Math.max(best, m);
         if (on === null && m >= q.target) on = dayString(n);
       }

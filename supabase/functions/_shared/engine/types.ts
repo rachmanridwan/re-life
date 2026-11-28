@@ -4,7 +4,8 @@
 
 export type Tier = 'S' | 'A' | 'B' | 'C';
 
-export type SourceKind = 'healthkit' | 'github' | 'wakatime' | 'strava' | 'proof' | 'manual';
+/** 'app' = measured by ReLife itself (Trials, focus sessions). The tier is set by the verifying function, never by tier.ts. */
+export type SourceKind = 'healthkit' | 'github' | 'wakatime' | 'strava' | 'proof' | 'manual' | 'app';
 
 export type Quantity = Record<string, number | string | boolean | null>;
 
