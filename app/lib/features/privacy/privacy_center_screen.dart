@@ -50,6 +50,16 @@ class _PrivacyCenterScreenState extends ConsumerState<PrivacyCenterScreen> {
   String? _message;
   bool _busy = false;
 
+  @override
+  void initState() {
+    super.initState();
+    // Training chapter 6 asks the person to look here; remember that they did, on this phone only.
+    Future(() async {
+      await ref.read(appDatabaseProvider).setMeta(privacyOpenedKey, '1');
+      ref.invalidate(privacyOpenedProvider);
+    });
+  }
+
   Future<void> _run(Future<String> Function() job) async {
     setState(() {
       _busy = true;

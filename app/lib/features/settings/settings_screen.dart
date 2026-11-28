@@ -10,7 +10,7 @@ import '../../core/providers.dart';
 import '../../design_system/design_system.dart';
 import '../shared_widgets.dart';
 import '../../core/backend/backend.dart' show supabaseClientProvider;
-import 'reminders.dart';
+import '../../core/notifications/reminders.dart';
 
 /// Minimal settings until the full screen (ROADMAP M9): sync now, sign out, and dev tools.
 class SettingsScreen extends ConsumerStatefulWidget {

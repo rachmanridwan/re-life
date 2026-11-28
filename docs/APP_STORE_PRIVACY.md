@@ -18,6 +18,7 @@ Functionality**, **linked to the person's account**.
 | Name | Yes | The character's display name | Our server |
 | User ID | Yes | Account id | Our server |
 | Other user content | Yes | To-dos, habit names, notes | Our server |
+| Other data types | Yes | Birth year and sex (optional, only used to compare with age and sex norms) and the device time zone | Our server |
 | Financial info | **No** | Treasury never leaves the phone | On device only |
 | Photos or video | **No** | Camera frames are analysed in memory by Apple Vision and dropped | Never stored or sent |
 | Contacts, browsing, search history, purchases, diagnostics, advertising data | No | | |
@@ -47,4 +48,6 @@ Declared in the app manifest: UserDefaults (CA92.1), file timestamp (C617.1), di
 2. Publish the privacy policy at a public URL (App Store Connect requires one) and put the same text in the app.
 3. Fill in the App Privacy form from section 1; set the support URL and the age rating.
 4. Complete the encryption export compliance question.
-5. On a real device: confirm each permission prompt shows the right text, and that account deletion removes the account (sign in again fails).
+5. **Sign in with Apple and account deletion.** My understanding of Apple's guidance is that when an account that used Sign in with Apple is deleted, the app should also revoke the Apple token through Apple's REST API (it needs the app's Apple client secret). `delete-account` only removes our account. This depends on the Apple provider setup that is still yours (`TODO(owner)` in `supabase/functions/delete-account`). Confirm the current rule and wire it in.
+6. **Backups.** Server backups keep deleted data for a while. Counsel should add a retention sentence to the privacy policy ("deleted data is removed from backups within N days") and you need to know the real number from your Supabase plan.
+7. On a real device: confirm each permission prompt shows the right text, and that account deletion removes the account (sign in again fails).

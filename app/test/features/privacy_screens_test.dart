@@ -15,7 +15,7 @@ import 'package:relife/features/inn/inn_screen.dart';
 import 'package:relife/features/legal/legal_screens.dart';
 import 'package:relife/features/privacy/privacy_center_screen.dart';
 import 'package:relife/features/privacy/privacy_providers.dart';
-import 'package:relife/features/settings/reminders.dart';
+import 'package:relife/core/notifications/reminders.dart';
 import 'package:relife/features/settings/settings_screen.dart';
 import 'package:relife/features/treasury/treasury_database.dart';
 import 'package:relife/features/treasury/treasury_repository.dart';

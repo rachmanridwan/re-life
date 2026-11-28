@@ -57,6 +57,17 @@ def runs(n=14):
     return pts
 
 
+def all_ids(table, uid):
+    """Every id of a person's rows, paged past PostgREST's 1,000-row cap."""
+    out, off = [], 0
+    while True:
+        page = admin("GET", f"/rest/v1/{table}?user_id=eq.{uid}&select=id&order=id&limit=1000&offset={off}")[1]
+        out += [r["id"] for r in page]
+        if len(page) < 1000:
+            return out
+        off += 1000
+
+
 def populate(tok, uid):
     call("POST", "/functions/v1/ingest", {"points": runs(), "final": True}, tok)
     fn("prologue", {"action": "complete"}, tok)
@@ -89,12 +100,23 @@ def key_of(t):
     return next(x["key_column"] for x in listing if x["table_name"] == t)
 
 
+check("a table that hangs off another (event links) is exported too", "event_links" in names and all("pk_columns" in t and t["pk_columns"] for t in listing))
 check("every table exports exactly the person's rows", all(len(ex["tables"][t]) == len(rows(t, uidA, key_of(t))) for t in names))
 check("the export has real content", len(ex["tables"]["events"]) >= 14 and len(ex["tables"]["trial_results"]) == 1 and ex["tables"]["profiles"][0]["display_name"] == "Tester")
 check("and names the account", ex["user"]["id"] == uidA and ex["user"]["email"] == emailA)
 flat = json.dumps(ex)
 check("none of another person's rows is in it", uidB not in flat)
 check("it says Treasury is exported on the phone", "Treasury" in ex["note"] and not any("treasur" in t for t in ex["tables"]))
+
+# ---- a history longer than one page exports completely and without repeats -------------------------------------------------------
+tokD, uidD, _ = new_user()
+bulk = [{"user_id": uidD, "xp": 1, "reason": f"bulk {i}", "at": "2026-11-01T00:00:00Z", "grant_key": f"bulk:{i}"} for i in range(2500)]
+st, _ = admin("POST", "/rest/v1/rested_grants", bulk)
+check("2,500 rows were written for the paging check", st in (200, 201) and len(all_ids("rested_grants", uidD)) == 2500)
+st, big = fn("export", {}, tokD)
+exported = [g["id"] for g in big["tables"]["rested_grants"]]
+db_ids = all_ids("rested_grants", uidD)
+check("the export has every row once: no repeats and none missing across pages", st == 200 and len(exported) == 2500 and len(set(exported)) == 2500 and set(exported) == set(db_ids))
 
 # ---- Inn: ending a stay early ------------------------------------------------------------------------------------------
 stay = rows("inn_stays", uidA)[0]
@@ -117,6 +139,7 @@ xp_b = sum(x["awarded_xp"] for x in rows("xp_ledger", uidB))
 check("B has XP from Apple Health to begin with", xp_b > 0)
 st, r = fn("source", {"action": "delete", "kind": "healthkit"}, tokB)
 check("deleting Apple Health removes its events and recomputes", st == 200 and r["deleted"] is True and r["events"] >= 14 and r["projected"] is True)
+check("withdrawing the source also withdraws its consent, so connecting again asks again", all(c["revoked_at"] for c in rows("consents", uidB) if c["kind"] == "healthkit"))
 check("the source row is gone", not [s for s in rows("sources", uidB) if s["kind"] == "healthkit"])
 check("no Apple Health event is left", not [e for e in rows("events", uidB) if e["kind"] in ("workout", "steps", "sleep")])
 running = [x for x in rows("xp_ledger", uidB) if x["skill_id"] == "running"]

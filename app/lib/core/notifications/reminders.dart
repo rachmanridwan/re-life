@@ -5,7 +5,7 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
-import '../../core/providers.dart';
+import '../providers.dart';
 
 // Reminders are LOCAL notifications scheduled on the phone: no push service, no server, and the text never
 // holds health or finance data. A drop in an attribute is never notified (GAME_DESIGN §6).

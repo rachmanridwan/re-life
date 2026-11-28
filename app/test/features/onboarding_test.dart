@@ -8,6 +8,7 @@ import 'package:relife/core/cache/onboarding_service.dart';
 import 'package:relife/core/config/env.dart';
 import 'package:relife/core/cache/projection_models.dart';
 import 'package:relife/core/cache/projection_providers.dart';
+import 'package:relife/core/db/app_database.dart';
 import 'package:relife/core/onboarding_gate.dart';
 import 'package:relife/core/providers.dart';
 import 'package:relife/design_system/design_system.dart';
@@ -63,6 +64,7 @@ Future<({ProviderContainer c, FakeOnboarding svc, ProjectionData? data})> boot(
   bool seed = true,
   double height = 1500,
   Future<void> Function(TreasuryRepository)? treasury,
+  Future<void> Function(AppDatabase)? before,
 }) async {
   await loadAppFonts();
   tester.view.physicalSize = Size(390 * 3, height * 3);
@@ -74,6 +76,7 @@ Future<({ProviderContainer c, FakeOnboarding svc, ProjectionData? data})> boot(
   );
   final data = seed ? await tester.runAsync(() => t.repo.refresh()) : null;
   t.remote.failWith = Exception('offline');
+  if (before != null) await tester.runAsync(() => before(t.db));
   final svc = FakeOnboarding();
   final trDb = TreasuryDatabase(NativeDatabase.memory());
   addTearDown(trDb.close);
@@ -514,29 +517,47 @@ void main() {
     );
 
     testWidgets(
-      'chapter 6: the to-do ticks from real data, the expense from this phone, the privacy centre arrives later',
+      'chapter 6: the to-do ticks from real data, the expense and the privacy centre from this phone',
       (tester) async {
         await boot(tester, '/training/6/checklist');
         expect(
-          find.text('1 / 2'),
+          find.text('1 / 3'),
           findsOneWidget,
-          reason: 'a to-do exists in the sample; no expense is logged',
+          reason:
+              'a to-do exists in the sample; no expense, no privacy centre yet',
         );
         expect(find.text('Log an expense'), findsWidgets);
-        expect(find.textContaining('privacy center'), findsOneWidget);
+        expect(find.text('Open the privacy center'), findsWidgets);
       },
     );
 
+    testWidgets('chapter 6: an expense logged on the phone ticks its step', (
+      tester,
+    ) async {
+      await boot(
+        tester,
+        '/training/6/checklist',
+        treasury: (r) =>
+            r.addTransaction(kind: 'expense', amount: 15000, categoryId: 1),
+      );
+      expect(find.text('2 / 3'), findsOneWidget);
+    });
+
     testWidgets(
-      'chapter 6 is complete once an expense is logged on the phone',
+      'chapter 6 is complete once the privacy centre has been opened too',
       (tester) async {
         await boot(
           tester,
           '/training/6/checklist',
           treasury: (r) =>
               r.addTransaction(kind: 'expense', amount: 15000, categoryId: 1),
+          before: (db) => db.setMeta('training.privacy_opened', '1'),
         );
-        expect(find.text('2 / 2'), findsOneWidget);
+        expect(find.text('3 / 3'), findsOneWidget);
+        final claim = tester.widget<ReButton>(
+          find.widgetWithText(ReButton, 'Claim chapter reward'),
+        );
+        expect(claim.onPressed, isNotNull);
       },
     );
   });

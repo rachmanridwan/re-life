@@ -2,16 +2,39 @@
 -- tables that hold a person's data, read from the catalog instead of written by hand, so a table added in a
 -- later milestone cannot be forgotten by the export or survive a deletion.
 
--- Every public table that holds a person's rows: those with a `user_id` column, plus `profiles` (keyed by id).
-create function public.user_data_tables() returns table (table_name text, key_column text)
+-- A table that is only reachable through another (event_links hangs off events) must carry the person's id
+-- itself, or it would be missing from the export and from the "nothing remains" check. The id is filled in by
+-- a trigger, so the writers did not have to change.
+alter table public.event_links add column user_id uuid references auth.users (id) on delete cascade;
+update public.event_links l set user_id = e.user_id from public.events e where e.id = l.event_id;
+alter table public.event_links alter column user_id set not null;
+create function public.event_links_fill_user() returns trigger language plpgsql as $$
+begin
+  select user_id into new.user_id from public.events where id = new.event_id;
+  return new;
+end $$;
+create trigger event_links_user before insert on public.event_links for each row execute function public.event_links_fill_user();
+create index event_links_user_idx on public.event_links (user_id);
+
+-- Every public table that holds a person's rows: those with a `user_id` column, plus `profiles` (keyed by id),
+-- with each table's primary-key columns so the export can page in a stable order.
+create function public.user_data_tables() returns table (table_name text, key_column text, pk_columns text[])
 language sql stable security definer set search_path = public as $$
-  select c.table_name::text, c.column_name::text
-    from information_schema.columns c
-    join information_schema.tables t on t.table_schema = c.table_schema and t.table_name = c.table_name and t.table_type = 'BASE TABLE'
-   where c.table_schema = 'public' and c.column_name = 'user_id'
-  union all
-  select 'profiles', 'id'
-  order by 1;
+  with t as (
+    select c.table_name::text as table_name, c.column_name::text as key_column
+      from information_schema.columns c
+      join information_schema.tables x on x.table_schema = c.table_schema and x.table_name = c.table_name and x.table_type = 'BASE TABLE'
+     where c.table_schema = 'public' and c.column_name = 'user_id'
+    union all
+    select 'profiles', 'id'
+  )
+  select t.table_name, t.key_column,
+         (select array_agg(a.attname::text order by array_position(i.indkey::int2[], a.attnum))
+            from pg_index i
+            join pg_attribute a on a.attrelid = i.indrelid and a.attnum = any (i.indkey)
+           where i.indrelid = ('public.' || quote_ident(t.table_name))::regclass and i.indisprimary) as pk_columns
+    from t
+   order by 1;
 $$;
 revoke all on function public.user_data_tables() from public, anon, authenticated;
 grant execute on function public.user_data_tables() to service_role;
@@ -54,6 +77,8 @@ begin
   if to_regclass('vault.secrets') is not null then
     execute 'delete from vault.secrets where id in (select token_ref from public.sources where id = $1 and token_ref is not null)' using sid;
   end if;
+  -- Deleting a source also withdraws the consent that allowed it, so connecting again asks again.
+  update public.consents set revoked_at = now() where user_id = p_user and kind = p_kind and revoked_at is null;
   delete from public.sources where id = sid; -- events and event links cascade
   return jsonb_build_object('deleted', true, 'events', events_n, 'related', extra);
 end $$;

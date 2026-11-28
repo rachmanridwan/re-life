@@ -1,6 +1,6 @@
 -- M9: the privacy tools cover every table, and deleting an account leaves nothing behind.
 begin;
-select plan(7);
+select plan(11);
 
 select is(has_function_privilege('authenticated', 'public.user_data_tables()', 'execute'), false, 'signed-in users cannot list the tables themselves');
 select is(has_function_privilege('authenticated', 'public.delete_source_data(uuid, text)', 'execute'), false, 'nor delete through the helper (the function checks who is asking)');
@@ -19,6 +19,17 @@ select is(
        where k.conrelid = ('public.' || quote_ident(u.table_name))::regclass
          and k.contype = 'f' and k.confrelid = 'auth.users'::regclass and k.confdeltype = 'c')),
   0, 'every user table cascades from auth.users, so deleting the account deletes the data');
+
+-- every table is either a person's (and so exported and deleted) or deliberately global
+select is(
+  (select count(*)::int from information_schema.tables t
+    where t.table_schema = 'public' and t.table_type = 'BASE TABLE'
+      and t.table_name not in (select table_name from public.user_data_tables())
+      and t.table_name not in ('rules', 'catalogs', 'skills')),
+  0, 'no public table escapes the export: each holds a person''s rows or is on the global list (rules, catalogs, skills)');
+select is((select count(*)::int from public.user_data_tables() where pk_columns is null or cardinality(pk_columns) = 0), 0, 'every user table has a primary key, so the export pages in a stable order');
+select ok(exists (select 1 from public.user_data_tables() where table_name = 'event_links'), 'event_links, which hangs off events, is in the list');
+select is((select pk_columns from public.user_data_tables() where table_name = 'training_progress'), array['user_id', 'chapter']::text[], 'composite keys come back in key order');
 
 select * from finish();
 rollback;
