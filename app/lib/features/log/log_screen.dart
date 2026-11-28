@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -58,7 +60,11 @@ class _LogScreenState extends ConsumerState<LogScreen> {
               onRetry: () => ref.read(projectionProvider.notifier).refresh(),
             ),
             SizedBox(
-              height: 52,
+              // 44 pt chips, taller when the text is larger.
+              height: math.max(
+                60,
+                MediaQuery.textScalerOf(context).scale(14) * 1.6 + 32,
+              ),
               child: ListView(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(
@@ -189,7 +195,7 @@ class _FilterChip extends StatelessWidget {
       borderRadius: BorderRadius.circular(ReRadius.pill),
       onTap: onTap,
       child: Container(
-        constraints: const BoxConstraints(minHeight: 36, minWidth: 44),
+        constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
         padding: const EdgeInsets.symmetric(horizontal: 12),
         alignment: Alignment.center,
         decoration: BoxDecoration(
@@ -339,9 +345,11 @@ class _LogRow extends StatelessWidget {
                             children: [
                               const ReIcon(ReIconId.camera, size: 14),
                               const SizedBox(width: 4),
-                              Text(
-                                'Upgrade with proof',
-                                style: ReText.ui(12, weight: 600),
+                              Flexible(
+                                child: Text(
+                                  'Upgrade with proof',
+                                  style: ReText.ui(12, weight: 600),
+                                ),
                               ),
                             ],
                           ),

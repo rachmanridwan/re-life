@@ -334,12 +334,16 @@ class _ClassDetailScreenState extends ConsumerState<ClassDetailScreen> {
                                 ),
                               ),
                             ),
-                            Text(
-                              ProgressStrings.rankReq(
-                                reqs[i],
-                                d.skillInfo(c.skill!).name,
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: Text(
+                                ProgressStrings.rankReq(
+                                  reqs[i],
+                                  d.skillInfo(c.skill!).name,
+                                ),
+                                style: ReText.ui(11, color: ReColors.muted),
+                                textAlign: TextAlign.right,
                               ),
-                              style: ReText.ui(11, color: ReColors.muted),
                             ),
                           ],
                         ),

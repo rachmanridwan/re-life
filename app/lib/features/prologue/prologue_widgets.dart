@@ -71,6 +71,19 @@ class GearRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // One spoken item for the whole row ("Apple Health. Steps, workouts, sleep. Connect"), not the name, the
+    // description and the button read separately, and the whole row is the touch target.
+    return Semantics(
+      button: true,
+      enabled: onPressed != null,
+      label: '$name. $meta. $buttonLabel',
+      onTap: onPressed,
+      excludeSemantics: true,
+      child: _row(),
+    );
+  }
+
+  Widget _row() {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -108,52 +121,42 @@ class GearRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          Semantics(
-            button: true,
-            enabled: onPressed != null,
-            label: '$name: $buttonLabel',
-            onTap: onPressed,
-            excludeSemantics: true,
-            child: Material(
-              color: on
-                  ? ReColors.successTint
-                  : (onPressed == null ? ReColors.darkHigh : ReColors.paper),
+          Material(
+            color: on
+                ? ReColors.successTint
+                : (onPressed == null ? ReColors.darkHigh : ReColors.paper),
+            borderRadius: BorderRadius.circular(ReRadius.buttonSmall),
+            child: InkWell(
               borderRadius: BorderRadius.circular(ReRadius.buttonSmall),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(ReRadius.buttonSmall),
-                onTap: onPressed,
-                child: Container(
-                  constraints: const BoxConstraints(
-                    minHeight: 44,
-                    minWidth: 84,
-                  ),
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  alignment: Alignment.center,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (on) ...[
-                        const ReIcon(
-                          ReIconId.check,
-                          size: 14,
-                          color: ReColors.successText,
-                        ),
-                        const SizedBox(width: 4),
-                      ],
-                      Text(
-                        buttonLabel,
-                        style: ReText.ui(
-                          13,
-                          weight: 600,
-                          color: on
-                              ? ReColors.successText
-                              : (onPressed == null
-                                    ? ReColors.darkMuted
-                                    : ReColors.ink),
-                        ),
+              onTap: onPressed,
+              child: Container(
+                constraints: const BoxConstraints(minHeight: 44, minWidth: 84),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                alignment: Alignment.center,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (on) ...[
+                      const ReIcon(
+                        ReIconId.check,
+                        size: 14,
+                        color: ReColors.successText,
                       ),
+                      const SizedBox(width: 4),
                     ],
-                  ),
+                    Text(
+                      buttonLabel,
+                      style: ReText.ui(
+                        13,
+                        weight: 600,
+                        color: on
+                            ? ReColors.successText
+                            : (onPressed == null
+                                  ? ReColors.darkMuted
+                                  : ReColors.ink),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),

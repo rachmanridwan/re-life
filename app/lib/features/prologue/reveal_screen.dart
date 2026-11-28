@@ -196,14 +196,17 @@ class _StatCard extends StatelessWidget {
                   color: off ? const Color(0xFF71717A) : ReColors.darkIcon,
                 ),
                 const SizedBox(width: 6),
-                Text(
-                  code,
-                  style: ReText.ui(12, weight: 600, color: ReColors.darkBody),
+                Expanded(
+                  child: Text(
+                    code,
+                    style: ReText.ui(12, weight: 600, color: ReColors.darkBody),
+                  ),
                 ),
-                const Spacer(),
-                Text(
-                  m.kind == AttributeKind.measured ? 'measured' : 'earned',
-                  style: ReText.ui(10, color: ReColors.darkMuted),
+                Flexible(
+                  child: Text(
+                    m.kind == AttributeKind.measured ? 'measured' : 'earned',
+                    style: ReText.ui(10, color: ReColors.darkMuted),
+                  ),
                 ),
               ],
             ),
