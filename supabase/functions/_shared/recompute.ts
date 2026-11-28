@@ -1,4 +1,5 @@
 // Shared by the `recompute` and `ingest` Edge Functions: rebuild one user's projection.
+import { wearableSignals } from './engine/capability.ts';
 import { automate } from './engine/automation.ts';
 import type { HabitDef, QuestRow, TodoRow } from './engine/automation.ts';
 import { localDay } from './engine/holds.ts';
@@ -72,7 +73,7 @@ export async function recomputeUser(db: Db, rules: Rules, u: UserRef, now: Date,
     readAll<Record<string, unknown>>((a, b) => db.from('habit_checks').select('habit_id, date, passed').eq('user_id', u.id).eq('source', 'auto').order('date').order('habit_id').range(a, b)),
     readAll<Record<string, unknown>>((a, b) => db.from('todos').select('id, kind, size, category, skill_id, link_rule, created_at, done_at, closed_by_event_id').eq('user_id', u.id).order('id').range(a, b)),
     readAll<Record<string, unknown>>((a, b) => db.from('quests').select('*').eq('user_id', u.id).gte('period_end', since14).order('id').range(a, b)),
-    db.from('profiles').select('focus_goals').eq('id', u.id).maybeSingle(),
+    db.from('profiles').select('focus_goals, sex_for_norms').eq('id', u.id).maybeSingle(),
     db.from('attribute_snapshots').select('attr, shown, date').eq('user_id', u.id).order('date', { ascending: false }).limit(6),
     db.from('skills').select('id, name'),
   ]);
@@ -138,7 +139,8 @@ export async function recomputeUser(db: Db, rules: Rules, u: UserRef, now: Date,
     today,
     birthYear: u.birth_year,
     events: engineEvents,
-    signals: signals as unknown as EngineInput['signals'],
+    // Trial results are stored; a wearable's VO2max is derived from verified events each pass.
+    signals: [...(signals as unknown as EngineInput['signals']), ...wearableSignals(engineEvents, { birth_year: u.birth_year, sex_for_norms: (profile?.sex_for_norms as 'male' | 'female' | null) ?? null }, now, rules)],
     tasks,
     innStays: inn as unknown as EngineInput['innStays'],
     prologueCompletedAt: (state?.prologue_completed_at as string | null) ?? null,

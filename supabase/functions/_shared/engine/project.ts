@@ -184,6 +184,21 @@ function sleepCandidates(events: EngineEvent[], r: Rules, tz: string): Candidate
   return out;
 }
 
+/** True when a verified coding event for the same skill covers at least `dedupe.min_overlap` of the focus session. */
+export function overlapsCoding(focus: EngineEvent, all: EngineEvent[], r: Rules): boolean {
+  const a0 = Date.parse(focus.start_at);
+  const a1 = Date.parse(focus.end_at);
+  const len = a1 - a0;
+  if (len <= 0) return false;
+  return all.some((c) => {
+    if (c.kind !== 'coding' || c.activity !== focus.activity || c.merged || c.hold_reason !== null || r.tiers[c.tier].xp_weight <= 0) return false;
+    const b0 = Date.parse(c.start_at);
+    const b1 = Date.parse(c.end_at);
+    const shorter = Math.min(len, b1 - b0);
+    return shorter > 0 && Math.max(0, Math.min(a1, b1) - Math.max(a0, b0)) / shorter >= r.dedupe.min_overlap;
+  });
+}
+
 function candidates(inp: EngineInput, r: Rules): Candidate[] {
   const age = inp.birthYear === null ? null : Number(inp.today.slice(0, 4)) - inp.birthYear;
   const live = inp.events.filter((e) => !e.merged && e.hold_reason === null && e.activity !== null);
@@ -229,6 +244,13 @@ function candidates(inp: EngineInput, r: Rules): Candidate[] {
       case 'review': {
         if (capped(`rev|${day}`, r.non_minute_xp.github_review_max_per_day, e.tier)) break;
         out.push({ event_id: e.id, task_id: null, skill, day, base: r.non_minute_xp.github_review_given, tier: e.tier, reviewed, minutes: r.attributes.earned.event_equivalent_minutes.review });
+        break;
+      }
+      case 'focus': {
+        // A focus session and WakaTime coding time for the same hours are one stretch of work.
+        if (r.focus.coding_overlap_guard && overlapsCoding(e, live, r)) break;
+        const mins = minutesOf(e);
+        out.push({ event_id: e.id, task_id: null, skill, day, base: mins * r.intensity.default, tier: e.tier, reviewed, minutes: mins });
         break;
       }
       case 'trial':
@@ -428,11 +450,15 @@ function snapshotsFor(inp: EngineInput, r: Rules, rows: LedgerRow[], cands: Cand
         const sigs = (signalsBy.get(attr) ?? []).filter((s) => signalDay.get(s.id)! <= dayNum);
         const latest = sigs[sigs.length - 1];
         if (latest) {
+          // The latest signal of each kind (push-up and plank both feed STR) counts, each aged on its own;
+          // the attribute uses their mean. With one kind this is simply the latest signal.
+          const perKind = new Map<string, CapabilitySignal>();
+          for (const sg of sigs) perKind.set(sg.kind, sg);
+          const aged = [...perKind.values()].map((sg) => sg.percentile * capabilityAgeWeight(Math.max(0, dayNum - signalDay.get(sg.id)!), r));
+          capPct = aged.reduce((a, b) => a + b, 0) / aged.length;
           const ageDays = Math.max(0, dayNum - signalDay.get(latest.id)!);
-          const wAge = capabilityAgeWeight(ageDays, r);
-          capPct = latest.percentile * wAge;
-          capInfo = { signal_id: latest.id, percentile: latest.percentile, age_days: Math.floor(ageDays), age_weight: wAge };
-          const prevSig = sigs[sigs.length - 2];
+          capInfo = { signal_id: latest.id, percentile: latest.percentile, age_days: Math.floor(ageDays), age_weight: capabilityAgeWeight(ageDays, r) };
+          const prevSig = sigs.slice(0, -1).reverse().find((sg) => sg.kind === latest.kind);
           floorApplies = !(prevSig && latest.percentile < prevSig.percentile);
         } else unrated = true;
         bd = measuredBreakdown(attr, eff, capPct, inp.hasWearable, r);

@@ -13,6 +13,8 @@ export function isWhitelisted(bundle: string | null, wl: SourceWhitelist): boole
  *  - HealthKit from a whitelisted source -> S
  *  - OAuth platforms (GitHub, WakaTime, Strava) -> A
  *  - proof attachments -> B
+ *  - app (Trials, focus sessions) -> C here: only the `trial` and `focus` functions may raise it, after
+ *    re-verifying the evidence on the server
  *  - everything else -> C
  */
 export function assignTier(e: Pick<RawEvent, 'source_kind' | 'was_user_entered' | 'source_bundle'>, wl: SourceWhitelist): Tier {

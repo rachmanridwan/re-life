@@ -211,7 +211,48 @@
   },
   "trials": {
     "retake_cooldown_days": 7,
-    "cooper_vo2max": "(meters - 504.9) / 44.73"
+    "cooper_vo2max": {
+      "intercept_m": 504.9,
+      "m_per_ml": 44.73
+    },
+    "skill": {
+      "pushups": "calisthenics",
+      "plank": "calisthenics",
+      "cooper": "running"
+    },
+    "attr": {
+      "pushups": "STR",
+      "plank": "STR",
+      "cooper": "AGI"
+    },
+    "signal_kind": {
+      "pushups": "pushup_trial",
+      "plank": "plank_trial",
+      "cooper": "vo2max"
+    },
+    "pushups": {
+      "duration_s": 60,
+      "duration_tolerance_s": 5,
+      "min_confidence": 0.7,
+      "max_reps": 200,
+      "max_reps_per_s": 2.5
+    },
+    "plank": {
+      "min_s": 5,
+      "max_s": 1800,
+      "min_confidence": 0.7
+    },
+    "cooper": {
+      "duration_s": 720,
+      "duration_tolerance_s": 10,
+      "max_gap_total_s": 20,
+      "gap_after_s": 5,
+      "max_speed_m_s": 9.0,
+      "min_points": 60,
+      "min_distance_m": 300,
+      "max_distance_m": 6500,
+      "max_points": 2000
+    }
   },
   "skill_attribute_weights": {
     "walking": {
@@ -372,14 +413,12 @@
       {
         "n": 2,
         "id": "prove_it",
-        "available": false,
-        "arrives": "Trials"
+        "available": true
       },
       {
         "n": 3,
         "id": "lock_in",
-        "available": false,
-        "arrives": "focus sessions"
+        "available": true
       },
       {
         "n": 4,
@@ -396,7 +435,8 @@
         "id": "gear_and_data",
         "available": true
       }
-    ]
+    ],
+    "lock_in_min_minutes": 2
   },
   "first_quests": {
     "streak_days": 7,
@@ -410,5 +450,263 @@
     "autopilot_badge": "badge:autopilot",
     "touch_grass_badge": "badge:touch_grass",
     "streak_frame": "frame:streak_7"
+  },
+  "focus": {
+    "min_minutes": 1,
+    "max_minutes": 240,
+    "max_interruptions": 2,
+    "max_interruption_s": 30,
+    "tag_skill": {
+      "study": "study",
+      "programming": "programming",
+      "design": "design",
+      "music": "music",
+      "writing": "writing",
+      "reading": "reading",
+      "language": "language"
+    },
+    "coding_overlap_guard": true
+  },
+  "norms": {
+    "_note": "Percentile lookups for capability signals (GAME_DESIGN 5.1). All [ASSUMPTION] anchors are TUNABLE; every table is marked [VERIFY] until the owner confirms the source edition.",
+    "default_age": 30,
+    "unknown_sex": "average",
+    "unknown_sex_note": "With no sex on the profile the thresholds of both sexes are averaged.",
+    "vo2max_floor": 10,
+    "vo2max_top_headroom_ratio": 0.1,
+    "age_bands": [
+      20,
+      30,
+      40,
+      50,
+      60,
+      70
+    ],
+    "pushups": {
+      "source": "ACSM's Guidelines for Exercise Testing and Prescription, 11th ed., via topendsports.com/testing/tests/push-up.htm [VERIFY edition]. Full push-ups on toes, counted to exhaustion; used for the 60 s Trial [ASSUMPTION].",
+      "category_percentiles": {
+        "below_average": 5,
+        "average": 20,
+        "above_average": 40,
+        "good": 60,
+        "excellent": 80
+      },
+      "top_ratio": 1.5,
+      "age_bands": [
+        17,
+        20,
+        30,
+        40,
+        50,
+        60
+      ],
+      "min_reps": {
+        "male": {
+          "17": [
+            25,
+            31,
+            35,
+            47,
+            56
+          ],
+          "20": [
+            20,
+            24,
+            30,
+            39,
+            47
+          ],
+          "30": [
+            15,
+            20,
+            25,
+            34,
+            41
+          ],
+          "40": [
+            12,
+            16,
+            21,
+            28,
+            34
+          ],
+          "50": [
+            9,
+            13,
+            18,
+            25,
+            31
+          ],
+          "60": [
+            6,
+            11,
+            17,
+            24,
+            30
+          ]
+        },
+        "female": {
+          "17": [
+            12,
+            18,
+            21,
+            27,
+            35
+          ],
+          "20": [
+            12,
+            17,
+            23,
+            30,
+            36
+          ],
+          "30": [
+            10,
+            14,
+            22,
+            30,
+            37
+          ],
+          "40": [
+            8,
+            11,
+            17,
+            24,
+            31
+          ],
+          "50": [
+            7,
+            10,
+            14,
+            21,
+            25
+          ],
+          "60": [
+            3,
+            5,
+            12,
+            19,
+            23
+          ]
+        }
+      },
+      "min_reps_order": [
+        "below_average",
+        "average",
+        "above_average",
+        "good",
+        "excellent"
+      ]
+    },
+    "plank": {
+      "source": "Chase et al. 2014 (WKU, IJES), forearm plank, college-age adults, quartiles by sex [VERIFY; no age adjustment, owner question O27].",
+      "percentile_seconds": {
+        "male": {
+          "25": 84,
+          "50": 110,
+          "75": 135
+        },
+        "female": {
+          "25": 73.5,
+          "50": 95,
+          "75": 122.5
+        }
+      },
+      "top_ratio": 2.0
+    },
+    "vo2max": {
+      "source": "The Cooper Institute VO2 max standard ratings, reprinted in Garmin manuals [VERIFY units mL/kg/min]. Anchors are the 40th, 60th, 80th and 95th percentiles.",
+      "percentiles": [
+        40,
+        60,
+        80,
+        95
+      ],
+      "age_bands": [
+        20,
+        30,
+        40,
+        50,
+        60,
+        70
+      ],
+      "male": {
+        "20": [
+          41.7,
+          45.4,
+          51.1,
+          55.4
+        ],
+        "30": [
+          40.5,
+          44.0,
+          48.3,
+          54.0
+        ],
+        "40": [
+          38.5,
+          42.4,
+          46.4,
+          52.5
+        ],
+        "50": [
+          35.6,
+          39.2,
+          43.4,
+          48.9
+        ],
+        "60": [
+          32.3,
+          35.5,
+          39.5,
+          45.7
+        ],
+        "70": [
+          29.4,
+          32.3,
+          36.7,
+          42.1
+        ]
+      },
+      "female": {
+        "20": [
+          36.1,
+          39.5,
+          43.9,
+          49.6
+        ],
+        "30": [
+          34.4,
+          37.8,
+          42.4,
+          47.4
+        ],
+        "40": [
+          33.0,
+          36.3,
+          39.7,
+          45.3
+        ],
+        "50": [
+          30.1,
+          33.0,
+          36.7,
+          41.1
+        ],
+        "60": [
+          27.5,
+          30.0,
+          33.0,
+          37.8
+        ],
+        "70": [
+          25.9,
+          28.1,
+          30.9,
+          36.7
+        ]
+      }
+    },
+    "wearable_vo2max_max_age_days": 180
   }
 }

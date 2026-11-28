@@ -18,6 +18,56 @@ export interface MeasuredAttr {
   cap_without_wearable?: number;
 }
 
+export type TrialId = 'pushups' | 'plank' | 'cooper';
+export type Sex = 'male' | 'female';
+
+export interface TrialRules {
+  retake_cooldown_days: number;
+  cooper_vo2max: { intercept_m: number; m_per_ml: number };
+  skill: Record<TrialId, string>;
+  attr: Record<TrialId, 'STR' | 'AGI' | 'VIT'>;
+  signal_kind: Record<TrialId, string>;
+  pushups: { duration_s: number; duration_tolerance_s: number; min_confidence: number; max_reps: number; max_reps_per_s: number };
+  plank: { min_s: number; max_s: number; min_confidence: number };
+  cooper: {
+    duration_s: number;
+    duration_tolerance_s: number;
+    max_gap_total_s: number;
+    gap_after_s: number;
+    max_speed_m_s: number;
+    min_points: number;
+    min_distance_m: number;
+    max_distance_m: number;
+    max_points: number;
+  };
+}
+
+export interface FocusRules {
+  min_minutes: number;
+  max_minutes: number;
+  max_interruptions: number;
+  max_interruption_s: number;
+  tag_skill: Record<string, string>;
+  coding_overlap_guard: boolean;
+}
+
+export interface NormRules {
+  default_age: number;
+  unknown_sex: 'average';
+  vo2max_floor: number;
+  vo2max_top_headroom_ratio: number;
+  pushups: {
+    category_percentiles: Record<string, number>;
+    top_ratio: number;
+    age_bands: number[];
+    min_reps: Record<Sex, Record<string, number[]>>;
+    min_reps_order: string[];
+  };
+  plank: { percentile_seconds: Record<Sex, Record<string, number>>; top_ratio: number };
+  vo2max: { percentiles: number[]; age_bands: number[]; male: Record<string, number[]>; female: Record<string, number[]> };
+  wearable_vo2max_max_age_days: number;
+}
+
 export interface Rules {
   version: number;
   tiers: Record<Tier, { xp_weight: number; xp_weight_after_review?: number; counts_to_attributes: boolean; ghost?: boolean }>;
@@ -100,8 +150,11 @@ export interface Rules {
   todo_categories: Record<string, string[]>;
   todo_link_kinds: string[];
   prologue: { rested_xp: number };
-  training: { rested_xp_per_chapter: number; rested_xp_complete: number; chapters: { n: number; id: string; available: boolean; arrives?: string }[] };
+  training: { rested_xp_per_chapter: number; rested_xp_complete: number; lock_in_min_minutes: number; chapters: { n: number; id: string; available: boolean; arrives?: string }[] };
   first_quests: { streak_days: number; touch_grass_minutes: number; rested_xp: number };
+  trials: TrialRules;
+  focus: FocusRules;
+  norms: NormRules;
   cosmetics: Record<string, string>;
 }
 
