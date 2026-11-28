@@ -233,6 +233,35 @@ class CachedCosmetics extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
+/// Trial results (push-ups, plank, Cooper run) as the server stored them: only runs it verified exist.
+class CachedTrialResults extends Table {
+  TextColumn get id => text()();
+  TextColumn get trial => text()();
+  RealColumn get value => real()();
+  IntColumn get durationS => integer()();
+  RealColumn get vo2max => real().nullable()();
+  RealColumn get percentile => real()();
+  TextColumn get takenAt => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Finished focus sessions, verified or not.
+class CachedFocusSessions extends Table {
+  TextColumn get id => text()();
+  TextColumn get tag => text()();
+  TextColumn get skillId => text()();
+  RealColumn get actualMin => real()();
+  TextColumn get startedAt => text()();
+  TextColumn get endedAt => text()();
+  BoolColumn get verified => boolean()();
+  TextColumn get unverifiedReason => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
 @DriftDatabase(
   tables: [
     LocalMeta,
@@ -252,6 +281,8 @@ class CachedCosmetics extends Table {
     CachedOnboarding,
     CachedTrainingProgress,
     CachedCosmetics,
+    CachedTrialResults,
+    CachedFocusSessions,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -269,7 +300,7 @@ class AppDatabase extends _$AppDatabase {
   );
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -305,6 +336,14 @@ class AppDatabase extends _$AppDatabase {
           cachedOnboarding,
           cachedTrainingProgress,
           cachedCosmetics,
+        ]) {
+          await m.createTable(t);
+        }
+      }
+      if (from < 5) {
+        for (final TableInfo<Table, dynamic> t in <TableInfo<Table, dynamic>>[
+          cachedTrialResults,
+          cachedFocusSessions,
         ]) {
           await m.createTable(t);
         }

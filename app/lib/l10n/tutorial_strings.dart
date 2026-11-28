@@ -70,8 +70,8 @@ abstract final class TutorialStrings {
       lesson: 'A push-up Trial',
       speech: 'Some stats need proof. A Trial measures you on the spot.',
       learn: 'How a Trial rates a measured stat',
-      doIt: 'A 30-second push-up Trial',
-      reward: 'First Trial badge',
+      doIt: 'A one-minute push-up Trial',
+      reward: 'Rested XP',
       minutes: 1,
     ),
     3: ChapterCopy(
@@ -145,6 +145,10 @@ abstract final class TutorialStrings {
   static const checklistNote =
       'Steps tick themselves when the app sees them happen.';
   static const checklistClaim = 'Claim chapter reward';
+  static const checklistTrialOpen = 'Open Trials';
+  static const checklistTrialDo = 'Finish a push-up Trial';
+  static const checklistFocusOpen = 'Open Focus';
+  static const checklistFocusDo = 'Finish a focus session';
   static const checklistHabitOpen = 'Open Habits';
   static const checklistHabitPick = 'Pick a verified check';
   static const checklistHabitCreate = 'Save the habit';

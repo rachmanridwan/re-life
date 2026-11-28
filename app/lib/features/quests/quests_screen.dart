@@ -43,7 +43,24 @@ class _QuestsScreenState extends ConsumerState<QuestsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Quests', style: ReText.heading(20)),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text('Quests', style: ReText.heading(20)),
+                      ),
+                      ReButton(
+                        label: 'Trials',
+                        variant: ReButtonVariant.tonal,
+                        onPressed: () => context.push('/trials'),
+                      ),
+                      const SizedBox(width: 8),
+                      ReButton(
+                        label: 'Focus',
+                        variant: ReButtonVariant.tonal,
+                        onPressed: () => context.push('/focus'),
+                      ),
+                    ],
+                  ),
                   const SizedBox(height: 12),
                   _Segments(
                     current: _tab,

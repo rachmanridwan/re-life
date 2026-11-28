@@ -44,6 +44,8 @@ RemoteProjection sampleRemote({
     trainingProgress: _rows(j['training_progress'] ?? []),
     cosmetics: _rows(j['cosmetics'] ?? []),
     classes: (j['classes'] as Map?)?.cast<String, dynamic>(),
+    trialResults: _rows(j['trial_results'] ?? []),
+    focusSessions: _rows(j['focus_sessions'] ?? []),
   );
 }
 

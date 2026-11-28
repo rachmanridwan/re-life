@@ -69,6 +69,12 @@ class ProjectionRepository {
     final ob = await _db.select(_db.cachedOnboarding).getSingleOrNull();
     final progress = await _db.select(_db.cachedTrainingProgress).get();
     final cosmetics = await _db.select(_db.cachedCosmetics).get();
+    final trials = await (_db.select(
+      _db.cachedTrialResults,
+    )..orderBy([(t) => OrderingTerm.desc(t.takenAt)])).get();
+    final focus = await (_db.select(
+      _db.cachedFocusSessions,
+    )..orderBy([(t) => OrderingTerm.desc(t.startedAt)])).get();
 
     return ProjectionData(
       ownerUserId: state.ownerUserId,
@@ -189,6 +195,31 @@ class ProjectionRepository {
             ),
       trainingProgress: {for (final p in progress) p.chapter: p.status},
       cosmetics: {for (final c in cosmetics) c.id: c.kind},
+      trialResults: [
+        for (final t in trials)
+          TrialResult(
+            id: t.id,
+            trial: t.trial,
+            value: t.value,
+            durationS: t.durationS,
+            vo2max: t.vo2max,
+            percentile: t.percentile,
+            takenAt: DateTime.parse(t.takenAt),
+          ),
+      ],
+      focusSessions: [
+        for (final f in focus)
+          FocusSessionInfo(
+            id: f.id,
+            tag: f.tag,
+            skillId: f.skillId,
+            actualMin: f.actualMin,
+            startedAt: DateTime.parse(f.startedAt),
+            endedAt: DateTime.parse(f.endedAt),
+            verified: f.verified,
+            unverifiedReason: f.unverifiedReason,
+          ),
+      ],
       habits: [
         for (final h in habits)
           HabitInfo(
@@ -310,6 +341,8 @@ class ProjectionRepository {
         _db.cachedOnboarding,
         _db.cachedTrainingProgress,
         _db.cachedCosmetics,
+        _db.cachedTrialResults,
+        _db.cachedFocusSessions,
       ]) {
         await _db.customStatement('DELETE FROM ${t.actualTableName}');
       }
@@ -557,6 +590,31 @@ class ProjectionRepository {
           CachedCosmeticsCompanion.insert(
             id: c['id'] as String,
             kind: c['kind'] as String,
+          ),
+      ]);
+      b.insertAll(_db.cachedTrialResults, [
+        for (final t in r.trialResults)
+          CachedTrialResultsCompanion.insert(
+            id: t['id'] as String,
+            trial: t['trial'] as String,
+            value: _d(t['value']),
+            durationS: (t['duration_s'] as num).toInt(),
+            vo2max: Value(_dn(t['vo2max'])),
+            percentile: _d(t['percentile']),
+            takenAt: t['taken_at'] as String,
+          ),
+      ]);
+      b.insertAll(_db.cachedFocusSessions, [
+        for (final f in r.focusSessions)
+          CachedFocusSessionsCompanion.insert(
+            id: f['id'] as String,
+            tag: f['tag'] as String,
+            skillId: f['skill_id'] as String,
+            actualMin: _d(f['actual_min']),
+            startedAt: f['started_at'] as String,
+            endedAt: f['ended_at'] as String,
+            verified: f['verified'] as bool,
+            unverifiedReason: Value(f['unverified_reason'] as String?),
           ),
       ]);
       b.insertAll(_db.cachedLedger, [

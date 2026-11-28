@@ -66,6 +66,10 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>ReLife uses the camera to count your push-ups and time your plank. Pictures are read on your phone and are never saved or sent.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>ReLife reads your location while the app is open during the 12-minute Cooper run, to measure how far you went. The route itself is not kept.</string>
 	<key>NSHealthShareUsageDescription</key>
 	<string>ReLife reads your steps, workouts, sleep and heart-rate data from Apple Health to calculate your stats. It never writes to Health, and you can turn any category off in Settings.</string>
 	<key>CFBundleURLTypes</key>

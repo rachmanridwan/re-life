@@ -1,0 +1,4 @@
+tags:
+  live:
+    # Runs against the local Supabase stack; skipped unless LIVE_URL and LIVE_KEY are given.
+    skip: false

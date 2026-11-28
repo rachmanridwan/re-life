@@ -313,7 +313,7 @@ Principle: a chapter completes on the **setup action** inside the app; anything 
 | # | Title | Teaches | Action (completes the chapter) | Reward |
 |---|---|---|---|---|
 | 1 | Status tour | Character sheet, measured vs earned, ghost bar | Coach-mark tour of the status window | Rested XP |
-| 2 | Prove it | Measured stats | 30-second push-up Trial (camera) | First Trial + STR rated |
+| 2 | Prove it | Measured stats | 60-second push-up Trial (camera; standard protocol, DECISIONS #76) | Rested XP + STR rated |
 | 3 | Lock in | Earned stats, verification | 2-minute focus session | Rested XP |
 | 4 | Make it automatic | WIL | Set up one verified habit | Autopilot badge |
 | 5 | Pick a path | Classes | Choose a target class | Rested XP |
