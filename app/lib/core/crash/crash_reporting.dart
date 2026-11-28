@@ -8,7 +8,9 @@ const _maxMessage = 200;
 
 String _shape(String text) {
   // A message may have been built from data; keep only a short, number-free shape of it.
-  final shape = text.replaceAll(RegExp(r'\d+(\.\d+)?'), '#');
+  final shape = text
+      .replaceAll(RegExp(r'\S+@\S+'), '<email>')
+      .replaceAll(RegExp(r'\d+(\.\d+)?'), '#');
   return shape.length > _maxMessage ? shape.substring(0, _maxMessage) : shape;
 }
 
@@ -19,15 +21,17 @@ SentryEvent? scrubEvent(SentryEvent event) {
   for (final k in const ['user', 'request', 'server_name', 'extra']) {
     j.remove(k);
   }
+  // A free-form message may hold anything; keep only its shape: no digits, no words that look like an email.
   final msg = j['message'];
   if (msg is Map) {
     j['message'] = {'formatted': _shape('${msg['formatted'] ?? ''}')};
   }
-  // Error texts are often built from data ("could not parse 72.5"): keep the type and the stack, not the text.
+  // Error texts are often built from data ("could not parse 72.5", a name, an email): keep the type and the
+  // stack trace, drop the text. That is enough to count crashes and find the line.
   final ex = j['exception'];
   if (ex is Map && ex['values'] is List) {
     for (final v in ex['values'] as List) {
-      if (v is Map && v['value'] is String) v['value'] = _shape(v['value']);
+      if (v is Map) v.remove('value');
     }
   }
   // The phone's name is often the owner's name.

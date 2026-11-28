@@ -38,7 +38,10 @@ Future<TrainingResult> runTraining(
         .training(action, chapter: chapter);
     if (r.ok) {
       await ref.read(projectionProvider.notifier).refresh();
-      if (chapter != null && (action == 'clear' || action == 'skip')) {
+      // Chapter 6 is left out: clearing it needs an expense, which would say the person uses Treasury.
+      if (chapter != null &&
+          chapter <= 5 &&
+          (action == 'clear' || action == 'skip')) {
         ref.read(analyticsProvider).track(AnalyticsEvent.trainingChapter, {
           'chapter': chapter,
           'action': action == 'clear' ? 'cleared' : 'skipped',

@@ -37,14 +37,20 @@ final analyticsSinkProvider = Provider<AnalyticsSink>(
 ); // TODO(owner): PostHog adapter once there is a key
 
 final analyticsProvider = Provider<Analytics>((ref) {
+  // Watching the consent rebuilds this when the person turns it on or off, so the id is read again (it is new
+  // after every turn-on and gone after a turn-off). Until it is read, events are held back rather than sent
+  // without one.
+  final on = ref.watch(analyticsConsentProvider).value ?? false;
   var id = '';
-  ref
-      .read(appDatabaseProvider)
-      .getMeta(_installIdKey)
-      .then((v) => id = v ?? '');
+  if (on) {
+    ref
+        .read(appDatabaseProvider)
+        .getMeta(_installIdKey)
+        .then((v) => id = v ?? '');
+  }
   return Analytics(
     sink: ref.watch(analyticsSinkProvider),
-    enabled: () => ref.read(analyticsConsentProvider).value ?? false,
+    enabled: () => on && id.isNotEmpty,
     installId: () => id,
     strict: kDebugMode,
   );
