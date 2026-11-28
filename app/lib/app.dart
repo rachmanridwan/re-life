@@ -29,6 +29,9 @@ import 'features/prologue/splash_screen.dart';
 import 'features/achievements/achievements_screen.dart';
 import 'features/classes/classes_screens.dart';
 import 'features/focus/focus_screen.dart';
+import 'features/inn/inn_screen.dart';
+import 'features/legal/legal_screens.dart';
+import 'features/privacy/privacy_center_screen.dart';
 import 'features/patch_notes/patch_notes_screens.dart';
 import 'features/treasury/add_transaction_screen.dart';
 import 'features/treasury/treasury_manage_screens.dart';
@@ -59,6 +62,8 @@ String? computeRedirect({
   required String location,
 }) {
   if (!hasBackend) return null;
+  // The legal texts are readable at any point: before signing up, and in the middle of the Prologue.
+  if (location.startsWith('/legal/')) return null;
   if (!signedIn) {
     return _authRoutes.contains(location) || (isDev && location == '/gallery')
         ? null
@@ -187,6 +192,15 @@ GoRouter buildRouter({
     GoRoute(
       path: '/patch-notes/:week',
       builder: (_, s) => PatchNoteScreen(weekStart: s.pathParameters['week']!),
+    ),
+    GoRoute(path: '/inn', builder: (_, _) => const InnScreen()),
+    GoRoute(path: '/privacy', builder: (_, _) => const PrivacyCenterScreen()),
+    GoRoute(
+      path: '/legal/:doc',
+      redirect: (_, s) =>
+          LegalScreen.byId(s.pathParameters['doc']!) == null ? '/' : null,
+      builder: (_, s) =>
+          LegalScreen(doc: LegalScreen.byId(s.pathParameters['doc']!)!),
     ),
     GoRoute(path: '/trials', builder: (_, _) => const TrialsScreen()),
     GoRoute(

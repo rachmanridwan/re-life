@@ -122,6 +122,12 @@ Privacy center (raw events, per-source delete, export, delete account), settings
 
 **Accept:** export contains all user data; delete account removes server data and recomputes nothing left behind; App Store privacy labels complete.
 
+**Status (2026-11-29): built; legal wording and store submission are the owner's.**
+- Server: `export` (everything the database lists as the person's data), `source` (delete one source and what came from it, then recompute), `delete-account` (typed confirmation, Vault secrets, auth user, then a check that nothing remains); Inn stays can be ended early. pgTAP proves every user table cascades from the account; `tool/e2e_m9.py` (36 checks) proves the export matches the database table for table, a source delete recomputes, and a deleted account leaves nothing behind and cannot export again.
+- App: Settings (account, local reminders, links), the Privacy center (what lives where, per-source delete, export JSON and CSV, export or erase Treasury, delete account with a typed word), the Inn screen and a Status banner, and Terms, Privacy and Medical screens (readable before sign-up). Cache v7. iOS privacy manifest in the bundle.
+- `docs/APP_STORE_PRIVACY.md`: the privacy label, health rules and review checklist, ready for the owner.
+- **Owner:** counsel review of the legal drafts (UU PDP: separate health consent, transfer, retention), publish the policy URL, fill in App Store Connect, the encryption export question; on a device, check the notification and account-deletion flows.
+
 ## M10 — Beta hardening (M)
 Analytics events (no health/finance values), Sentry, performance (status window < 1 s from cache), accessibility pass (Dynamic Type, VoiceOver), TestFlight beta.
 

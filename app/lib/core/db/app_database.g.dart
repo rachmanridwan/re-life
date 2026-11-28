@@ -10002,6 +10002,267 @@ class CachedCatalogsCompanion extends UpdateCompanion<CachedCatalog> {
   }
 }
 
+class $CachedInnStaysTable extends CachedInnStays
+    with TableInfo<$CachedInnStaysTable, CachedInnStay> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CachedInnStaysTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _startDateMeta = const VerificationMeta(
+    'startDate',
+  );
+  @override
+  late final GeneratedColumn<String> startDate = GeneratedColumn<String>(
+    'start_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _endDateMeta = const VerificationMeta(
+    'endDate',
+  );
+  @override
+  late final GeneratedColumn<String> endDate = GeneratedColumn<String>(
+    'end_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, startDate, endDate];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cached_inn_stays';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CachedInnStay> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('start_date')) {
+      context.handle(
+        _startDateMeta,
+        startDate.isAcceptableOrUnknown(data['start_date']!, _startDateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_startDateMeta);
+    }
+    if (data.containsKey('end_date')) {
+      context.handle(
+        _endDateMeta,
+        endDate.isAcceptableOrUnknown(data['end_date']!, _endDateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_endDateMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CachedInnStay map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CachedInnStay(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      startDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}start_date'],
+      )!,
+      endDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}end_date'],
+      )!,
+    );
+  }
+
+  @override
+  $CachedInnStaysTable createAlias(String alias) {
+    return $CachedInnStaysTable(attachedDatabase, alias);
+  }
+}
+
+class CachedInnStay extends DataClass implements Insertable<CachedInnStay> {
+  final String id;
+  final String startDate;
+  final String endDate;
+  const CachedInnStay({
+    required this.id,
+    required this.startDate,
+    required this.endDate,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['start_date'] = Variable<String>(startDate);
+    map['end_date'] = Variable<String>(endDate);
+    return map;
+  }
+
+  CachedInnStaysCompanion toCompanion(bool nullToAbsent) {
+    return CachedInnStaysCompanion(
+      id: Value(id),
+      startDate: Value(startDate),
+      endDate: Value(endDate),
+    );
+  }
+
+  factory CachedInnStay.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CachedInnStay(
+      id: serializer.fromJson<String>(json['id']),
+      startDate: serializer.fromJson<String>(json['startDate']),
+      endDate: serializer.fromJson<String>(json['endDate']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'startDate': serializer.toJson<String>(startDate),
+      'endDate': serializer.toJson<String>(endDate),
+    };
+  }
+
+  CachedInnStay copyWith({String? id, String? startDate, String? endDate}) =>
+      CachedInnStay(
+        id: id ?? this.id,
+        startDate: startDate ?? this.startDate,
+        endDate: endDate ?? this.endDate,
+      );
+  CachedInnStay copyWithCompanion(CachedInnStaysCompanion data) {
+    return CachedInnStay(
+      id: data.id.present ? data.id.value : this.id,
+      startDate: data.startDate.present ? data.startDate.value : this.startDate,
+      endDate: data.endDate.present ? data.endDate.value : this.endDate,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedInnStay(')
+          ..write('id: $id, ')
+          ..write('startDate: $startDate, ')
+          ..write('endDate: $endDate')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, startDate, endDate);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CachedInnStay &&
+          other.id == this.id &&
+          other.startDate == this.startDate &&
+          other.endDate == this.endDate);
+}
+
+class CachedInnStaysCompanion extends UpdateCompanion<CachedInnStay> {
+  final Value<String> id;
+  final Value<String> startDate;
+  final Value<String> endDate;
+  final Value<int> rowid;
+  const CachedInnStaysCompanion({
+    this.id = const Value.absent(),
+    this.startDate = const Value.absent(),
+    this.endDate = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CachedInnStaysCompanion.insert({
+    required String id,
+    required String startDate,
+    required String endDate,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       startDate = Value(startDate),
+       endDate = Value(endDate);
+  static Insertable<CachedInnStay> custom({
+    Expression<String>? id,
+    Expression<String>? startDate,
+    Expression<String>? endDate,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (startDate != null) 'start_date': startDate,
+      if (endDate != null) 'end_date': endDate,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CachedInnStaysCompanion copyWith({
+    Value<String>? id,
+    Value<String>? startDate,
+    Value<String>? endDate,
+    Value<int>? rowid,
+  }) {
+    return CachedInnStaysCompanion(
+      id: id ?? this.id,
+      startDate: startDate ?? this.startDate,
+      endDate: endDate ?? this.endDate,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (startDate.present) {
+      map['start_date'] = Variable<String>(startDate.value);
+    }
+    if (endDate.present) {
+      map['end_date'] = Variable<String>(endDate.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedInnStaysCompanion(')
+          ..write('id: $id, ')
+          ..write('startDate: $startDate, ')
+          ..write('endDate: $endDate, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -10047,6 +10308,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this,
   );
   late final $CachedCatalogsTable cachedCatalogs = $CachedCatalogsTable(this);
+  late final $CachedInnStaysTable cachedInnStays = $CachedInnStaysTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -10075,6 +10337,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     cachedAchievements,
     cachedPatchNotes,
     cachedCatalogs,
+    cachedInnStays,
   ];
 }
 
@@ -15458,6 +15721,170 @@ typedef $$CachedCatalogsTableProcessedTableManager =
       CachedCatalog,
       PrefetchHooks Function()
     >;
+typedef $$CachedInnStaysTableCreateCompanionBuilder =
+    CachedInnStaysCompanion Function({
+      required String id,
+      required String startDate,
+      required String endDate,
+      Value<int> rowid,
+    });
+typedef $$CachedInnStaysTableUpdateCompanionBuilder =
+    CachedInnStaysCompanion Function({
+      Value<String> id,
+      Value<String> startDate,
+      Value<String> endDate,
+      Value<int> rowid,
+    });
+
+class $$CachedInnStaysTableFilterComposer
+    extends Composer<_$AppDatabase, $CachedInnStaysTable> {
+  $$CachedInnStaysTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get startDate => $composableBuilder(
+    column: $table.startDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get endDate => $composableBuilder(
+    column: $table.endDate,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CachedInnStaysTableOrderingComposer
+    extends Composer<_$AppDatabase, $CachedInnStaysTable> {
+  $$CachedInnStaysTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get startDate => $composableBuilder(
+    column: $table.startDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get endDate => $composableBuilder(
+    column: $table.endDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CachedInnStaysTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CachedInnStaysTable> {
+  $$CachedInnStaysTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get startDate =>
+      $composableBuilder(column: $table.startDate, builder: (column) => column);
+
+  GeneratedColumn<String> get endDate =>
+      $composableBuilder(column: $table.endDate, builder: (column) => column);
+}
+
+class $$CachedInnStaysTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CachedInnStaysTable,
+          CachedInnStay,
+          $$CachedInnStaysTableFilterComposer,
+          $$CachedInnStaysTableOrderingComposer,
+          $$CachedInnStaysTableAnnotationComposer,
+          $$CachedInnStaysTableCreateCompanionBuilder,
+          $$CachedInnStaysTableUpdateCompanionBuilder,
+          (
+            CachedInnStay,
+            BaseReferences<_$AppDatabase, $CachedInnStaysTable, CachedInnStay>,
+          ),
+          CachedInnStay,
+          PrefetchHooks Function()
+        > {
+  $$CachedInnStaysTableTableManager(
+    _$AppDatabase db,
+    $CachedInnStaysTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CachedInnStaysTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CachedInnStaysTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CachedInnStaysTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> startDate = const Value.absent(),
+                Value<String> endDate = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CachedInnStaysCompanion(
+                id: id,
+                startDate: startDate,
+                endDate: endDate,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String startDate,
+                required String endDate,
+                Value<int> rowid = const Value.absent(),
+              }) => CachedInnStaysCompanion.insert(
+                id: id,
+                startDate: startDate,
+                endDate: endDate,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CachedInnStaysTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CachedInnStaysTable,
+      CachedInnStay,
+      $$CachedInnStaysTableFilterComposer,
+      $$CachedInnStaysTableOrderingComposer,
+      $$CachedInnStaysTableAnnotationComposer,
+      $$CachedInnStaysTableCreateCompanionBuilder,
+      $$CachedInnStaysTableUpdateCompanionBuilder,
+      (
+        CachedInnStay,
+        BaseReferences<_$AppDatabase, $CachedInnStaysTable, CachedInnStay>,
+      ),
+      CachedInnStay,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -15511,4 +15938,6 @@ class $AppDatabaseManager {
       $$CachedPatchNotesTableTableManager(_db, _db.cachedPatchNotes);
   $$CachedCatalogsTableTableManager get cachedCatalogs =>
       $$CachedCatalogsTableTableManager(_db, _db.cachedCatalogs);
+  $$CachedInnStaysTableTableManager get cachedInnStays =>
+      $$CachedInnStaysTableTableManager(_db, _db.cachedInnStays);
 }

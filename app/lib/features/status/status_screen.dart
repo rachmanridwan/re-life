@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../achievements/achievements_screen.dart' show titleName;
 import '../classes/class_logic.dart';
+import '../inn/inn_logic.dart';
 
 import '../../core/cache/projection_models.dart';
 import '../../core/cache/projection_providers.dart';
@@ -176,6 +177,7 @@ class _StatusScreenState extends ConsumerState<StatusScreen>
     }
     return Column(
       children: [
+        _innBanner(data),
         _trainingChip(data),
         KeyedSubtree(key: _cardKey, child: _characterCard(data)),
         const SizedBox(height: 12),
@@ -187,6 +189,59 @@ class _StatusScreenState extends ConsumerState<StatusScreen>
         const SizedBox(height: 12),
         _gear(data),
       ],
+    );
+  }
+
+  /// "Resting at the Inn until ..." while a rest stay is on, so a person who forgot is reminded how to leave.
+  Widget _innBanner(ProjectionData d) {
+    final today = isoDay(DateTime.now());
+    final stay = activeStay(d.innStays, today);
+    if (stay == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Semantics(
+        button: true,
+        label: 'Resting at the Inn until ${stay.end}. Open the Inn',
+        excludeSemantics: true,
+        onTap: () => context.push('/inn'),
+        child: InkWell(
+          onTap: () => context.push('/inn'),
+          borderRadius: BorderRadius.circular(14),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 48),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(
+              color: ReColors.earnedTint,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: ReColors.earned),
+            ),
+            child: Row(
+              children: [
+                const ReIcon(
+                  ReIconId.sleep,
+                  size: 18,
+                  color: ReColors.earnedText,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'Resting at the Inn until ${stay.end}',
+                    style: ReText.ui(
+                      13,
+                      weight: 600,
+                      color: ReColors.earnedText,
+                    ),
+                  ),
+                ),
+                Text(
+                  'Manage',
+                  style: ReText.ui(11, color: ReColors.earnedText),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 

@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -181,10 +182,37 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   }
 }
 
-class _Agree extends StatelessWidget {
+class _Agree extends StatefulWidget {
   const _Agree({required this.value, required this.onChanged});
   final bool value;
   final ValueChanged<bool> onChanged;
+
+  @override
+  State<_Agree> createState() => _AgreeState();
+}
+
+class _AgreeState extends State<_Agree> {
+  late final TapGestureRecognizer _termsTap;
+  late final TapGestureRecognizer _privacyTap;
+
+  @override
+  void initState() {
+    super.initState();
+    _termsTap = TapGestureRecognizer()
+      ..onTap = () => context.push('/legal/terms');
+    _privacyTap = TapGestureRecognizer()
+      ..onTap = () => context.push('/legal/privacy');
+  }
+
+  @override
+  void dispose() {
+    _termsTap.dispose();
+    _privacyTap.dispose();
+    super.dispose();
+  }
+
+  bool get value => widget.value;
+  ValueChanged<bool> get onChanged => widget.onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -236,6 +264,7 @@ class _Agree extends StatelessWidget {
                   const TextSpan(text: 'I agree to the '),
                   TextSpan(
                     text: 'Terms',
+                    recognizer: _termsTap,
                     style: ReText.ui(
                       13,
                       weight: 600,
@@ -245,6 +274,7 @@ class _Agree extends StatelessWidget {
                   const TextSpan(text: ' and '),
                   TextSpan(
                     text: 'Privacy Policy',
+                    recognizer: _privacyTap,
                     style: ReText.ui(
                       13,
                       weight: 600,

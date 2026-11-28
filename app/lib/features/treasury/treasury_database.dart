@@ -275,10 +275,9 @@ class TreasuryStorage {
         'excludeFromBackup',
         (await fileFor(userId)).path,
       );
-    } on MissingPluginException {
-      // not iOS (tests): nothing to exclude
-    } on PlatformException {
-      // a file that does not exist yet: tried again at the next load
+    } catch (_) {
+      // Best effort: not iOS (tests), or the file does not exist yet (tried again at the next load). Never
+      // allowed to stop Treasury from opening.
     }
   }
 }

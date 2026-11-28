@@ -15,6 +15,9 @@ abstract class AuthRepository {
   Future<void> signInWithApple();
   Future<void> signInWithGoogle();
   Future<void> sendPasswordReset(String email);
+
+  /// Ends this phone's session. The local session goes first, and a server that no longer knows the user
+  /// (a deleted account) is not an error.
   Future<void> signOut();
 }
 

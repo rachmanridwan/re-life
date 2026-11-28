@@ -433,6 +433,7 @@ class ProjectionData {
     this.unlocked = const {},
     this.achievementCatalog = const [],
     this.patchNotes = const [],
+    this.innStays = const [],
   });
 
   final String ownerUserId;
@@ -475,6 +476,9 @@ class ProjectionData {
 
   /// Weekly patch notes, newest week first.
   final List<PatchNoteInfo> patchNotes;
+
+  /// Rest (Inn) stays, oldest first.
+  final List<InnStay> innStays;
 
   int get unreadPatchNotes =>
       patchNotes.where((n) => n.openedAt == null).length;
@@ -574,6 +578,20 @@ class ProjectionData {
     }
     return cur is num ? cur : fallback;
   }
+}
+
+class InnStay {
+  const InnStay({required this.id, required this.start, required this.end});
+  final String id;
+
+  /// YYYY-MM-DD, inclusive.
+  final String start;
+  final String end;
+
+  int get days =>
+      DateTime.parse(end).difference(DateTime.parse(start)).inDays + 1;
+  bool covers(String day) =>
+      start.compareTo(day) <= 0 && day.compareTo(end) <= 0;
 }
 
 class ClassEventInfo {
