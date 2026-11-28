@@ -2,11 +2,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:relife/core/auth/auth_providers.dart';
 import 'package:relife/core/config/env.dart';
+import 'package:relife/core/notifications/reminders.dart';
 import 'package:relife/core/providers.dart';
 import 'package:relife/core/session/session_bootstrap.dart';
 
 import '../support/fakes.dart';
 import '../support/projection_fixture.dart';
+
+class _Reminders implements ReminderService {
+  int cancelled = 0;
+  @override
+  Future<bool> requestPermission() async => true;
+  @override
+  Future<void> apply(ReminderPrefs prefs) async {}
+  @override
+  Future<void> cancelAll() async => cancelled++;
+}
 
 void main() {
   test(
@@ -21,6 +32,7 @@ void main() {
       expect(await t.repo.read(), isNotNull);
 
       final auth = FakeAuth();
+      final reminders = _Reminders();
       final c = ProviderContainer(
         overrides: [
           appEnvProvider.overrideWithValue(
@@ -32,6 +44,7 @@ void main() {
           ),
           authRepositoryProvider.overrideWithValue(auth),
           appDatabaseProvider.overrideWithValue(t.db),
+          reminderServiceProvider.overrideWithValue(reminders),
         ],
       );
       addTearDown(c.dispose);
@@ -54,6 +67,11 @@ void main() {
         reason: 'health-derived rows must not stay on the phone after sign-out',
       );
       expect(await t.db.getMeta('healthkit.synced_to:u-sample'), isNull);
+      expect(
+        reminders.cancelled,
+        1,
+        reason: 'scheduled reminders are cancelled, not only forgotten',
+      );
     },
   );
 

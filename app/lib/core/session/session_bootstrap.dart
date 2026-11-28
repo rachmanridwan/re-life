@@ -6,6 +6,7 @@ import '../auth/auth_providers.dart';
 import '../backend/backend.dart';
 import '../cache/projection_providers.dart';
 import '../legal/consent_repository.dart';
+import '../notifications/reminders.dart';
 import '../providers.dart';
 
 /// Creates the profile row (with the device time zone, which defines the user's "day" for caps
@@ -41,6 +42,14 @@ final sessionBootstrapProvider = Provider<void>((ref) {
     if (prev?.value == true && next.value == false) {
       // Signed out: health-derived rows must not stay on the phone, and a second account must start clean.
       await ref.read(appDatabaseProvider).wipeUserData();
+      // Scheduled reminders live in iOS, not in our store: cancel them, or a signed-out phone (or the next
+      // account) keeps getting them while Settings says they are off.
+      try {
+        await ref.read(reminderServiceProvider).cancelAll();
+      } catch (_) {
+        // best effort
+      }
+      ref.invalidate(remindersProvider);
       ref.invalidate(projectionProvider);
       ref.invalidate(pendingLevelUpProvider);
       return;

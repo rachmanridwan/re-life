@@ -9,6 +9,7 @@ import '../../design_system/design_system.dart';
 import '../../l10n/tutorial_strings.dart';
 import '../prologue/prologue_widgets.dart';
 import '../quests/add_todo_sheet.dart';
+import '../privacy/privacy_providers.dart';
 import '../treasury/treasury_repository.dart';
 import 'training_common.dart';
 
@@ -186,7 +187,11 @@ class _ChapterChecklistScreenState
   String? _message;
   bool _opened = false;
 
-  List<_Step> _steps(ProjectionData d, {bool expenseLogged = false}) {
+  List<_Step> _steps(
+    ProjectionData d, {
+    bool expenseLogged = false,
+    bool privacyOpened = false,
+  }) {
     final ob = d.onboarding;
     switch (widget.chapter) {
       case 4:
@@ -270,6 +275,12 @@ class _ChapterChecklistScreenState
             ReIconId.treasury,
             expenseLogged,
           ),
+          _Step(
+            TutorialStrings.checklistPrivacyOpen,
+            'Settings → Privacy center',
+            ReIconId.target,
+            privacyOpened,
+          ),
         ];
     }
   }
@@ -292,8 +303,16 @@ class _ChapterChecklistScreenState
       case 6:
         if (d.todos.isEmpty) {
           await showAddTodo(context);
-        } else {
+        } else if (!(ref
+                .read(treasuryProvider)
+                .value
+                ?.transactions
+                .isNotEmpty ??
+            false)) {
           await context.push('/treasury/add');
+        } else {
+          await context.push('/privacy');
+          ref.invalidate(privacyOpenedProvider);
         }
       default:
         break;
@@ -343,7 +362,14 @@ class _ChapterChecklistScreenState
     final expenseLogged = widget.chapter == 6
         ? ref.watch(treasuryProvider).value?.transactions.isNotEmpty ?? false
         : false;
-    final steps = _steps(d, expenseLogged: expenseLogged);
+    final privacyOpened = widget.chapter == 6
+        ? ref.watch(privacyOpenedProvider).value ?? false
+        : false;
+    final steps = _steps(
+      d,
+      expenseLogged: expenseLogged,
+      privacyOpened: privacyOpened,
+    );
     final doneCount = steps.where((s) => s.done).length;
     final allDone = doneCount == steps.length;
     final ob = d.onboarding;
@@ -427,10 +453,6 @@ class _ChapterChecklistScreenState
                       ],
                     ),
                   ],
-                  if (widget.chapter == 6) ...[
-                    const SizedBox(height: 8),
-                    Text(TutorialStrings.checklistLater, style: ReText.caption),
-                  ],
                   if (!allDone && widget.chapter != 5) ...[
                     const SizedBox(height: 12),
                     ReButton(
@@ -438,7 +460,9 @@ class _ChapterChecklistScreenState
                         2 => 'Take the push-up Trial',
                         3 => 'Start a focus session',
                         4 => 'Create a habit',
-                        6 when d.todos.isNotEmpty => 'Log an expense',
+                        6 when d.todos.isEmpty => 'Add a to-do',
+                        6 when !expenseLogged => 'Log an expense',
+                        6 => 'Open the privacy center',
                         _ => 'Add a to-do',
                       },
                       variant: ReButtonVariant.secondary,

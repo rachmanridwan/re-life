@@ -8,7 +8,7 @@ import '../../core/backend/backend.dart';
 import '../../core/cache/privacy_service.dart';
 import '../../core/cache/projection_providers.dart';
 import '../../core/providers.dart';
-import '../settings/reminders.dart';
+import '../../core/notifications/reminders.dart';
 import '../treasury/treasury_repository.dart';
 
 final privacyServiceProvider = Provider<PrivacyService>(
@@ -61,9 +61,11 @@ Future<int> wipeThisPhone(WidgetRef ref, String userId) async {
   }
 
   await attempt(() async {
-    ref.invalidate(
-      treasuryDatabaseProvider,
-    ); // closes the connection to the file
+    // Wait for the connection to close: a file that is still open can be left behind.
+    try {
+      await ref.read(treasuryDatabaseProvider)?.close();
+    } catch (_) {}
+    ref.invalidate(treasuryDatabaseProvider);
     await ref.read(treasuryStorageProvider).erase(userId);
   });
   await attempt(() => ref.read(appDatabaseProvider).wipeUserData());
@@ -71,3 +73,12 @@ Future<int> wipeThisPhone(WidgetRef ref, String userId) async {
   ref.invalidate(projectionProvider);
   return failed;
 }
+
+/// Local flag: the person has opened the Privacy center (Training chapter 6). It stays on the phone; the server
+/// only ever checks the to-do for that chapter.
+const privacyOpenedKey = 'training.privacy_opened';
+
+final privacyOpenedProvider = FutureProvider<bool>(
+  (ref) async =>
+      await ref.read(appDatabaseProvider).getMeta(privacyOpenedKey) == '1',
+);

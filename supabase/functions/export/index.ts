@@ -22,10 +22,14 @@ Deno.serve(async (req) => {
   if (listErr || !tables) return json({ error: 'export_failed' }, 500);
 
   const out: Record<string, unknown[]> = {};
-  for (const t of tables as { table_name: string; key_column: string }[]) {
+  for (const t of tables as { table_name: string; key_column: string; pk_columns: string[] | null }[]) {
+    // Paging needs a total order, or rows can repeat or go missing between pages: order by the whole primary key.
+    if (!t.pk_columns?.length) return json({ error: 'export_failed' }, 500);
     const rows: unknown[] = [];
     for (let from = 0; ; from += PAGE) {
-      const { data, error } = await db.from(t.table_name).select('*').eq(t.key_column, user.id).order(t.key_column).range(from, from + PAGE - 1);
+      let q = db.from(t.table_name).select('*').eq(t.key_column, user.id);
+      for (const c of t.pk_columns) q = q.order(c);
+      const { data, error } = await q.range(from, from + PAGE - 1);
       if (error) return json({ error: 'export_failed' }, 500);
       rows.push(...(data ?? []));
       if (!data || data.length < PAGE) break;

@@ -376,9 +376,12 @@ class TreasuryController extends AsyncNotifier<TreasuryData?> {
   Future<void> startOver() async {
     final uid = ref.read(currentUserIdProvider);
     if (uid == null) return;
-    ref.invalidate(
-      treasuryDatabaseProvider,
-    ); // closes the connection to the old file
+    // Close the connection first and wait for it: a file that is still open can be left behind. (A file that
+    // never opened, the locked case, may refuse to close; that is fine.)
+    try {
+      await ref.read(treasuryDatabaseProvider)?.close();
+    } catch (_) {}
+    ref.invalidate(treasuryDatabaseProvider);
     await ref.read(treasuryStorageProvider).erase(uid);
     ref.invalidate(treasuryRepositoryProvider);
     ref.invalidateSelf();

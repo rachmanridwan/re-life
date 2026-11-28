@@ -27,6 +27,9 @@ Deno.serve(async (req) => {
   const { data: tables } = await db.rpc('user_data_tables');
   if (!tables) return json({ error: 'delete_failed' }, 500);
 
+  // TODO(owner): Apple requires the Sign in with Apple token to be revoked (Apple's REST API, with the app's
+  // client secret) when an account that signed in with Apple is deleted. It depends on the Apple provider
+  // setup that is still the owner's; until then deleting removes our account but not Apple's grant.
   await db.rpc('delete_user_secrets', { p_user: userId });
   const { error } = await db.auth.admin.deleteUser(userId);
   if (error) return json({ error: 'delete_failed' }, 500);
