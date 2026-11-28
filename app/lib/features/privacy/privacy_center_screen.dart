@@ -149,6 +149,37 @@ class _PrivacyCenterScreenState extends ConsumerState<PrivacyCenterScreen> {
     });
   }
 
+  Future<String?> _askPassword() async {
+    final c = TextEditingController();
+    return showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Confirm it is you'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'For your safety, enter your password to continue deleting your account.',
+            ),
+            const SizedBox(height: 12),
+            ReTextField(label: 'Password', controller: c, obscureText: true),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, c.text),
+            child: const Text('Continue'),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _deleteAccount() async {
     final uid = ref.read(authRepositoryProvider).userId;
     if (uid == null) return;
@@ -190,7 +221,20 @@ class _PrivacyCenterScreenState extends ConsumerState<PrivacyCenterScreen> {
     );
     if (ok != true) return;
     await _run(() async {
-      await ref.read(privacyServiceProvider).deleteAccount();
+      try {
+        await ref.read(privacyServiceProvider).deleteAccount();
+      } on ReauthRequired {
+        // A recent sign-in is required. Password accounts confirm here; Apple and Google accounts sign in again.
+        final auth = ref.read(authRepositoryProvider);
+        if ((auth.provider ?? 'email') != 'email' || auth.email == null) {
+          final via = auth.provider == 'apple' ? 'Apple' : 'Google';
+          return 'For your safety, sign out, sign in again with $via, then delete your account. Nothing was removed.';
+        }
+        final pw = await _askPassword();
+        if (pw == null) return 'Nothing was removed.';
+        await ref.read(authRepositoryProvider).signInWithEmail(auth.email!, pw);
+        await ref.read(privacyServiceProvider).deleteAccount();
+      }
       await wipeThisPhone(ref, uid);
       // The server no longer knows this login; ending the session returns to the welcome screen.
       await ref.read(authRepositoryProvider).signOut();

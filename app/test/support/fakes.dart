@@ -100,6 +100,11 @@ class FakeAuth implements AuthRepository {
   Stream<bool> get signedIn => _ctrl.stream;
   @override
   String? get userId => 'user-1';
+  @override
+  String? get email => 'a@b.co';
+  String? signedInWith = 'email';
+  @override
+  String? get provider => signedInWith;
 
   Future<T> _do<T>(String name, T value) async {
     calls.add(name);

@@ -179,6 +179,7 @@ export interface Rules {
   training: { rested_xp_per_chapter: number; rested_xp_complete: number; lock_in_min_minutes: number; chapters: { n: number; id: string; available: boolean; arrives?: string }[] };
   first_quests: { streak_days: number; touch_grass_minutes: number; rested_xp: number };
   trials: TrialRules;
+  account: { delete_reauth_minutes: number };
   classes: ClassRules;
   achievements: AchievementRules;
   patch_notes: { weeks_back: number; min_attr_delta: number; max_items: number; write_after_days: number };
@@ -211,6 +212,7 @@ export function validateRules(r: Rules, skillIds: string[]): void {
   for (const [tag, id] of Object.entries(r.focus.tag_skill)) if (!ids.has(id)) problems.push(`focus.tag_skill.${tag}: unknown skill '${id}'`);
   for (const [t, a] of Object.entries(r.trials.attr)) if (!['STR', 'AGI', 'VIT'].includes(a)) problems.push(`trials.attr.${t}: '${a}' is not a measured attribute`);
   for (const t of ['pushups', 'plank', 'cooper'] as const) if (!(t in r.trials.signal_kind)) problems.push(`trials.signal_kind.${t}: missing`);
+  if (!(r.account.delete_reauth_minutes > 0)) problems.push('account.delete_reauth_minutes must be positive');
   if (!(r.focus.max_report_delay_min > 0)) problems.push('focus.max_report_delay_min must be positive');
   const ranks = r.classes.ranks;
   if (!ranks.length) problems.push('classes.ranks: at least one rank is required');

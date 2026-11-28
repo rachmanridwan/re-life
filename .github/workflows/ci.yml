@@ -41,6 +41,7 @@ jobs:
         with:
           node-version: 24
       - run: python3 tool/gen_seed.py --check
+      - run: python3 tool/gen_legal.py --check
       - run: node --test supabase/functions/_shared/engine/*.test.ts
       - name: Edge Functions load (Deno is not installed here; this catches syntax slips and duplicate names)
         run: |

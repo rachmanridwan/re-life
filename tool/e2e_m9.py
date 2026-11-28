@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Local end-to-end check of M9 (export, per-source deletion, account deletion, Inn). Same prerequisites as e2e_m7.py.
 Usage: python3 tool/e2e_m9.py <publishable-key> <local service-role JWT>"""
-import datetime, json, sys, urllib.request, uuid
+import datetime, json, subprocess, sys, urllib.request, uuid
 
 BASE = "http://127.0.0.1:54421"
 ANON, SERVICE = sys.argv[1], sys.argv[2]
@@ -155,7 +155,7 @@ check("and the capability they gave", not rows("capability_signals", uidB))
 check("and their events", not [e for e in rows("events", uidB) if e["kind"] in ("trial", "focus")])
 
 # ---- delete account ---------------------------------------------------------------------------------------------------------------
-tokC, uidC, _ = new_user()
+tokC, uidC, emailC = new_user()
 populate(tokC, uidC)
 check("C has data to delete", len(rows("events", uidC)) >= 14)
 st, r = fn("delete-account", {}, tokC)
@@ -165,6 +165,20 @@ check("and the exact one", st == 400)
 check("nothing was deleted by those", len(rows("events", uidC)) >= 14)
 st, r = call("POST", "/functions/v1/delete-account", {"confirm": "DELETE"}, None)
 check("it needs a signed-in user", st == 401)
+
+# a session that signed in long ago cannot delete the account: it has to sign in again first
+def sql(q):
+    return subprocess.run(["docker", "exec", "supabase_db_relife", "psql", "-U", "postgres", "-At", "-c", q], capture_output=True, text=True).stdout.strip()
+
+
+sql(f"update auth.users set last_sign_in_at = now() - interval '3 hours' where id = '{uidC}'")
+st, r = fn("delete-account", {"confirm": "DELETE"}, tokC)
+check("an old sign-in is refused, and says to sign in again", st == 403 and r["error"] == "reauth_required" and r["within_minutes"] == 10)
+check("nothing was deleted by the refusal", len(rows("events", uidC)) >= 14 and rows("profiles", uidC, "id"))
+st, r = call("POST", "/auth/v1/token?grant_type=password", {"email": emailC, "password": "correct-horse-battery"})
+check("signing in again works", st == 200 and "access_token" in r)
+tokC = r["access_token"]
+receipts_before = int(sql("select count(*) from public.account_deletions") or 0)
 st, r = fn("delete-account", {"confirm": "DELETE"}, tokC)
 check("the account is deleted and nothing remains", st == 200 and r["deleted"] is True and r["remaining"] == 0)
 _, lst = call("POST", "/rest/v1/rpc/user_data_tables", {}, token=SERVICE, key=SERVICE)
@@ -172,6 +186,10 @@ left = {t["table_name"]: len(rows(t["table_name"], uidC, t["key_column"])) for t
 check("every table is empty for them", all(v == 0 for v in left.values()))
 st, _ = admin("GET", f"/auth/v1/admin/users/{uidC}")
 check("the login is gone", st == 404)
+receipts = sql("select id_hash from public.account_deletions order by deleted_at desc limit 1")
+check("a receipt was kept: one new row, a hash with no trace of the id", int(sql("select count(*) from public.account_deletions") or 0) == receipts_before + 1 and len(receipts) == 64 and uidC.replace("-", "") not in receipts)
+st, r = call("GET", "/rest/v1/account_deletions", None, tokA)
+check("and nobody signed in can read the receipts", st in (401, 403) or r == [])
 st, _ = fn("export", {}, tokC)
 check("the old session no longer works", st == 401)
 check("A and B are untouched", {t: len(rows(t, uidA, key_of(t))) for t in ("events", "xp_ledger", "habits")} == before_a and rows("profiles", uidB, "id"))

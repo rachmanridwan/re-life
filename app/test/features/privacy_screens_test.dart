@@ -29,6 +29,8 @@ final _now = DateTime(2026, 11, 28, 9);
 class FakePrivacy implements PrivacyService {
   final calls = <String>[];
   Object? failWith;
+  int reauthFirst =
+      0; // how many deletes answer 'sign in again' before one succeeds
   @override
   Future<Map<String, dynamic>> exportAll() async {
     calls.add('export');
@@ -53,6 +55,10 @@ class FakePrivacy implements PrivacyService {
   @override
   Future<void> deleteAccount() async {
     calls.add('deleteAccount');
+    if (reauthFirst > 0) {
+      reauthFirst--;
+      throw const ReauthRequired();
+    }
     if (failWith != null) throw failWith!;
   }
 }
@@ -447,6 +453,60 @@ void main() {
         expect(env.privacy.calls, ['deleteAccount']);
         expect(env.reminders.cancelled, isTrue);
         expect(env.auth.calls, contains('signOut'));
+      },
+    );
+
+    Future<void> startDelete(WidgetTester tester) async {
+      await tapButton(tester, 'Delete my account');
+      await tester.enterText(find.byType(TextField).last, 'DELETE');
+      await tester.pump();
+      await tester.tap(find.widgetWithText(TextButton, 'Delete everything'));
+      await settle(tester, rounds: 6);
+    }
+
+    testWidgets(
+      'an old sign-in asks for the password, signs in again, then deletes',
+      (tester) async {
+        final env = await boot(tester, '/privacy');
+        env.privacy.reauthFirst = 1;
+        await startDelete(tester);
+        expect(find.text('Confirm it is you'), findsOneWidget);
+        expect(
+          env.reminders.cancelled,
+          isFalse,
+          reason: 'nothing is wiped until the server has deleted',
+        );
+        await tester.enterText(find.byType(TextField).last, 'correct-horse');
+        await tapText(tester, 'Continue');
+        await settle(tester, rounds: 8);
+        expect(env.auth.calls, contains('signIn:a@b.co'));
+        expect(env.privacy.calls, ['deleteAccount', 'deleteAccount']);
+        expect(env.reminders.cancelled, isTrue);
+      },
+    );
+
+    testWidgets('cancelling the password prompt removes nothing', (
+      tester,
+    ) async {
+      final env = await boot(tester, '/privacy');
+      env.privacy.reauthFirst = 1;
+      await startDelete(tester);
+      await tapText(tester, 'Cancel');
+      await settle(tester, rounds: 4);
+      expect(find.textContaining('Nothing was removed'), findsOneWidget);
+      expect(env.privacy.calls, ['deleteAccount']);
+      expect(env.auth.calls, isNot(contains('signOut')));
+    });
+
+    testWidgets(
+      'an Apple or Google account is told to sign in again, and nothing is removed',
+      (tester) async {
+        final env = await boot(tester, '/privacy');
+        env.auth.signedInWith = 'apple';
+        env.privacy.reauthFirst = 1;
+        await startDelete(tester);
+        expect(find.textContaining('sign in again with Apple'), findsOneWidget);
+        expect(env.reminders.cancelled, isFalse);
       },
     );
 

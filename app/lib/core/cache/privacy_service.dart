@@ -10,6 +10,15 @@ class PrivacyFailure implements Exception {
   String toString() => message;
 }
 
+/// The server wants a recent sign-in before it deletes the account (a stolen or left-open session must not be
+/// able to). The person is asked to sign in again, then deletes.
+class ReauthRequired implements Exception {
+  const ReauthRequired();
+  @override
+  String toString() =>
+      'For your safety, sign in again before deleting your account.';
+}
+
 /// What the server did when a source was deleted.
 class SourceDeleted {
   const SourceDeleted({required this.events, required this.projected});
