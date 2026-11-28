@@ -1920,6 +1920,18 @@ class $TrRecurringTable extends TrRecurring
     ),
     defaultValue: const Constant(true),
   );
+  static const VerificationMeta _createdOnMeta = const VerificationMeta(
+    'createdOn',
+  );
+  @override
+  late final GeneratedColumn<String> createdOn = GeneratedColumn<String>(
+    'created_on',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('1970-01-01'),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1929,6 +1941,7 @@ class $TrRecurringTable extends TrRecurring
     categoryId,
     methodId,
     active,
+    createdOn,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1992,6 +2005,12 @@ class $TrRecurringTable extends TrRecurring
         active.isAcceptableOrUnknown(data['active']!, _activeMeta),
       );
     }
+    if (data.containsKey('created_on')) {
+      context.handle(
+        _createdOnMeta,
+        createdOn.isAcceptableOrUnknown(data['created_on']!, _createdOnMeta),
+      );
+    }
     return context;
   }
 
@@ -2029,6 +2048,10 @@ class $TrRecurringTable extends TrRecurring
         DriftSqlType.bool,
         data['${effectivePrefix}active'],
       )!,
+      createdOn: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_on'],
+      )!,
     );
   }
 
@@ -2048,6 +2071,10 @@ class TrRecurringData extends DataClass implements Insertable<TrRecurringData> {
   final int categoryId;
   final int? methodId;
   final bool active;
+
+  /// The day the bill was added. A bill counts from its first due date on or after this day, so adding rent
+  /// on the 28th does not make this month's 5th a missed payment.
+  final String createdOn;
   const TrRecurringData({
     required this.id,
     required this.name,
@@ -2056,6 +2083,7 @@ class TrRecurringData extends DataClass implements Insertable<TrRecurringData> {
     required this.categoryId,
     this.methodId,
     required this.active,
+    required this.createdOn,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2069,6 +2097,7 @@ class TrRecurringData extends DataClass implements Insertable<TrRecurringData> {
       map['method_id'] = Variable<int>(methodId);
     }
     map['active'] = Variable<bool>(active);
+    map['created_on'] = Variable<String>(createdOn);
     return map;
   }
 
@@ -2083,6 +2112,7 @@ class TrRecurringData extends DataClass implements Insertable<TrRecurringData> {
           ? const Value.absent()
           : Value(methodId),
       active: Value(active),
+      createdOn: Value(createdOn),
     );
   }
 
@@ -2099,6 +2129,7 @@ class TrRecurringData extends DataClass implements Insertable<TrRecurringData> {
       categoryId: serializer.fromJson<int>(json['categoryId']),
       methodId: serializer.fromJson<int?>(json['methodId']),
       active: serializer.fromJson<bool>(json['active']),
+      createdOn: serializer.fromJson<String>(json['createdOn']),
     );
   }
   @override
@@ -2112,6 +2143,7 @@ class TrRecurringData extends DataClass implements Insertable<TrRecurringData> {
       'categoryId': serializer.toJson<int>(categoryId),
       'methodId': serializer.toJson<int?>(methodId),
       'active': serializer.toJson<bool>(active),
+      'createdOn': serializer.toJson<String>(createdOn),
     };
   }
 
@@ -2123,6 +2155,7 @@ class TrRecurringData extends DataClass implements Insertable<TrRecurringData> {
     int? categoryId,
     Value<int?> methodId = const Value.absent(),
     bool? active,
+    String? createdOn,
   }) => TrRecurringData(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -2131,6 +2164,7 @@ class TrRecurringData extends DataClass implements Insertable<TrRecurringData> {
     categoryId: categoryId ?? this.categoryId,
     methodId: methodId.present ? methodId.value : this.methodId,
     active: active ?? this.active,
+    createdOn: createdOn ?? this.createdOn,
   );
   TrRecurringData copyWithCompanion(TrRecurringCompanion data) {
     return TrRecurringData(
@@ -2145,6 +2179,7 @@ class TrRecurringData extends DataClass implements Insertable<TrRecurringData> {
           : this.categoryId,
       methodId: data.methodId.present ? data.methodId.value : this.methodId,
       active: data.active.present ? data.active.value : this.active,
+      createdOn: data.createdOn.present ? data.createdOn.value : this.createdOn,
     );
   }
 
@@ -2157,14 +2192,23 @@ class TrRecurringData extends DataClass implements Insertable<TrRecurringData> {
           ..write('dayOfMonth: $dayOfMonth, ')
           ..write('categoryId: $categoryId, ')
           ..write('methodId: $methodId, ')
-          ..write('active: $active')
+          ..write('active: $active, ')
+          ..write('createdOn: $createdOn')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, name, amount, dayOfMonth, categoryId, methodId, active);
+  int get hashCode => Object.hash(
+    id,
+    name,
+    amount,
+    dayOfMonth,
+    categoryId,
+    methodId,
+    active,
+    createdOn,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2175,7 +2219,8 @@ class TrRecurringData extends DataClass implements Insertable<TrRecurringData> {
           other.dayOfMonth == this.dayOfMonth &&
           other.categoryId == this.categoryId &&
           other.methodId == this.methodId &&
-          other.active == this.active);
+          other.active == this.active &&
+          other.createdOn == this.createdOn);
 }
 
 class TrRecurringCompanion extends UpdateCompanion<TrRecurringData> {
@@ -2186,6 +2231,7 @@ class TrRecurringCompanion extends UpdateCompanion<TrRecurringData> {
   final Value<int> categoryId;
   final Value<int?> methodId;
   final Value<bool> active;
+  final Value<String> createdOn;
   const TrRecurringCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
@@ -2194,6 +2240,7 @@ class TrRecurringCompanion extends UpdateCompanion<TrRecurringData> {
     this.categoryId = const Value.absent(),
     this.methodId = const Value.absent(),
     this.active = const Value.absent(),
+    this.createdOn = const Value.absent(),
   });
   TrRecurringCompanion.insert({
     this.id = const Value.absent(),
@@ -2203,6 +2250,7 @@ class TrRecurringCompanion extends UpdateCompanion<TrRecurringData> {
     required int categoryId,
     this.methodId = const Value.absent(),
     this.active = const Value.absent(),
+    this.createdOn = const Value.absent(),
   }) : name = Value(name),
        amount = Value(amount),
        dayOfMonth = Value(dayOfMonth),
@@ -2215,6 +2263,7 @@ class TrRecurringCompanion extends UpdateCompanion<TrRecurringData> {
     Expression<int>? categoryId,
     Expression<int>? methodId,
     Expression<bool>? active,
+    Expression<String>? createdOn,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -2224,6 +2273,7 @@ class TrRecurringCompanion extends UpdateCompanion<TrRecurringData> {
       if (categoryId != null) 'category_id': categoryId,
       if (methodId != null) 'method_id': methodId,
       if (active != null) 'active': active,
+      if (createdOn != null) 'created_on': createdOn,
     });
   }
 
@@ -2235,6 +2285,7 @@ class TrRecurringCompanion extends UpdateCompanion<TrRecurringData> {
     Value<int>? categoryId,
     Value<int?>? methodId,
     Value<bool>? active,
+    Value<String>? createdOn,
   }) {
     return TrRecurringCompanion(
       id: id ?? this.id,
@@ -2244,6 +2295,7 @@ class TrRecurringCompanion extends UpdateCompanion<TrRecurringData> {
       categoryId: categoryId ?? this.categoryId,
       methodId: methodId ?? this.methodId,
       active: active ?? this.active,
+      createdOn: createdOn ?? this.createdOn,
     );
   }
 
@@ -2271,6 +2323,9 @@ class TrRecurringCompanion extends UpdateCompanion<TrRecurringData> {
     if (active.present) {
       map['active'] = Variable<bool>(active.value);
     }
+    if (createdOn.present) {
+      map['created_on'] = Variable<String>(createdOn.value);
+    }
     return map;
   }
 
@@ -2283,7 +2338,8 @@ class TrRecurringCompanion extends UpdateCompanion<TrRecurringData> {
           ..write('dayOfMonth: $dayOfMonth, ')
           ..write('categoryId: $categoryId, ')
           ..write('methodId: $methodId, ')
-          ..write('active: $active')
+          ..write('active: $active, ')
+          ..write('createdOn: $createdOn')
           ..write(')'))
         .toString();
   }
@@ -4481,6 +4537,7 @@ typedef $$TrRecurringTableCreateCompanionBuilder =
       required int categoryId,
       Value<int?> methodId,
       Value<bool> active,
+      Value<String> createdOn,
     });
 typedef $$TrRecurringTableUpdateCompanionBuilder =
     TrRecurringCompanion Function({
@@ -4491,6 +4548,7 @@ typedef $$TrRecurringTableUpdateCompanionBuilder =
       Value<int> categoryId,
       Value<int?> methodId,
       Value<bool> active,
+      Value<String> createdOn,
     });
 
 final class $$TrRecurringTableReferences
@@ -4584,6 +4642,11 @@ class $$TrRecurringTableFilterComposer
 
   ColumnFilters<bool> get active => $composableBuilder(
     column: $table.active,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdOn => $composableBuilder(
+    column: $table.createdOn,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4693,6 +4756,11 @@ class $$TrRecurringTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get createdOn => $composableBuilder(
+    column: $table.createdOn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$TrCategoriesTableOrderingComposer get categoryId {
     final $$TrCategoriesTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -4765,6 +4833,9 @@ class $$TrRecurringTableAnnotationComposer
 
   GeneratedColumn<bool> get active =>
       $composableBuilder(column: $table.active, builder: (column) => column);
+
+  GeneratedColumn<String> get createdOn =>
+      $composableBuilder(column: $table.createdOn, builder: (column) => column);
 
   $$TrCategoriesTableAnnotationComposer get categoryId {
     final $$TrCategoriesTableAnnotationComposer composer = $composerBuilder(
@@ -4877,6 +4948,7 @@ class $$TrRecurringTableTableManager
                 Value<int> categoryId = const Value.absent(),
                 Value<int?> methodId = const Value.absent(),
                 Value<bool> active = const Value.absent(),
+                Value<String> createdOn = const Value.absent(),
               }) => TrRecurringCompanion(
                 id: id,
                 name: name,
@@ -4885,6 +4957,7 @@ class $$TrRecurringTableTableManager
                 categoryId: categoryId,
                 methodId: methodId,
                 active: active,
+                createdOn: createdOn,
               ),
           createCompanionCallback:
               ({
@@ -4895,6 +4968,7 @@ class $$TrRecurringTableTableManager
                 required int categoryId,
                 Value<int?> methodId = const Value.absent(),
                 Value<bool> active = const Value.absent(),
+                Value<String> createdOn = const Value.absent(),
               }) => TrRecurringCompanion.insert(
                 id: id,
                 name: name,
@@ -4903,6 +4977,7 @@ class $$TrRecurringTableTableManager
                 categoryId: categoryId,
                 methodId: methodId,
                 active: active,
+                createdOn: createdOn,
               ),
           withReferenceMapper: (p0) => p0
               .map(

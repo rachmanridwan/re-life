@@ -18,6 +18,20 @@ import '../support/fonts.dart';
 
 final _now = DateTime(2026, 11, 28, 9);
 
+class _Keys implements TreasuryKeyStore {
+  _Keys(this._key);
+  String _key;
+  final forgotten = <String>[];
+  @override
+  Future<String> keyFor(String userId) async => _key;
+  @override
+  Future<void> forget(String userId) async {
+    forgotten.add(userId);
+    _key =
+        'c' * 64; // a forgotten key is replaced by a new one on the next open
+  }
+}
+
 class Env {
   Env(this.repo, this.router);
   final TreasuryRepository repo;
@@ -332,7 +346,7 @@ void main() {
       tester,
     ) async {
       final env = await boot(tester, '/treasury', seed: seed);
-      await tapText(tester, 'Pay now');
+      await tapText(tester, 'Mark paid');
       expect(find.textContaining('Paid 28 Nov'), findsOneWidget);
       final d = (await tester.runAsync(env.repo.load))!;
       expect(d.transactions.where((t) => t.recurringId != null).length, 1);
@@ -465,6 +479,151 @@ void main() {
         (await tester.runAsync(env.repo.load))!.bills.single.dayOfMonth,
         15,
       );
+    });
+  });
+
+  group('bills and the day they were added', () {
+    testWidgets(
+      'a bill added after its due day is not shown as late; one added earlier is',
+      (tester) async {
+        await boot(
+          tester,
+          '/treasury',
+          seed: (r) async {
+            final bills = await cat(r, 'Bills');
+            await r.addBill(
+              name: 'New rent',
+              amount: 100000,
+              dayOfMonth: 5,
+              categoryId: bills,
+            );
+            await r.addBill(
+              name: 'Old internet',
+              amount: 300000,
+              dayOfMonth: 7,
+              categoryId: bills,
+              createdOn: '2026-09-01',
+            );
+            await r.addTransaction(
+              kind: 'expense',
+              amount: 1,
+              categoryId: await cat(r, 'Food'),
+            );
+          },
+        );
+        expect(
+          find.text('Pay now'),
+          findsOneWidget,
+          reason: 'only the bill that existed on its due day is late',
+        );
+        expect(find.text('Mark paid'), findsOneWidget);
+      },
+    );
+  });
+
+  group('a Treasury this phone cannot unlock', () {
+    late Directory dir;
+    setUp(() => dir = Directory.systemTemp.createTempSync('treasury_locked'));
+    tearDown(() => dir.deleteSync(recursive: true));
+
+    Future<void> writeWith(String key) async {
+      final db = TreasuryStorage(
+        keys: _Keys(key),
+        directory: () async => dir,
+        background: false,
+      ).open('u1');
+      final c = await db.select(db.trCategories).get();
+      await db
+          .into(db.trTransactions)
+          .insert(
+            TrTransactionsCompanion.insert(
+              kind: 'expense',
+              amount: 5000,
+              categoryId: c.first.id,
+              occurredOn: '2026-11-20',
+              createdAt: 'x',
+            ),
+          );
+      await db.close();
+    }
+
+    Future<ProviderContainer> bootLocked(
+      WidgetTester tester,
+      _Keys keys,
+    ) async {
+      await loadAppFonts();
+      tester.view.physicalSize = const Size(390 * 3, 1800 * 3);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      final c = ProviderContainer(
+        overrides: [
+          currentUserIdProvider.overrideWithValue('u1'),
+          treasuryStorageProvider.overrideWithValue(
+            TreasuryStorage(
+              keys: keys,
+              directory: () async => dir,
+              background: false,
+            ),
+          ),
+          clockProvider.overrideWithValue(() => _now),
+        ],
+      );
+      addTearDown(c.dispose);
+      final router = GoRouter(
+        initialLocation: '/treasury',
+        routes: [
+          GoRoute(path: '/treasury', builder: (_, _) => const TreasuryScreen()),
+        ],
+      );
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: c,
+          child: MaterialApp.router(
+            theme: buildReTheme(),
+            routerConfig: router,
+          ),
+        ),
+      );
+      await settle(tester, rounds: 12);
+      return c;
+    }
+
+    testWidgets(
+      'a file with the wrong key says it is locked, and starting over gives an empty working Treasury',
+      (tester) async {
+        await tester.runAsync(() => writeWith('a' * 64));
+        final keys = _Keys('b' * 64); // the new phone's key
+        await bootLocked(tester, keys);
+        expect(find.text('This Treasury is locked'), findsOneWidget);
+        expect(find.textContaining('cannot be recovered'), findsOneWidget);
+        expect(
+          find.text('Try again'),
+          findsNothing,
+          reason: 'retrying can never help',
+        );
+        await tapText(tester, 'Start a new Treasury');
+        expect(find.text('Start a new Treasury?'), findsOneWidget);
+        await tapText(tester, 'Delete and start new');
+        await settle(tester, rounds: 12);
+        expect(find.text('Your private money tracker'), findsOneWidget);
+        expect(keys.forgotten, ['u1']);
+      },
+    );
+
+    testWidgets('keeping the locked file leaves it alone', (tester) async {
+      await tester.runAsync(() => writeWith('a' * 64));
+      await bootLocked(tester, _Keys('b' * 64));
+      await tapText(tester, 'Start a new Treasury');
+      await tapText(tester, 'Keep it');
+      expect(find.text('This Treasury is locked'), findsOneWidget);
+      expect(File('${dir.path}/treasury-u1.sqlite').existsSync(), isTrue);
+    });
+
+    testWidgets('a file with the right key opens normally', (tester) async {
+      await tester.runAsync(() => writeWith('a' * 64));
+      await bootLocked(tester, _Keys('a' * 64));
+      expect(find.text('This Treasury is locked'), findsNothing);
+      expect(find.text('Rp 5.000'), findsWidgets);
     });
   });
 

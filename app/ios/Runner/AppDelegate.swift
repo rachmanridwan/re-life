@@ -13,11 +13,13 @@ import Vision
 
   private let bodyPose = BodyPoseChannel()
   private let screen = ScreenChannel()
+  private let files = FilesChannel()
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     bodyPose.register(messenger: engineBridge.applicationRegistrar.messenger())
     screen.register(messenger: engineBridge.applicationRegistrar.messenger())
+    files.register(messenger: engineBridge.applicationRegistrar.messenger())
   }
 }
 
@@ -126,6 +128,29 @@ final class ScreenChannel {
       DispatchQueue.main.async {
         UIApplication.shared.isIdleTimerDisabled = on
         result(nil)
+      }
+    }
+  }
+}
+
+/// Keeps a file out of iCloud and device backups. The Treasury key never leaves this phone, so a backed-up
+/// copy of the encrypted file could never be opened anywhere else.
+final class FilesChannel {
+  func register(messenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(name: "relife/files", binaryMessenger: messenger)
+    channel.setMethodCallHandler { call, result in
+      guard call.method == "excludeFromBackup", let path = call.arguments as? String else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      var url = URL(fileURLWithPath: path)
+      var values = URLResourceValues()
+      values.isExcludedFromBackup = true
+      do {
+        try url.setResourceValues(values)
+        result(nil)
+      } catch {
+        result(FlutterError(code: "exclude_failed", message: "could not exclude the file", details: nil))
       }
     }
   }
