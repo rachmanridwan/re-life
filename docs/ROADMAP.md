@@ -133,6 +133,11 @@ Analytics events (no health/finance values), Sentry, performance (status window 
 
 **Accept:** crash-free sessions ≥ 99% in beta; VoiceOver can complete the Prologue.
 
+**Status (2026-11-29): built; the beta itself waits on the owner (`docs/BETA.md`).**
+- Performance: tested on a heavy cache, Status well under 1 s. Accessibility: every main screen at Dynamic Type 2.0, tap targets, labels, contrast; the Prologue completed through the accessibility tree.
+- Analytics: eight events, closed property lists, opt-in, install id not the account id. Sentry: opt-in, scrubbed. Account deletion now needs a recent sign-in and leaves an anonymous receipt (`docs/ACCOUNT_DELETION.md`).
+- Owner: Apple account and TestFlight, production Supabase, Sentry DSN, analytics provider (O41), counsel review (O36), a real-phone pass. The 99% figure can only be measured once testers use a build.
+
 ## v1.5 (after beta)
 Treasury auto-logging (share-sheet OCR, then email parsing), credential vault + bonus, AI comprehension checks, home-screen widget.
 

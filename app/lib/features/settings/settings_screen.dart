@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/analytics/analytics.dart';
+import '../../core/analytics/analytics_providers.dart';
 import '../../core/auth/auth_providers.dart';
+import '../../core/crash/crash_reporting.dart';
 import '../../core/cache/projection_providers.dart';
 import '../../core/errors.dart';
 import '../../core/health/health_providers.dart';
@@ -31,6 +34,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     });
     try {
       final s = await ref.read(healthSyncProvider).syncIncremental();
+      ref.read(analyticsProvider).track(AnalyticsEvent.syncFinished, {
+        'ok': true,
+      });
       await ref.read(projectionProvider.notifier).refresh();
       setState(
         () => _status =
@@ -183,6 +189,29 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     value: prefs.patchNotes,
                     onChanged: (on) =>
                         _setReminders(prefs.copyWith(patchNotes: on)),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            ReCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Help improve ReLife', style: ReText.heading(16)),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Off unless you turn it on. Shares counts of what was used (for example, that a Trial was taken) and crash reports. Never your name, stats, health or money, and never your Treasury. Crash reports apply from the next time you open the app.',
+                    style: ReText.ui(12, color: ReColors.muted, height: 1.4),
+                  ),
+                  const SizedBox(height: 8),
+                  ReCheckbox(
+                    label: 'Share anonymous usage and crash reports',
+                    value: ref.watch(analyticsConsentProvider).value ?? false,
+                    onChanged: (on) async {
+                      await ref.read(analyticsConsentProvider.notifier).set(on);
+                      if (!on) await stopCrashReporting();
+                    },
                   ),
                 ],
               ),

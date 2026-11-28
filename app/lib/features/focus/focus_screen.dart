@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/analytics/analytics.dart';
+import '../../core/analytics/analytics_providers.dart';
 import '../../core/cache/measure_service.dart';
 import '../../core/cache/projection_providers.dart';
 import '../../core/screen_awake.dart';
@@ -129,6 +131,13 @@ class _FocusScreenState extends ConsumerState<FocusScreen>
         .submitFocus(_report!, _clientId);
     if (!mounted) return;
     if (r.ok) {
+      final m = r.outcome!.actualMin;
+      ref.read(analyticsProvider).track(AnalyticsEvent.focusSessionFinished, {
+        'verified': r.outcome!.verified,
+        'length': m < 5
+            ? 'under_5'
+            : (m < 15 ? '5_to_15' : (m < 30 ? '15_to_30' : 'over_30')),
+      });
       await ref.read(projectionProvider.notifier).refresh();
       if (!mounted) return;
       setState(() {

@@ -28,7 +28,7 @@ What we collect, why, where it lives, how long we keep it, and how you stay in c
 - **Your time zone.** So that your "day" starts and ends where you are.
 - **Treasury.** Entries, categories, budgets, goals and bills you type in. They are stored only on your phone (see below).
 - **Reminders.** If you turn them on, they are scheduled on your phone. We do not collect anything for them.
-- **Crash and usage information (only if you allow it).** If we add this, it will be switched off until you turn it on in Settings. It will contain no health or money values and no names, only counts and error reports.
+- **Crash and usage information (only if you allow it).** This is switched off until you turn it on in Settings ("Help improve ReLife"), and you can turn it off again at any time. It contains no health or money values, no names and no email address, and nothing about your Treasury: only counts of what was used (for example, that a Trial was taken) and crash reports with the error type and where it happened. It is tied to a random number made for this installation, not to your account, and the number is deleted when you turn the setting off.
 
 ## Why we may use it (legal basis)
 We use your data on the basis of your consent, and because we need it to provide the app you asked for. Health data is specific personal data: we ask for your explicit consent, separately, before we read it. We may also use limited data to keep the service secure and to meet legal duties.

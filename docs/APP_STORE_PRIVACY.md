@@ -6,8 +6,10 @@ review them** (DECISIONS O36). Nothing here is legal advice. Keep it in step wit
 
 ## 1. Privacy "nutrition label" (App Privacy in App Store Connect)
 
-No data is used for tracking. There are no advertising or analytics SDKs. All collection below is for **App
-Functionality**, **linked to the person's account**.
+No data is used for tracking and there are no advertising SDKs. Everything in the table is for **App
+Functionality**, **linked to the person's account**, except the two **optional** rows at the end (crash data and
+product interaction), which exist only if the person turns on "Help improve ReLife" in Settings (off by default),
+are **not linked** to the account (a random install id), and are for **Analytics**.
 
 | Apple data type | Collected? | What it is in ReLife | Where it goes |
 |---|---|---|---|
@@ -19,9 +21,11 @@ Functionality**, **linked to the person's account**.
 | User ID | Yes | Account id | Our server |
 | Other user content | Yes | To-dos, habit names, notes | Our server |
 | Other data types | Yes | Birth year and sex (optional, only used to compare with age and sex norms) and the device time zone | Our server |
+| Crash data (Diagnostics) | Only if allowed | Error type, stack trace, app version, OS version. No user, request, device name, breadcrumbs with data, screenshots (Sentry, scrubbed on the phone) | Sentry, only when a DSN is set |
+| Product interaction | Only if allowed | Counts of: app opened, screen names from a fixed list (no Treasury screens), Training chapter cleared, Trial taken (which one, accepted yes/no), focus session finished (verified, length band), sync, export, source deleted | Analytics provider, only once the owner adds one (today nothing is sent) |
 | Financial info | **No** | Treasury never leaves the phone | On device only |
 | Photos or video | **No** | Camera frames are analysed in memory by Apple Vision and dropped | Never stored or sent |
-| Contacts, browsing, search history, purchases, diagnostics, advertising data | No | | |
+| Contacts, browsing, search history, purchases, advertising data | No | | |
 
 ## 2. Required-reason APIs
 Declared in the app manifest: UserDefaults (CA92.1), file timestamp (C617.1), disk space (E174.1), system boot time

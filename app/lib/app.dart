@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'core/analytics/analytics.dart';
+import 'core/analytics/analytics_providers.dart';
 import 'core/auth/auth_providers.dart';
 import 'core/cache/projection_providers.dart';
 import 'core/onboarding_gate.dart';
@@ -283,10 +285,26 @@ class _ReLifeAppState extends ConsumerState<ReLifeApp> {
       gate: () => ref.read(onboardingGateProvider),
       refresh: _refresh,
     );
+    // One event per screen the person opens (a name from a fixed list, never the path or any id).
+    _router.routerDelegate.addListener(_trackScreen);
+    ref.read(analyticsProvider).track(AnalyticsEvent.appOpened);
+  }
+
+  String? _lastScreen;
+  void _trackScreen() {
+    final screen = screenFor(
+      _router.routerDelegate.currentConfiguration.uri.path,
+    );
+    if (screen == _lastScreen) return;
+    _lastScreen = screen;
+    ref.read(analyticsProvider).track(AnalyticsEvent.screenViewed, {
+      'screen': screen,
+    });
   }
 
   @override
   void dispose() {
+    _router.routerDelegate.removeListener(_trackScreen);
     _refresh.dispose();
     _router.dispose();
     super.dispose();
