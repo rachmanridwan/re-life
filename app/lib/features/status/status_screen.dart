@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../achievements/achievements_screen.dart' show titleName;
+import '../classes/class_logic.dart';
 
 import '../../core/cache/projection_models.dart';
 import '../../core/cache/projection_providers.dart';
@@ -177,6 +179,8 @@ class _StatusScreenState extends ConsumerState<StatusScreen>
         _trainingChip(data),
         KeyedSubtree(key: _cardKey, child: _characterCard(data)),
         const SizedBox(height: 12),
+        _shortcuts(data),
+        const SizedBox(height: 12),
         KeyedSubtree(key: _attrKey, child: _attributes(data)),
         const SizedBox(height: 12),
         KeyedSubtree(key: _skillsKey, child: _skills(data)),
@@ -232,12 +236,80 @@ class _StatusScreenState extends ConsumerState<StatusScreen>
     );
   }
 
+  /// Classes, achievements and the weekly patch notes (a dot when one has not been opened).
+  Widget _shortcuts(ProjectionData d) {
+    final unread = d.unreadPatchNotes;
+    Widget tile(String label, ReIconId icon, String route, {String? badge}) =>
+        Expanded(
+          child: Semantics(
+            button: true,
+            label: badge == null ? label : '$label, $badge',
+            excludeSemantics: true,
+            onTap: () => context.push(route),
+            child: InkWell(
+              onTap: () => context.push(route),
+              borderRadius: BorderRadius.circular(14),
+              child: Container(
+                constraints: const BoxConstraints(minHeight: 56),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                decoration: BoxDecoration(
+                  color: ReColors.surface,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: ReColors.border),
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    ReIcon(icon, size: 18, color: ReColors.ink),
+                    const SizedBox(height: 4),
+                    Text(
+                      badge == null ? label : '$label · $badge',
+                      style: ReText.ui(11, weight: 600),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+    return Row(
+      children: [
+        tile('Classes', ReIconId.target, '/classes'),
+        const SizedBox(width: 8),
+        tile('Achievements', ReIconId.sparkle, '/achievements'),
+        const SizedBox(width: 8),
+        tile(
+          'Patch notes',
+          ReIconId.log,
+          '/patch-notes',
+          badge: unread > 0 ? '$unread new' : null,
+        ),
+      ],
+    );
+  }
+
   Future<void> _finishTour() async {
     await runTraining(ref, 'clear', chapter: 1);
     if (mounted) context.go('/training/1/reward');
   }
 
   // ------------------------------------------------------------------ character
+
+  /// "Title · Main class rank", from what the person chose and what the server says is awake.
+  String? _titleLine(ProjectionData d) {
+    final t = d.onboarding?.displayedTitle;
+    final id = mainClassId(d);
+    final cls = id == null
+        ? null
+        : classCatalog(d).where((c) => c.id == id).firstOrNull;
+    final state = id == null ? null : stateOf(d, id);
+    final parts = [
+      if (t != null) titleName(d, t),
+      if (cls != null && state != null) '${cls.name} ${rankName(d, state)}',
+    ];
+    return parts.isEmpty ? null : parts.join(' · ');
+  }
 
   Widget _characterCard(ProjectionData d) {
     final c = d.character!;
@@ -283,6 +355,17 @@ class _StatusScreenState extends ConsumerState<StatusScreen>
                       overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 4),
+                    if (_titleLine(d) != null)
+                      Text(
+                        _titleLine(d)!,
+                        style: ReText.ui(
+                          13,
+                          weight: 600,
+                          color: ReColors.accentText,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     Text(
                       'Total skill level ${d.totalSkillLevel}',
                       style: ReText.ui(13, color: ReColors.muted),

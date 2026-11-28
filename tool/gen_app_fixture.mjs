@@ -7,7 +7,10 @@ const read = (p) => JSON.parse(readFileSync(new URL(p, root), 'utf8'));
 const { project, dayNumber, dayString } = await import(new URL('supabase/functions/_shared/engine/project.ts', root));
 const { ingest } = await import(new URL('supabase/functions/_shared/engine/ingest.ts', root));
 const { normalizeHealthKit } = await import(new URL('supabase/functions/_shared/engine/normalize.ts', root));
-const { automate } = await import(new URL('supabase/functions/_shared/engine/automation.ts', root));
+const { automate, dayStats, nightStats } = await import(new URL('supabase/functions/_shared/engine/automation.ts', root));
+const { evaluateClasses, skillLevelsByDay } = await import(new URL('supabase/functions/_shared/engine/classes.ts', root));
+const { evaluateAchievements } = await import(new URL('supabase/functions/_shared/engine/achievements.ts', root));
+const { buildPatchNote, weeksToWrite } = await import(new URL('supabase/functions/_shared/engine/patchnotes.ts', root));
 
 const rules = read('config/rules/v1.json');
 const cfg = { rules, whitelist: read('config/source_whitelist.json'), workoutMap: read('config/workout_map.json') };
@@ -66,6 +69,30 @@ const checks = auto.habitChecks.map((c) => ({ ...c, source: 'auto' }));
 checks.push({ habit_id: habits[1].id, date: dayString(dayNumber(TODAY) - 1), passed: true, source: 'manual' });
 const p = project({ tz: TZ, today: TODAY, birthYear: 1996, events: engineEvents, signals, tasks: todos.filter((t) => t.done_at).map((t) => ({ id: t.id, completed_at: t.done_at, kind: t.kind, size: t.size, skill_id: t.skill_id })), innStays: [], prologueCompletedAt: null, restedGrants: [], habitChecks: auto.verifiedChecks, credentials: [], hasWearable: true }, rules);
 
+// ---- classes, achievements and patch notes: computed by the real engine from the same projection -----------------
+const classCfg = read('config/classes.json');
+const families = classCfg.families.map((f) => ({ id: f.id, attrs: f.attrs }));
+const classDefs = classCfg.families.flatMap((f) => f.classes.map((c) => ({ id: c.id, name: c.name, family: f.id, skill: c.skill })));
+const classStates = evaluateClasses({ snapshots: p.snapshots, ledger: p.ledger, innStays: [], families, classes: classDefs }, rules);
+const achCatalog = read('config/achievements.json');
+const earnedIds = evaluateAchievements(achCatalog.achievements, {
+  skillLevels: p.skills.map((x) => x.level), characterLevel: p.character.level, characterXp: p.character.total_xp, vo2Percentiles: signals.filter((x) => x.kind === 'vo2max').map((x) => x.percentile),
+  stats: dayStats(engineEvents, TZ, rules), nights: nightStats(engineEvents, TZ, rules), habits, trials: [], prologueCompleted: true, trainingFinished: false, snapshots: p.snapshots, innStays: [],
+}, rules);
+const levels = skillLevelsByDay(p.ledger, [...new Set(p.snapshots.map((x) => x.date))].sort(), rules);
+const content = read('config/patch_notes.json');
+const firstDay = p.snapshots.reduce((m, x) => (x.date < m ? x.date : m), p.snapshots[0].date);
+const className = new Map(classDefs.map((c) => [c.id, c.name]));
+const patchRows = weeksToWrite(TODAY, firstDay, new Set(), 3).reverse().map((weekStart, i) => ({
+  week_start: weekStart,
+  opened_at: i === 1 ? '2026-11-24T05:00:00Z' : null,
+  json: buildPatchNote({
+    weekStart, snapshots: p.snapshots, skillLevels: levels, skillNames, signals, innDays: new Set(), content,
+    classEvents: classStates.map((c) => ({ class_id: c.class_id, class_name: className.get(c.class_id), rank_name: c.rank > 0 && c.kind === 'ranked' ? rules.classes.ranks[c.rank - 1].name : null, events: c.history })),
+    achievements: earnedIds.map((id) => ({ id, name: achCatalog.achievements.find((a) => a.id === id).name, unlocked_on: TODAY })),
+  }, rules),
+}));
+
 const sinceSnap = dayString(dayNumber(TODAY) - 35);
 const out = {
   user_id: 'u-sample',
@@ -83,10 +110,14 @@ const out = {
     id: e.id, kind: e.kind, activity: e.activity, start_at: e.start_at, end_at: e.end_at, quantity: e.quantity, tier: e.tier, hold_reason: e.hold_reason,
     proof_ref: e.proof_ref ?? null, sources: { kind: 'healthkit' }, event_links: merged.has(e.id) ? { merged_into_event_id: merged.get(e.id) } : null,
   })),
-  profile: { display_name: 'Rachman', avatar: { color: 2 }, focus_goals: ['AGI', 'DEX'], target_class_id: 'builder' },
+  profile: { display_name: 'Rachman', avatar: { color: 2 }, focus_goals: ['AGI', 'DEX'], target_class_id: 'builder', main_class_id: null, displayed_title: null },
   state: { prologue_completed_at: '2026-11-20T03:00:00Z', training_started_at: '2026-11-20T03:10:00Z', training_before: { STR: 20, AGI: 40, VIT: 25, INT: 0, DEX: 0, WIL: 10 }, training_finished_at: null, training_dismissed_at: null },
   training_progress: [{ chapter: 1, status: 'cleared' }, { chapter: 4, status: 'cleared' }],
-  cosmetics: [{ id: 'title:prologue_complete', kind: 'title' }, { id: 'frame:founding', kind: 'frame' }, { id: 'badge:autopilot', kind: 'badge' }],
+  cosmetics: [{ id: 'title:prologue_complete', kind: 'title' }, { id: 'frame:founding', kind: 'frame' }, { id: 'badge:autopilot', kind: 'badge' }, ...earnedIds.map((id) => ({ id: `title:${id}`, kind: 'title' }))],
+  user_classes: classStates.map((c) => ({ class_id: c.class_id, family: c.family, kind: c.kind, rank: c.rank, dormant: c.dormant, dormant_since: c.dormant_since, held_since: c.held_since, rank_since: c.rank_since, history: c.history })),
+  user_achievements: earnedIds.map((id) => ({ achievement_id: id, unlocked_on: TODAY })),
+  achievement_catalog: achCatalog,
+  patch_notes: patchRows,
   classes: read('config/classes.json'),
   habits,
   habit_checks: checks.filter((c) => c.date >= sinceSnap),
@@ -95,5 +126,6 @@ const out = {
   xp_ledger: p.ledger.map((l) => ({ event_id: l.event_id, skill_id: l.skill_id, day: l.day, eff_xp: l.eff_xp, awarded_xp: l.awarded_xp, ghost_xp: l.ghost_xp })),
 };
 writeFileSync(new URL('app/test/fixtures/projection_sample.json', root), JSON.stringify(out));
+console.log('classes', classStates.filter((c) => c.rank > 0).map((c) => `${c.class_id}:${c.rank}${c.dormant ? '(dormant)' : ''}`).join(' '), '| achievements', earnedIds.join(','), '| notes', patchRows.map((n) => `${n.week_start}${n.json.quiet ? '(quiet)' : ''}`).join(' '));
 console.log(`events ${out.events.length}, ledger ${out.xp_ledger.length}, snapshots ${out.attribute_snapshots.length}, char level ${p.character.level}`);
 console.log(Object.fromEntries(p.snapshots.filter((s) => s.date === TODAY).map((s) => [s.attr, `${s.shown.toFixed(1)} (${s.reason.kind})`])));

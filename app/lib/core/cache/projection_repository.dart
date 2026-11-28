@@ -75,6 +75,14 @@ class ProjectionRepository {
     final focus = await (_db.select(
       _db.cachedFocusSessions,
     )..orderBy([(t) => OrderingTerm.desc(t.startedAt)])).get();
+    final userClasses = await _db.select(_db.cachedUserClasses).get();
+    final achievements = await _db.select(_db.cachedAchievements).get();
+    final notes = await (_db.select(
+      _db.cachedPatchNotes,
+    )..orderBy([(t) => OrderingTerm.desc(t.weekStart)])).get();
+    final catalogRow = await (_db.select(
+      _db.cachedCatalogs,
+    )..where((t) => t.name.equals('achievements'))).getSingleOrNull();
 
     return ProjectionData(
       ownerUserId: state.ownerUserId,
@@ -192,6 +200,8 @@ class ProjectionRepository {
               classes: ob.classesJson == null
                   ? null
                   : decodeMap(ob.classesJson!),
+              mainClassId: ob.mainClassId,
+              displayedTitle: ob.displayedTitle,
             ),
       trainingProgress: {for (final p in progress) p.chapter: p.status},
       cosmetics: {for (final c in cosmetics) c.id: c.kind},
@@ -205,6 +215,50 @@ class ProjectionRepository {
             vo2max: t.vo2max,
             percentile: t.percentile,
             takenAt: DateTime.parse(t.takenAt),
+          ),
+      ],
+      classes: [
+        for (final c in userClasses)
+          ClassInfo(
+            classId: c.classId,
+            family: c.family,
+            kind: c.kind,
+            rank: c.rank,
+            dormant: c.dormant,
+            dormantSince: c.dormantSince,
+            heldSince: c.heldSince,
+            rankSince: c.rankSince,
+            history: [
+              for (final h in (jsonDecode(c.historyJson) as List))
+                ClassEventInfo(
+                  (h as Map)['date'] as String,
+                  h['event'] as String,
+                  (h['rank'] as num).toInt(),
+                ),
+            ],
+          ),
+      ],
+      unlocked: {for (final a in achievements) a.id: a.unlockedOn},
+      achievementCatalog: catalogRow == null
+          ? const []
+          : [
+              for (final a
+                  in (decodeMap(catalogRow.json)['achievements'] as List))
+                AchievementInfo(
+                  id: (a as Map)['id'] as String,
+                  name: a['name'] as String,
+                  description: a['description'] as String,
+                  kind: a['kind'] as String,
+                  hidden: a['hidden'] == true,
+                  available: a['available'] != false,
+                ),
+            ],
+      patchNotes: [
+        for (final n in notes)
+          PatchNoteInfo(
+            weekStart: n.weekStart,
+            json: decodeMap(n.json),
+            openedAt: n.openedAt == null ? null : DateTime.parse(n.openedAt!),
           ),
       ],
       focusSessions: [
@@ -343,6 +397,10 @@ class ProjectionRepository {
         _db.cachedCosmetics,
         _db.cachedTrialResults,
         _db.cachedFocusSessions,
+        _db.cachedUserClasses,
+        _db.cachedAchievements,
+        _db.cachedPatchNotes,
+        _db.cachedCatalogs,
       ]) {
         await _db.customStatement('DELETE FROM ${t.actualTableName}');
       }
@@ -576,6 +634,8 @@ class ProjectionRepository {
           trainingFinishedAt: Value(st?['training_finished_at'] as String?),
           trainingDismissedAt: Value(st?['training_dismissed_at'] as String?),
           classesJson: Value(r.classes == null ? null : jsonEncode(r.classes)),
+          mainClassId: Value(p?['main_class_id'] as String?),
+          displayedTitle: Value(p?['displayed_title'] as String?),
         ),
       );
       b.insertAll(_db.cachedTrainingProgress, [
@@ -617,6 +677,44 @@ class ProjectionRepository {
             unverifiedReason: Value(f['unverified_reason'] as String?),
           ),
       ]);
+      b.insertAll(_db.cachedUserClasses, [
+        for (final c in r.userClasses)
+          CachedUserClassesCompanion.insert(
+            classId: c['class_id'] as String,
+            family: c['family'] as String,
+            kind: c['kind'] as String,
+            rank: (c['rank'] as num).toInt(),
+            dormant: c['dormant'] as bool,
+            dormantSince: Value(c['dormant_since'] as String?),
+            heldSince: Value(c['held_since'] as String?),
+            rankSince: Value(c['rank_since'] as String?),
+            historyJson: jsonEncode(c['history'] ?? const []),
+          ),
+      ]);
+      b.insertAll(_db.cachedAchievements, [
+        for (final a in r.achievements)
+          CachedAchievementsCompanion.insert(
+            id: a['achievement_id'] as String,
+            unlockedOn: a['unlocked_on'] as String,
+          ),
+      ]);
+      b.insertAll(_db.cachedPatchNotes, [
+        for (final n in r.patchNotes)
+          CachedPatchNotesCompanion.insert(
+            weekStart: n['week_start'] as String,
+            json: jsonEncode(n['json']),
+            openedAt: Value(n['opened_at'] as String?),
+          ),
+      ]);
+      if (r.achievementCatalog != null) {
+        b.insert(
+          _db.cachedCatalogs,
+          CachedCatalogsCompanion.insert(
+            name: 'achievements',
+            json: jsonEncode(r.achievementCatalog),
+          ),
+        );
+      }
       b.insertAll(_db.cachedLedger, [
         for (final l in r.ledger)
           CachedLedgerCompanion.insert(

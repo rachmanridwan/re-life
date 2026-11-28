@@ -212,6 +212,8 @@ class CachedOnboarding extends Table {
   TextColumn get trainingFinishedAt => text().nullable()();
   TextColumn get trainingDismissedAt => text().nullable()();
   TextColumn get classesJson => text().nullable()();
+  TextColumn get mainClassId => text().nullable()();
+  TextColumn get displayedTitle => text().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -231,6 +233,48 @@ class CachedCosmetics extends Table {
 
   @override
   Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Class state per class (rank, dormant): derived on the server, read-only here.
+class CachedUserClasses extends Table {
+  TextColumn get classId => text()();
+  TextColumn get family => text()();
+  TextColumn get kind => text()();
+  IntColumn get rank => integer()();
+  BoolColumn get dormant => boolean()();
+  TextColumn get dormantSince => text().nullable()();
+  TextColumn get heldSince => text().nullable()();
+  TextColumn get rankSince => text().nullable()();
+  TextColumn get historyJson => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {classId};
+}
+
+class CachedAchievements extends Table {
+  TextColumn get id => text()();
+  TextColumn get unlockedOn => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class CachedPatchNotes extends Table {
+  TextColumn get weekStart => text()();
+  TextColumn get json => text()();
+  TextColumn get openedAt => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {weekStart};
+}
+
+/// Static catalogs the screens need offline (the achievements list).
+class CachedCatalogs extends Table {
+  TextColumn get name => text()();
+  TextColumn get json => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {name};
 }
 
 /// Trial results (push-ups, plank, Cooper run) as the server stored them: only runs it verified exist.
@@ -283,6 +327,10 @@ class CachedFocusSessions extends Table {
     CachedCosmetics,
     CachedTrialResults,
     CachedFocusSessions,
+    CachedUserClasses,
+    CachedAchievements,
+    CachedPatchNotes,
+    CachedCatalogs,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -300,7 +348,7 @@ class AppDatabase extends _$AppDatabase {
   );
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -347,6 +395,18 @@ class AppDatabase extends _$AppDatabase {
         ]) {
           await m.createTable(t);
         }
+      }
+      if (from < 6) {
+        for (final TableInfo<Table, dynamic> t in <TableInfo<Table, dynamic>>[
+          cachedUserClasses,
+          cachedAchievements,
+          cachedPatchNotes,
+          cachedCatalogs,
+        ]) {
+          await m.createTable(t);
+        }
+        await m.addColumn(cachedOnboarding, cachedOnboarding.mainClassId);
+        await m.addColumn(cachedOnboarding, cachedOnboarding.displayedTitle);
       }
     },
   );

@@ -101,6 +101,11 @@ Class families/specializations/ranks, dormant logic, build planner, achievements
 
 **Accept:** failing a rank requirement for 14 days marks it dormant and it reactivates when met; achievements never change stats; patch notes list real buffs/nerfs with reasons.
 
+**Status (2026-11-29): built.**
+- Server: class ranks with the 14-day dormant rule (Inn days pause it), Hybrid and Rare classes, a 30-entry achievements catalog that only unlocks titles, weekly patch notes with real buffs and nerfs and their reasons, and database guards for the main class, the displayed title and opening a note. 34 new engine tests (167 in all) including "failing a rank requirement for 14 days marks it dormant and it reactivates when met", "achievements never change a stat" and "typed-in data earns no class"; `tool/e2e_m7.py` (36 checks) on the real stack.
+- App: Classes (rank ladder, build planner showing each requirement against your numbers, set main class, aim for a class), Achievements (with the title picker), Patch notes (list, unread marker, one page per week), shortcuts and the title line on Status. Offline cache schema v6.
+- Not built: the "Read your first patch notes" First Quest (O31); the two CEFR achievements (credential vault, v1.5).
+
 ## M8 — Treasury (M)
 Manual log with keypad, categories, payment methods, budgets, savings goals, dashboard, Treasury score, SQLCipher storage, never synced raw.
 
