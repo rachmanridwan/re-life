@@ -33,6 +33,8 @@ export interface AchievementDef {
   rule: AchievementRule;
   hidden: boolean;
   available: boolean;
+  /** The cosmetic title it unlocks when that is not simply `title:<id>` (so the Prologue does not show two titles). */
+  title?: string;
 }
 
 export interface AchievementInput {

@@ -42,6 +42,10 @@ jobs:
           node-version: 24
       - run: python3 tool/gen_seed.py --check
       - run: node --test supabase/functions/_shared/engine/*.test.ts
+      - name: Edge Functions load (Deno is not installed here; this catches syntax slips and duplicate names)
+        run: |
+          for f in supabase/functions/*/index.ts; do node --check "$f"; done
+          for f in recompute app_events grants proof derive; do node -e "import('./supabase/functions/_shared/$f.ts')"; done
 
   supabase:
     name: Supabase reset and tests

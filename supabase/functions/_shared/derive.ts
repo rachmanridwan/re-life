@@ -16,6 +16,13 @@ import { grantCosmetic } from './grants.ts';
 // deno-lint-ignore no-explicit-any
 type Db = any;
 
+/** JSON with sorted keys: jsonb returns keys in its own order, so plain stringify cannot compare. */
+function canon(x: unknown): string {
+  if (Array.isArray(x)) return `[${x.map(canon).join(',')}]`;
+  if (x && typeof x === 'object') return `{${Object.keys(x).sort().map((k) => `${JSON.stringify(k)}:${canon((x as Record<string, unknown>)[k])}`).join(',')}}`;
+  return JSON.stringify(x) ?? 'null';
+}
+
 export interface DeriveInput {
   userId: string;
   tz: string;
@@ -86,26 +93,28 @@ export async function derive(db: Db, rules: Rules, p: Projection, inp: DeriveInp
     if (error) throw new Error('write_failed');
     for (const id of fresh) {
       known.set(id, inp.today);
-      await grantCosmetic(db, inp.userId, `title:${id}`, 'title'); // a title, never a stat
+      await grantCosmetic(db, inp.userId, achCat.find((a) => a.id === id)?.title ?? `title:${id}`, 'title'); // a title, never a stat
     }
   }
 
   // ---- weekly patch notes (one per completed week, written once)
   if (!p.snapshots.length) return;
   const firstDay = p.snapshots.reduce((m, s) => (s.date < m ? s.date : m), p.snapshots[0].date);
-  const { data: written } = await db.from('patch_notes').select('week_start').eq('user_id', inp.userId);
-  const existing = new Set<string>((written ?? []).map((w: { week_start: string }) => w.week_start));
-  const weeks = weeksToWrite(inp.today, firstDay, existing, rules.patch_notes.weeks_back);
+  // A note is rebuilt from the latest data until the person opens it (a HealthKit sync only runs when the
+  // app is opened, so a week's data can arrive days late); once opened it is frozen.
+  const { data: written } = await db.from('patch_notes').select('week_start, opened_at, json').eq('user_id', inp.userId);
+  const notes = new Map<string, { opened: boolean; json: string }>((written ?? []).map((w: { week_start: string; opened_at: string | null; json: unknown }) => [w.week_start, { opened: w.opened_at !== null, json: canon(w.json) }]));
+  const frozen = new Set([...notes].filter(([, v]) => v.opened).map(([k]) => k));
+  const weeks = weeksToWrite(inp.today, firstDay, frozen, rules.patch_notes.weeks_back, rules.patch_notes.write_after_days);
   if (!weeks.length) return;
   const days = [...new Set(p.snapshots.map((s) => s.date))].sort();
   const levels = skillLevelsByDay(p.ledger, days, rules);
   const className = new Map(classes.map((c) => [c.id, c.name]));
   const achName = new Map(achCat.map((a) => [a.id, a.name]));
-  const rows = weeks.map((weekStart) => ({
-    user_id: inp.userId,
-    week_start: weekStart,
-    json: buildPatchNote(
+  for (const weekStart of weeks) {
+    const note = buildPatchNote(
       {
+        tz: inp.tz,
         weekStart,
         snapshots: p.snapshots,
         skillLevels: levels,
@@ -117,8 +126,15 @@ export async function derive(db: Db, rules: Rules, p: Projection, inp: DeriveInp
         innDays: new Set(),
       },
       rules,
-    ),
-  }));
-  const { error } = await db.from('patch_notes').upsert(rows, { onConflict: 'user_id,week_start', ignoreDuplicates: true });
-  if (error) throw new Error('write_failed');
+    );
+    const prior = notes.get(weekStart);
+    if (!prior) {
+      const { error } = await db.from('patch_notes').upsert({ user_id: inp.userId, week_start: weekStart, json: note }, { onConflict: 'user_id,week_start', ignoreDuplicates: true });
+      if (error) throw new Error('write_failed');
+    } else if (prior.json !== canon(note)) {
+      // Only while unopened: the filter makes a note opened a moment ago keep what the person read.
+      const { error } = await db.from('patch_notes').update({ json: note }).eq('user_id', inp.userId).eq('week_start', weekStart).is('opened_at', null);
+      if (error) throw new Error('write_failed');
+    }
+  }
 }

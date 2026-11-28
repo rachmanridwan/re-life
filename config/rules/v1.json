@@ -793,6 +793,7 @@
   "patch_notes": {
     "weeks_back": 8,
     "min_attr_delta": 1.0,
-    "max_items": 6
+    "max_items": 6,
+    "write_after_days": 2
   }
 }

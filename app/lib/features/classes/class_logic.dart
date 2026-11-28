@@ -46,7 +46,12 @@ class RankPlan {
     required this.next,
     required this.gaps,
     required this.maxed,
+    this.wake = const [],
   });
+
+  /// For a dormant class: what must hold again to wake it (the current rank's attribute and Willpower
+  /// requirements), shown before anything about the next rank.
+  final List<Gap> wake;
 
   /// Name of the rank held now (null when none, or for Hybrid and Rare).
   final String? current;
@@ -145,21 +150,23 @@ RankPlan planFor(ProjectionData d, ClassDefn c) {
     final pair = ((cr['hybrid']?['pairs'] as Map?)?[c.id] as List?) ?? const [];
     final famMin = (cr['hybrid']?['family_min'] as num?) ?? 60;
     final fams = classCatalog(d);
+    final gaps = [
+      for (final f in pair)
+        Gap(
+          '${fams.firstWhere((x) => x.familyId == f, orElse: () => c).familyName} family',
+          familyValue(
+            d,
+            fams.firstWhere((x) => x.familyId == f, orElse: () => c).attrs,
+          ).round(),
+          famMin,
+        ),
+    ];
     return RankPlan(
       current: rank > 0 ? 'Held' : null,
       next: rank > 0 ? null : 'Held',
       maxed: rank > 0,
-      gaps: [
-        for (final f in pair)
-          Gap(
-            '${fams.firstWhere((x) => x.familyId == f, orElse: () => c).familyName} family',
-            familyValue(
-              d,
-              fams.firstWhere((x) => x.familyId == f, orElse: () => c).attrs,
-            ).round(),
-            famMin,
-          ),
-      ],
+      gaps: gaps,
+      wake: st?.dormant ?? false ? gaps : const [],
     );
   }
   final reqs = rankReqs(d);
@@ -167,14 +174,31 @@ RankPlan planFor(ProjectionData d, ClassDefn c) {
   final fam = familyValue(d, c.attrs);
   final wil = d.latest('WIL')?.shown ?? 0;
   final current = rank > 0 && rank <= reqs.length ? reqs[rank - 1].name : null;
+  // What woke or would wake a dormant class: the CURRENT rank's attribute and Willpower requirement.
+  final wake = <Gap>[];
+  if ((st?.dormant ?? false) && rank > 0 && rank <= reqs.length) {
+    final cur = reqs[rank - 1];
+    if (cur.attrMin != null) {
+      wake.add(Gap('${c.familyName} attribute', fam.round(), cur.attrMin!));
+    }
+    if (cur.wilMin != null)
+      wake.add(Gap('Willpower', wil.round(), cur.wilMin!));
+  }
   if (rank >= reqs.length) {
-    return RankPlan(current: current, next: null, gaps: const [], maxed: true);
+    return RankPlan(
+      current: current,
+      next: null,
+      gaps: const [],
+      maxed: true,
+      wake: wake,
+    );
   }
   final r = reqs[rank];
   return RankPlan(
     current: current,
     next: r.name,
     maxed: false,
+    wake: wake,
     gaps: [
       Gap('${d.skillInfo(c.skill!).name} level', skillLevel, r.skillLevel),
       if (r.attrMin != null)

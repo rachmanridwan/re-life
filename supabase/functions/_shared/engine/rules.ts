@@ -181,7 +181,7 @@ export interface Rules {
   trials: TrialRules;
   classes: ClassRules;
   achievements: AchievementRules;
-  patch_notes: { weeks_back: number; min_attr_delta: number; max_items: number };
+  patch_notes: { weeks_back: number; min_attr_delta: number; max_items: number; write_after_days: number };
   focus: FocusRules;
   norms: NormRules;
   cosmetics: Record<string, string>;

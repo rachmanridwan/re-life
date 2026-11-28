@@ -267,6 +267,21 @@ class _ClassDetailScreenState extends ConsumerState<ClassDetailScreen> {
               ),
             ),
             const SizedBox(height: 12),
+            if (plan.wake.isNotEmpty) ...[
+              ReCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('To wake this class', style: ReText.heading(16)),
+                    const SizedBox(height: 4),
+                    Text(ProgressStrings.wakeNote, style: ReText.caption),
+                    const SizedBox(height: 10),
+                    for (final g in plan.wake) _GapRow(g: g),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
             ReCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

@@ -113,7 +113,7 @@ const out = {
   profile: { display_name: 'Rachman', avatar: { color: 2 }, focus_goals: ['AGI', 'DEX'], target_class_id: 'builder', main_class_id: null, displayed_title: null },
   state: { prologue_completed_at: '2026-11-20T03:00:00Z', training_started_at: '2026-11-20T03:10:00Z', training_before: { STR: 20, AGI: 40, VIT: 25, INT: 0, DEX: 0, WIL: 10 }, training_finished_at: null, training_dismissed_at: null },
   training_progress: [{ chapter: 1, status: 'cleared' }, { chapter: 4, status: 'cleared' }],
-  cosmetics: [{ id: 'title:prologue_complete', kind: 'title' }, { id: 'frame:founding', kind: 'frame' }, { id: 'badge:autopilot', kind: 'badge' }, ...earnedIds.map((id) => ({ id: `title:${id}`, kind: 'title' }))],
+  cosmetics: [{ id: 'title:prologue_complete', kind: 'title' }, { id: 'frame:founding', kind: 'frame' }, { id: 'badge:autopilot', kind: 'badge' }, ...earnedIds.map((id) => achCatalog.achievements.find((a) => a.id === id).title ?? `title:${id}`).filter((t) => t !== 'title:prologue_complete').map((id) => ({ id, kind: 'title' }))],
   user_classes: classStates.map((c) => ({ class_id: c.class_id, family: c.family, kind: c.kind, rank: c.rank, dormant: c.dormant, dormant_since: c.dormant_since, held_since: c.held_since, rank_since: c.rank_since, history: c.history })),
   user_achievements: earnedIds.map((id) => ({ achievement_id: id, unlocked_on: TODAY })),
   achievement_catalog: achCatalog,
