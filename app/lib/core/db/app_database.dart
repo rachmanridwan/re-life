@@ -268,6 +268,16 @@ class CachedPatchNotes extends Table {
   Set<Column<Object>> get primaryKey => {weekStart};
 }
 
+/// Inn (rest) stays, read-only here; changes go through the Inn service so the server checks the limits.
+class CachedInnStays extends Table {
+  TextColumn get id => text()();
+  TextColumn get startDate => text()();
+  TextColumn get endDate => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
 /// Static catalogs the screens need offline (the achievements list).
 class CachedCatalogs extends Table {
   TextColumn get name => text()();
@@ -331,6 +341,7 @@ class CachedFocusSessions extends Table {
     CachedAchievements,
     CachedPatchNotes,
     CachedCatalogs,
+    CachedInnStays,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -348,7 +359,7 @@ class AppDatabase extends _$AppDatabase {
   );
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -408,12 +419,16 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(cachedOnboarding, cachedOnboarding.mainClassId);
         await m.addColumn(cachedOnboarding, cachedOnboarding.displayedTitle);
       }
+      if (from < 7) await m.createTable(cachedInnStays);
     },
   );
 
   Future<String?> getMeta(String key) async => (await (select(
     localMeta,
   )..where((t) => t.key.equals(key))).getSingleOrNull())?.value;
+
+  Future<void> deleteMeta(String key) =>
+      (delete(localMeta)..where((t) => t.key.equals(key))).go();
 
   Future<void> setMeta(String key, String value) => into(
     localMeta,

@@ -76,6 +76,9 @@ class ProjectionRepository {
       _db.cachedFocusSessions,
     )..orderBy([(t) => OrderingTerm.desc(t.startedAt)])).get();
     final userClasses = await _db.select(_db.cachedUserClasses).get();
+    final inn = await (_db.select(
+      _db.cachedInnStays,
+    )..orderBy([(t) => OrderingTerm.asc(t.startDate)])).get();
     final achievements = await _db.select(_db.cachedAchievements).get();
     final notes = await (_db.select(
       _db.cachedPatchNotes,
@@ -237,6 +240,10 @@ class ProjectionRepository {
                 ),
             ],
           ),
+      ],
+      innStays: [
+        for (final i in inn)
+          InnStay(id: i.id, start: i.startDate, end: i.endDate),
       ],
       unlocked: {for (final a in achievements) a.id: a.unlockedOn},
       achievementCatalog: catalogRow == null
@@ -401,6 +408,7 @@ class ProjectionRepository {
         _db.cachedAchievements,
         _db.cachedPatchNotes,
         _db.cachedCatalogs,
+        _db.cachedInnStays,
       ]) {
         await _db.customStatement('DELETE FROM ${t.actualTableName}');
       }
@@ -675,6 +683,14 @@ class ProjectionRepository {
             endedAt: f['ended_at'] as String,
             verified: f['verified'] as bool,
             unverifiedReason: Value(f['unverified_reason'] as String?),
+          ),
+      ]);
+      b.insertAll(_db.cachedInnStays, [
+        for (final i in r.innStays)
+          CachedInnStaysCompanion.insert(
+            id: i['id'] as String,
+            startDate: i['start_date'] as String,
+            endDate: i['end_date'] as String,
           ),
       ]);
       b.insertAll(_db.cachedUserClasses, [

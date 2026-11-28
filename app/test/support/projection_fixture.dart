@@ -47,6 +47,7 @@ RemoteProjection sampleRemote({
     trialResults: _rows(j['trial_results'] ?? []),
     focusSessions: _rows(j['focus_sessions'] ?? []),
     userClasses: _rows(j['user_classes'] ?? []),
+    innStays: _rows(j['inn_stays'] ?? []),
     achievements: _rows(j['user_achievements'] ?? []),
     patchNotes: _rows(j['patch_notes'] ?? []),
     achievementCatalog: (j['achievement_catalog'] as Map?)

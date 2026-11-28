@@ -31,6 +31,7 @@ class RemoteProjection {
     this.achievements = const [],
     this.patchNotes = const [],
     this.achievementCatalog,
+    this.innStays = const [],
   });
 
   final String userId;
@@ -61,6 +62,7 @@ class RemoteProjection {
   final List<Map<String, dynamic>> achievements;
   final List<Map<String, dynamic>> patchNotes;
   final Map<String, dynamic>? achievementCatalog;
+  final List<Map<String, dynamic>> innStays;
 }
 
 abstract class ProjectionRemote {
@@ -242,6 +244,11 @@ class SupabaseProjectionRemote implements ProjectionRemote {
           .eq('user_id', uid)
           .order('week_start', ascending: false)
           .limit(26),
+      'innStays': _client
+          .from('inn_stays')
+          .select('id, start_date, end_date')
+          .eq('user_id', uid)
+          .order('start_date'),
       'achievementCatalog': _client
           .from('catalogs')
           .select('json')
@@ -290,6 +297,7 @@ class SupabaseProjectionRemote implements ProjectionRemote {
       trialResults: rows('trialResults'),
       focusSessions: rows('focusSessions'),
       userClasses: rows('userClasses'),
+      innStays: rows('innStays'),
       achievements: rows('achievements'),
       patchNotes: rows('patchNotes'),
       achievementCatalog: ((res['achievementCatalog'] as Map?)?['json'] as Map?)

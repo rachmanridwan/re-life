@@ -7,6 +7,7 @@ import '../backend/backend.dart';
 import '../errors.dart';
 import '../providers.dart';
 import 'character_service.dart';
+import 'inn_service.dart';
 import 'level_up.dart';
 import 'projection_models.dart';
 import 'projection_remote.dart';
@@ -114,6 +115,10 @@ final questsServiceProvider = Provider<QuestsService>(
 
 final measureServiceProvider = Provider<MeasureService>(
   (ref) => SupabaseMeasureService(ref.watch(supabaseClientProvider)),
+);
+
+final innServiceProvider = Provider<InnService>(
+  (ref) => SupabaseInnService(ref.watch(supabaseClientProvider)),
 );
 
 final characterServiceProvider = Provider<CharacterService>(
