@@ -5,7 +5,9 @@ Format: `# Title`, a `Version:` line, a summary paragraph, then `## Section` hea
 bullets. Lines starting with `>` are notes to counsel and never reach the app. Run with --check in CI.
 """
 import pathlib
+import subprocess
 import sys
+import tempfile
 
 root = pathlib.Path(__file__).resolve().parent.parent
 out = root / "app" / "lib" / "l10n" / "legal_strings.dart"
@@ -94,6 +96,18 @@ for name, ident in DOCS:
 parts[-1] = "}"
 text = "\n".join(parts) + "\n"
 
+
+
+def formatted(text: str) -> str:
+    """The same text as `dart format` leaves it, because CI also checks the app is formatted."""
+    with tempfile.TemporaryDirectory() as d:
+        f = pathlib.Path(d) / "legal_strings.dart"
+        f.write_text(text)
+        subprocess.run(["dart", "format", str(f)], check=True, capture_output=True)
+        return f.read_text()
+
+
+text = formatted(text)
 if "--check" in sys.argv:
     if not out.exists() or out.read_text() != text:
         sys.exit("app/lib/l10n/legal_strings.dart is out of date. Run: python3 tool/gen_legal.py")
