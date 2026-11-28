@@ -1,0 +1,358 @@
+{
+  "version": 1,
+  "_note": "Achievements are cosmetic: they unlock a title and never change a stat (GAME_DESIGN 11). Names are placeholders. `available: false` means the data does not exist yet.",
+  "achievements": [
+    {
+      "id": "ms_skill_10",
+      "name": "Skill level 10",
+      "description": "Take any skill to level 10.",
+      "kind": "milestone",
+      "rule": {
+        "type": "skill_level",
+        "level": 10
+      },
+      "hidden": false,
+      "available": true
+    },
+    {
+      "id": "ms_skill_30",
+      "name": "Skill level 30",
+      "description": "Take any skill to level 30.",
+      "kind": "milestone",
+      "rule": {
+        "type": "skill_level",
+        "level": 30
+      },
+      "hidden": false,
+      "available": true
+    },
+    {
+      "id": "ms_skill_50",
+      "name": "Skill level 50",
+      "description": "Take any skill to level 50.",
+      "kind": "milestone",
+      "rule": {
+        "type": "skill_level",
+        "level": 50
+      },
+      "hidden": false,
+      "available": true
+    },
+    {
+      "id": "ms_skill_75",
+      "name": "Skill level 75",
+      "description": "Take any skill to level 75.",
+      "kind": "milestone",
+      "rule": {
+        "type": "skill_level",
+        "level": 75
+      },
+      "hidden": false,
+      "available": true
+    },
+    {
+      "id": "ms_skill_99",
+      "name": "Skill level 99",
+      "description": "Take any skill to level 99.",
+      "kind": "milestone",
+      "rule": {
+        "type": "skill_level",
+        "level": 99
+      },
+      "hidden": false,
+      "available": true
+    },
+    {
+      "id": "ms_char_25",
+      "name": "Character level 25",
+      "description": "Reach character level 25.",
+      "kind": "milestone",
+      "rule": {
+        "type": "char_level",
+        "level": 25
+      },
+      "hidden": false,
+      "available": true
+    },
+    {
+      "id": "ms_char_50",
+      "name": "Character level 50",
+      "description": "Reach character level 50.",
+      "kind": "milestone",
+      "rule": {
+        "type": "char_level",
+        "level": 50
+      },
+      "hidden": false,
+      "available": true
+    },
+    {
+      "id": "ms_char_75",
+      "name": "Character level 75",
+      "description": "Reach character level 75.",
+      "kind": "milestone",
+      "rule": {
+        "type": "char_level",
+        "level": 75
+      },
+      "hidden": false,
+      "available": true
+    },
+    {
+      "id": "ms_char_99",
+      "name": "Character level 99",
+      "description": "Reach character level 99.",
+      "kind": "milestone",
+      "rule": {
+        "type": "char_level",
+        "level": 99
+      },
+      "hidden": false,
+      "available": true
+    },
+    {
+      "id": "ms_total_1m",
+      "name": "Millionaire",
+      "description": "Earn 1,000,000 XP in total.",
+      "kind": "milestone",
+      "rule": {
+        "type": "total_xp",
+        "xp": 1000000
+      },
+      "hidden": false,
+      "available": true
+    },
+    {
+      "id": "std_vo2_good",
+      "name": "Engine: Good",
+      "description": "Reach the good VO2max band for your age (Cooper Institute).",
+      "kind": "standard",
+      "rule": {
+        "type": "vo2_percentile",
+        "percentile": 60
+      },
+      "hidden": false,
+      "available": true
+    },
+    {
+      "id": "std_vo2_excellent",
+      "name": "Engine: Excellent",
+      "description": "Reach the excellent VO2max band for your age (Cooper Institute).",
+      "kind": "standard",
+      "rule": {
+        "type": "vo2_percentile",
+        "percentile": 80
+      },
+      "hidden": false,
+      "available": true
+    },
+    {
+      "id": "std_vo2_superior",
+      "name": "Engine: Superior",
+      "description": "Reach the superior VO2max band for your age (Cooper Institute).",
+      "kind": "standard",
+      "rule": {
+        "type": "vo2_percentile",
+        "percentile": 95
+      },
+      "hidden": false,
+      "available": true
+    },
+    {
+      "id": "std_cefr_b2",
+      "name": "Certified B2",
+      "description": "Verified CEFR B2 certificate.",
+      "kind": "standard",
+      "rule": {
+        "type": "credential",
+        "id": "cefr_b2"
+      },
+      "hidden": false,
+      "available": false
+    },
+    {
+      "id": "std_cefr_c1",
+      "name": "Certified C1",
+      "description": "Verified CEFR C1 certificate.",
+      "kind": "standard",
+      "rule": {
+        "type": "credential",
+        "id": "cefr_c1"
+      },
+      "hidden": false,
+      "available": false
+    },
+    {
+      "id": "std_sleep_30",
+      "name": "Well Rested",
+      "description": "30 verified nights of 7 to 9 hours of sleep.",
+      "kind": "standard",
+      "rule": {
+        "type": "sleep_nights",
+        "nights": 30
+      },
+      "hidden": false,
+      "available": true
+    },
+    {
+      "id": "cons_streak_7",
+      "name": "7-day streak",
+      "description": "7 days in a row with verified activity.",
+      "kind": "consistency",
+      "rule": {
+        "type": "streak",
+        "days": 7
+      },
+      "hidden": false,
+      "available": true
+    },
+    {
+      "id": "cons_streak_30",
+      "name": "30-day streak",
+      "description": "30 days in a row with verified activity.",
+      "kind": "consistency",
+      "rule": {
+        "type": "streak",
+        "days": 30
+      },
+      "hidden": false,
+      "available": true
+    },
+    {
+      "id": "cons_streak_100",
+      "name": "100-day streak",
+      "description": "100 days in a row with verified activity.",
+      "kind": "consistency",
+      "rule": {
+        "type": "streak",
+        "days": 100
+      },
+      "hidden": false,
+      "available": true
+    },
+    {
+      "id": "cons_streak_365",
+      "name": "365-day streak",
+      "description": "365 days in a row with verified activity.",
+      "kind": "consistency",
+      "rule": {
+        "type": "streak",
+        "days": 365
+      },
+      "hidden": false,
+      "available": true
+    },
+    {
+      "id": "cons_who_12",
+      "name": "By the Book",
+      "description": "12 weeks in a row meeting 150 active minutes.",
+      "kind": "consistency",
+      "rule": {
+        "type": "who_weeks",
+        "weeks": 12
+      },
+      "hidden": false,
+      "available": true
+    },
+    {
+      "id": "cons_habit_auto",
+      "name": "Autopilot",
+      "description": "Set up your first verified habit.",
+      "kind": "consistency",
+      "rule": {
+        "type": "verified_habit"
+      },
+      "hidden": false,
+      "available": true
+    },
+    {
+      "id": "trial_first",
+      "name": "First Trial",
+      "description": "Complete any Trial.",
+      "kind": "trial",
+      "rule": {
+        "type": "trial_any"
+      },
+      "hidden": false,
+      "available": true
+    },
+    {
+      "id": "trial_pushup_pb",
+      "name": "New PB",
+      "description": "Beat your own push-up record.",
+      "kind": "trial",
+      "rule": {
+        "type": "pushup_pb"
+      },
+      "hidden": false,
+      "available": true
+    },
+    {
+      "id": "trial_cooper",
+      "name": "Touch Grass",
+      "description": "Complete the Cooper run.",
+      "kind": "trial",
+      "rule": {
+        "type": "trial",
+        "trial": "cooper"
+      },
+      "hidden": false,
+      "available": true
+    },
+    {
+      "id": "tut_prologue",
+      "name": "Prologue Complete",
+      "description": "Finish the Prologue.",
+      "kind": "tutorial",
+      "rule": {
+        "type": "prologue"
+      },
+      "hidden": false,
+      "available": true
+    },
+    {
+      "id": "tut_placed",
+      "name": "Placed",
+      "description": "Finish Training.",
+      "kind": "tutorial",
+      "rule": {
+        "type": "training_finished"
+      },
+      "hidden": false,
+      "available": true
+    },
+    {
+      "id": "hid_night_owl",
+      "name": "Night Owl Reformed",
+      "description": "14 nights in bed before 23:00 after 14 nights after 01:00.",
+      "kind": "hidden",
+      "rule": {
+        "type": "night_owl"
+      },
+      "hidden": true,
+      "available": true
+    },
+    {
+      "id": "hid_comeback",
+      "name": "Comeback Arc",
+      "description": "Win back a peak attribute after a drop of 5 or more.",
+      "kind": "hidden",
+      "rule": {
+        "type": "comeback"
+      },
+      "hidden": true,
+      "available": true
+    },
+    {
+      "id": "hid_inn",
+      "name": "Well Rested Traveller",
+      "description": "Be active during an Inn stay.",
+      "kind": "hidden",
+      "rule": {
+        "type": "inn_active"
+      },
+      "hidden": true,
+      "available": true
+    }
+  ]
+}

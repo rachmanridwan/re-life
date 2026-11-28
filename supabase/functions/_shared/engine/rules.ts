@@ -18,6 +18,30 @@ export interface MeasuredAttr {
   cap_without_wearable?: number;
 }
 
+export interface RankDef {
+  id: string;
+  name: string;
+  skill_level: number;
+  attr_min: number | null;
+  wil_min: number | null;
+}
+
+export interface ClassRules {
+  dormant_after_days: number;
+  /** How a family with several attributes (Body) becomes one number. */
+  family_value: 'max';
+  ranks: RankDef[];
+  hybrid: { family_min: number; pairs: Record<string, [string, string]> };
+  rare: { all_min: number; max_spread: number };
+}
+
+export interface AchievementRules {
+  who_weekly_minutes: number;
+  night_owl: { late_onset_min: number; early_onset_max: number; nights: number };
+  comeback_drop: number;
+  sleep_window_hours: [number, number];
+}
+
 export type TrialId = 'pushups' | 'plank' | 'cooper';
 export type Sex = 'male' | 'female';
 
@@ -155,6 +179,9 @@ export interface Rules {
   training: { rested_xp_per_chapter: number; rested_xp_complete: number; lock_in_min_minutes: number; chapters: { n: number; id: string; available: boolean; arrives?: string }[] };
   first_quests: { streak_days: number; touch_grass_minutes: number; rested_xp: number };
   trials: TrialRules;
+  classes: ClassRules;
+  achievements: AchievementRules;
+  patch_notes: { weeks_back: number; min_attr_delta: number; max_items: number };
   focus: FocusRules;
   norms: NormRules;
   cosmetics: Record<string, string>;
@@ -185,6 +212,15 @@ export function validateRules(r: Rules, skillIds: string[]): void {
   for (const [t, a] of Object.entries(r.trials.attr)) if (!['STR', 'AGI', 'VIT'].includes(a)) problems.push(`trials.attr.${t}: '${a}' is not a measured attribute`);
   for (const t of ['pushups', 'plank', 'cooper'] as const) if (!(t in r.trials.signal_kind)) problems.push(`trials.signal_kind.${t}: missing`);
   if (!(r.focus.max_report_delay_min > 0)) problems.push('focus.max_report_delay_min must be positive');
+  const ranks = r.classes.ranks;
+  if (!ranks.length) problems.push('classes.ranks: at least one rank is required');
+  ranks.forEach((k, i) => {
+    if (i > 0 && (k.skill_level <= ranks[i - 1].skill_level || (k.attr_min ?? 0) < (ranks[i - 1].attr_min ?? 0) || (k.wil_min ?? 0) < (ranks[i - 1].wil_min ?? 0))) {
+      problems.push(`classes.ranks.${k.id}: every requirement must be at least that of the rank below`);
+    }
+  });
+  if (!(r.classes.dormant_after_days >= 1)) problems.push('classes.dormant_after_days must be at least 1');
+  if (r.classes.rare.max_spread < 0) problems.push('classes.rare.max_spread must not be negative');
   if (r.quests.daily_count < 1 || r.quests.weekly_count < 1) problems.push('quests: counts must be at least 1');
   if (problems.length) throw new Error(`Invalid rules v${r.version}:\n- ${problems.join('\n- ')}`);
 }

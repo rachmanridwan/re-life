@@ -162,7 +162,73 @@
     "min_stay_days": 3
   },
   "classes": {
-    "dormant_after_days": 14
+    "dormant_after_days": 14,
+    "family_value": "max",
+    "ranks": [
+      {
+        "id": "rookie",
+        "name": "Rookie",
+        "skill_level": 10,
+        "attr_min": null,
+        "wil_min": null
+      },
+      {
+        "id": "grinder",
+        "name": "Grinder",
+        "skill_level": 30,
+        "attr_min": 40,
+        "wil_min": null
+      },
+      {
+        "id": "locked_in",
+        "name": "Locked In",
+        "skill_level": 50,
+        "attr_min": 60,
+        "wil_min": 50
+      },
+      {
+        "id": "cracked",
+        "name": "Cracked",
+        "skill_level": 75,
+        "attr_min": 75,
+        "wil_min": 70
+      },
+      {
+        "id": "goated",
+        "name": "Goated",
+        "skill_level": 90,
+        "attr_min": 85,
+        "wil_min": 80
+      },
+      {
+        "id": "legend",
+        "name": "Legend",
+        "skill_level": 99,
+        "attr_min": 90,
+        "wil_min": 85
+      }
+    ],
+    "hybrid": {
+      "family_min": 60,
+      "pairs": {
+        "coach": [
+          "body",
+          "mind"
+        ],
+        "founder": [
+          "mind",
+          "craft"
+        ],
+        "performer": [
+          "body",
+          "craft"
+        ]
+      }
+    },
+    "rare": {
+      "all_min": 50,
+      "max_spread": 10
+    }
   },
   "quests": {
     "daily_count": 3,
@@ -709,5 +775,24 @@
       }
     },
     "wearable_vo2max_max_age_days": 180
+  },
+  "achievements": {
+    "streak_active_day": "any verified steps, workout minutes or sleep night",
+    "who_weekly_minutes": 150,
+    "night_owl": {
+      "late_onset_min": 1500,
+      "early_onset_max": 1380,
+      "nights": 14
+    },
+    "comeback_drop": 5,
+    "sleep_window_hours": [
+      7,
+      9
+    ]
+  },
+  "patch_notes": {
+    "weeks_back": 8,
+    "min_attr_delta": 1.0,
+    "max_items": 6
   }
 }

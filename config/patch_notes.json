@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "_note": "Content for the weekly patch notes. Buffs and nerfs are computed from the person's own data; only `releases` and `known_issues` are written by hand.",
+  "releases": [
+    {
+      "date": "2026-11-28",
+      "items": [
+        "Trials: push-ups, plank and the 12-minute Cooper run rate your measured stats.",
+        "Focus sessions: verified time on study and craft skills."
+      ]
+    },
+    {
+      "date": "2026-11-29",
+      "items": [
+        "Classes and ranks, achievements and weekly patch notes."
+      ]
+    }
+  ],
+  "known_issues": [
+    "Resting heart rate and HRV do not rate VIT yet.",
+    "Push-up counting depends on lighting and camera angle; stand the phone upright and keep your whole body in view."
+  ]
+}
