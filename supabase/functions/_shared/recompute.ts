@@ -1,5 +1,6 @@
 // Shared by the `recompute` and `ingest` Edge Functions: rebuild one user's projection.
 import { wearableSignals } from './engine/capability.ts';
+import { derive } from './derive.ts';
 import { automate } from './engine/automation.ts';
 import type { HabitDef, QuestRow, TodoRow } from './engine/automation.ts';
 import { localDay } from './engine/holds.ts';
@@ -163,6 +164,25 @@ export async function recomputeUser(db: Db, rules: Rules, u: UserRef, now: Date,
     },
   });
   if (error) throw new Error('write_failed');
+
+  // Classes, achievements and patch notes read the finished projection. A failure here must not undo it:
+  // the daily run tries again, and only an error code is logged (never a payload).
+  try {
+    await derive(db, rules, p, {
+      userId: u.id,
+      tz: u.tz,
+      today,
+      events: engineEvents,
+      signals: input.signals,
+      innStays: inn as unknown as { start_date: string; end_date: string }[],
+      habits: habits.map((h) => ({ verified: h.verified as boolean })),
+      prologueCompleted: Boolean(state?.prologue_completed_at),
+      trainingFinished: Boolean(state?.training_finished_at),
+      skillNames: Object.fromEntries((skillRows ?? []).map((s: { id: string; name: string }) => [s.id, s.name])),
+    });
+  } catch {
+    console.error('derive_failed');
+  }
 
   if (markDaily) {
     const shifted = new Date(now.getTime() - dailyOffsetMinutes(rules) * 60_000);

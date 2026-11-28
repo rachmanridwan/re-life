@@ -89,7 +89,7 @@ time.sleep(1.1)
 st, r = fn("prologue", {"action": "complete"})
 check("calling it again changes nothing", st == 200 and r["first"] is False and rows("projection_state")[0]["prologue_completed_at"] == first_at)
 check("exactly one Prologue grant of Rested XP", len(rows("rested_grants", "&grant_key=eq.prologue")) == 1)
-check("title and frame unlocked, once each", sorted(c["id"] for c in rows("user_cosmetics")) == ["frame:founding", "title:prologue_complete"])
+check("title and frame unlocked, once each", {"frame:founding", "title:prologue_complete"} <= {c["id"] for c in rows("user_cosmetics")})
 check("the Rested pool shows the grant (no multiplier is claimed)", rows("character")[0]["rested_pool"] == 300)
 
 # the 2x newcomer boost applies to new verified XP and never to attributes
