@@ -120,32 +120,38 @@ class _CreateCharacterScreenState extends ConsumerState<CreateCharacterScreen> {
               ).copyWith(height: 1.1),
             ),
             const SizedBox(height: 22),
-            Text(
-              TutorialStrings.createNameLabel,
-              style: ReText.ui(13, weight: 600, color: ReColors.darkBody),
+            ExcludeSemantics(
+              child: Text(
+                TutorialStrings.createNameLabel,
+                style: ReText.ui(13, weight: 600, color: ReColors.darkBody),
+              ),
             ),
             const SizedBox(height: 8),
-            TextField(
-              controller: _name,
-              onChanged: (_) => setState(() => _touched = true),
-              maxLength: 40,
-              cursorColor: ReColors.darkText,
-              style: ReText.ui(16, color: ReColors.darkText),
-              decoration: InputDecoration(
-                counterText: '',
-                filled: true,
-                fillColor: ReColors.darkRaised,
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 15,
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: ReColors.darkBorder),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: ReColors.darkIcon),
+            // Spoken as the field's label; the visible label above is hidden from the screen reader.
+            Semantics(
+              label: TutorialStrings.createNameLabel,
+              child: TextField(
+                controller: _name,
+                onChanged: (_) => setState(() => _touched = true),
+                maxLength: 40,
+                cursorColor: ReColors.darkText,
+                style: ReText.ui(16, color: ReColors.darkText),
+                decoration: InputDecoration(
+                  counterText: '',
+                  filled: true,
+                  fillColor: ReColors.darkRaised,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 15,
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: const BorderSide(color: ReColors.darkBorder),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: const BorderSide(color: ReColors.darkIcon),
+                  ),
                 ),
               ),
             ),
@@ -204,10 +210,13 @@ class _CreateCharacterScreenState extends ConsumerState<CreateCharacterScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  TutorialStrings.createGoals,
-                  style: ReText.ui(13, weight: 600, color: ReColors.darkBody),
+                Expanded(
+                  child: Text(
+                    TutorialStrings.createGoals,
+                    style: ReText.ui(13, weight: 600, color: ReColors.darkBody),
+                  ),
                 ),
+                const SizedBox(width: 8),
                 Text(
                   '${_selected.length} / 3',
                   style: ReText.ui(13, color: ReColors.darkMuted),

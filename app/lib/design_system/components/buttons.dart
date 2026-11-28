@@ -72,7 +72,10 @@ class ReButton extends StatelessWidget {
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: tonal ? ReSpace.touch : 52),
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: tonal ? 16 : 22),
+              padding: EdgeInsets.symmetric(
+                horizontal: tonal ? 16 : 22,
+                vertical: 8,
+              ),
               child: Row(
                 mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -81,7 +84,14 @@ class ReButton extends StatelessWidget {
                     ReIcon(icon!, size: 16, color: fg),
                     const SizedBox(width: 6),
                   ],
-                  Text(label, style: style),
+                  // Flexible, so a long label wraps at large text sizes instead of overflowing.
+                  Flexible(
+                    child: Text(
+                      label,
+                      style: style,
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
                 ],
               ),
             ),

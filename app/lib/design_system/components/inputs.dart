@@ -42,7 +42,8 @@ class ReTextField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: ReText.ui(13, weight: 600)),
+        // The label is spoken as the field's own label (below), not as a separate line before it.
+        ExcludeSemantics(child: Text(label, style: ReText.ui(13, weight: 600))),
         const SizedBox(height: 6),
         Container(
           constraints: const BoxConstraints(minHeight: 50),
@@ -59,22 +60,26 @@ class ReTextField extends StatelessWidget {
                 const SizedBox(width: 8),
               ],
               Expanded(
-                child: TextField(
-                  controller: controller,
-                  keyboardType: keyboardType,
-                  obscureText: obscureText,
-                  onChanged: onChanged,
-                  inputFormatters: inputFormatters,
-                  textInputAction: textInputAction,
-                  autofillHints: autofillHints,
-                  cursorColor: ReColors.ink,
-                  style: ReText.ui(15),
-                  decoration: InputDecoration(
-                    isCollapsed: true,
-                    border: InputBorder.none,
-                    hintText: hint,
-                    hintStyle: ReText.ui(15, color: ReColors.subtle),
-                    contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                child: Semantics(
+                  label: label,
+                  hint: hint,
+                  child: TextField(
+                    controller: controller,
+                    keyboardType: keyboardType,
+                    obscureText: obscureText,
+                    onChanged: onChanged,
+                    inputFormatters: inputFormatters,
+                    textInputAction: textInputAction,
+                    autofillHints: autofillHints,
+                    cursorColor: ReColors.ink,
+                    style: ReText.ui(15),
+                    decoration: InputDecoration(
+                      isCollapsed: true,
+                      border: InputBorder.none,
+                      hintText: hint,
+                      hintStyle: ReText.ui(15, color: ReColors.subtle),
+                      contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                    ),
                   ),
                 ),
               ),
@@ -142,7 +147,7 @@ class ReCheckbox extends StatelessWidget {
                     : null,
               ),
               const SizedBox(width: 10),
-              Text(label, style: ReText.ui(14)),
+              Flexible(child: Text(label, style: ReText.ui(14))),
             ],
           ),
         ),

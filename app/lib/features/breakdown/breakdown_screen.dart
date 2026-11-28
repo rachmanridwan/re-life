@@ -149,8 +149,17 @@ class _Content extends StatelessWidget {
                   style: ReText.mono(16, weight: 500, color: ReColors.muted),
                 ),
               ),
-              const Spacer(),
-              if (delta != null) _DeltaChip(delta),
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: delta == null
+                      ? const SizedBox.shrink()
+                      : FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: _DeltaChip(delta),
+                        ),
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 14),

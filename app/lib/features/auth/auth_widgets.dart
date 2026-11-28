@@ -122,7 +122,7 @@ class _PasswordFieldState extends State<PasswordField> {
           borderRadius: BorderRadius.circular(ReRadius.buttonSmall),
           onTap: () => setState(() => _show = !_show),
           child: SizedBox.square(
-            dimension: 40,
+            dimension: 44,
             child: Center(
               child: ReIcon(
                 ReIconId.eye,

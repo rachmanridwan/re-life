@@ -172,8 +172,11 @@ class _QuestsScreenState extends ConsumerState<QuestsScreen> {
     child: Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(left, style: ReText.caption),
-        Text(right, style: ReText.caption),
+        Expanded(child: Text(left, style: ReText.caption)),
+        const SizedBox(width: 8),
+        Flexible(
+          child: Text(right, style: ReText.caption, textAlign: TextAlign.right),
+        ),
       ],
     ),
   );
@@ -347,7 +350,7 @@ class _Segments extends StatelessWidget {
                 onTap: () => onPick(tab),
                 behavior: HitTestBehavior.opaque,
                 child: Container(
-                  constraints: const BoxConstraints(minHeight: 40),
+                  constraints: const BoxConstraints(minHeight: 44),
                   decoration: BoxDecoration(
                     color: current == tab
                         ? ReColors.surface

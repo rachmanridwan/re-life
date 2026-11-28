@@ -464,17 +464,23 @@ class _StatusScreenState extends ConsumerState<StatusScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                c.nextXp == null
-                    ? 'Level ${c.level} · max'
-                    : 'Level ${c.level} → ${c.level + 1}',
-                style: ReText.caption,
+              Expanded(
+                child: Text(
+                  c.nextXp == null
+                      ? 'Level ${c.level} · max'
+                      : 'Level ${c.level} → ${c.level + 1}',
+                  style: ReText.caption,
+                ),
               ),
-              Text(
-                c.nextXp == null
-                    ? '${formatInt(c.totalXp)} XP'
-                    : '${formatInt(c.totalXp)} / ${formatInt(c.nextXp!)} XP',
-                style: ReText.mono(12, weight: 500, color: ReColors.muted),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  c.nextXp == null
+                      ? '${formatInt(c.totalXp)} XP'
+                      : '${formatInt(c.totalXp)} / ${formatInt(c.nextXp!)} XP',
+                  style: ReText.mono(12, weight: 500, color: ReColors.muted),
+                  textAlign: TextAlign.right,
+                ),
               ),
             ],
           ),
@@ -540,8 +546,15 @@ class _StatusScreenState extends ConsumerState<StatusScreen>
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
-              Text('Attributes', style: ReText.heading(17)),
-              Text('Current form · max 99', style: ReText.caption),
+              Expanded(child: Text('Attributes', style: ReText.heading(17))),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  'Current form · max 99',
+                  style: ReText.caption,
+                  textAlign: TextAlign.right,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 14),
@@ -732,12 +745,14 @@ class _StatusScreenState extends ConsumerState<StatusScreen>
                             color: ReColors.muted,
                           ),
                           const SizedBox(width: 8),
-                          Text(
-                            'Equip source',
-                            style: ReText.ui(
-                              13,
-                              weight: 600,
-                              color: ReColors.muted,
+                          Flexible(
+                            child: Text(
+                              'Equip source',
+                              style: ReText.ui(
+                                13,
+                                weight: 600,
+                                color: ReColors.muted,
+                              ),
                             ),
                           ),
                         ],
