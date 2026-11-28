@@ -271,6 +271,7 @@ Three kinds of task:
 - Separate module, always private, never affects attributes, level or class.
 - Features: expense/income log, categories, recurring items, budgets, savings goals, dashboard.
 - **Treasury score (0–100)** [PROPOSAL weights]: savings rate 30% · budget adherence 25% · emergency fund months (target 3–6) 20% · bills paid on time 15% · month-to-month consistency 10%.
+- Score component definitions: DECISIONS #92.
 - Label: "Verified" when ≥ 80% of the month's transactions came from auto-logging; else "Self-tracked".
 - Auto-logging (wanted [DECIDED]): see TECH_SPEC §6.
 

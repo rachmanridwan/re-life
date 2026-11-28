@@ -9,6 +9,7 @@ import '../../design_system/design_system.dart';
 import '../../l10n/tutorial_strings.dart';
 import '../prologue/prologue_widgets.dart';
 import '../quests/add_todo_sheet.dart';
+import '../treasury/treasury_repository.dart';
 import 'training_common.dart';
 
 Widget _backSquare(BuildContext context, String to) => Semantics(
@@ -185,7 +186,7 @@ class _ChapterChecklistScreenState
   String? _message;
   bool _opened = false;
 
-  List<_Step> _steps(ProjectionData d) {
+  List<_Step> _steps(ProjectionData d, {bool expenseLogged = false}) {
     final ob = d.onboarding;
     switch (widget.chapter) {
       case 4:
@@ -262,6 +263,13 @@ class _ChapterChecklistScreenState
             ReIconId.log,
             d.todos.isNotEmpty,
           ),
+          // Read from the encrypted file on this phone; nothing about it is ever sent to the server.
+          _Step(
+            TutorialStrings.checklistExpenseLog,
+            'Kept on this phone only',
+            ReIconId.treasury,
+            expenseLogged,
+          ),
         ];
     }
   }
@@ -282,7 +290,11 @@ class _ChapterChecklistScreenState
         await context.push('/focus?tag=study&minutes=$mins');
         if (mounted) await ref.read(projectionProvider.notifier).refresh();
       case 6:
-        await showAddTodo(context);
+        if (d.todos.isEmpty) {
+          await showAddTodo(context);
+        } else {
+          await context.push('/treasury/add');
+        }
       default:
         break;
     }
@@ -327,7 +339,11 @@ class _ChapterChecklistScreenState
         backgroundColor: ReColors.darkBase,
         body: Center(child: CircularProgressIndicator()),
       );
-    final steps = _steps(d);
+    // Only chapter 6 looks at Treasury, so the encrypted file is not opened for the other chapters.
+    final expenseLogged = widget.chapter == 6
+        ? ref.watch(treasuryProvider).value?.transactions.isNotEmpty ?? false
+        : false;
+    final steps = _steps(d, expenseLogged: expenseLogged);
     final doneCount = steps.where((s) => s.done).length;
     final allDone = doneCount == steps.length;
     final ob = d.onboarding;
@@ -422,6 +438,7 @@ class _ChapterChecklistScreenState
                         2 => 'Take the push-up Trial',
                         3 => 'Start a focus session',
                         4 => 'Create a habit',
+                        6 when d.todos.isNotEmpty => 'Log an expense',
                         _ => 'Add a to-do',
                       },
                       variant: ReButtonVariant.secondary,

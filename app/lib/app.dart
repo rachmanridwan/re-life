@@ -30,6 +30,9 @@ import 'features/achievements/achievements_screen.dart';
 import 'features/classes/classes_screens.dart';
 import 'features/focus/focus_screen.dart';
 import 'features/patch_notes/patch_notes_screens.dart';
+import 'features/treasury/add_transaction_screen.dart';
+import 'features/treasury/treasury_manage_screens.dart';
+import 'features/treasury/treasury_screen.dart';
 import 'features/trials/trial_run_screen.dart';
 import 'features/trials/trials_screen.dart';
 import 'features/training/chapter_screens.dart';
@@ -134,12 +137,7 @@ GoRouter buildRouter({
           routes: [
             GoRoute(
               path: '/treasury',
-              builder: (_, _) => const ComingSoonScreen(
-                title: 'Treasury',
-                icon: ReIconId.treasury,
-                body:
-                    'Your private money tracker arrives in a later milestone. It never leaves your phone.',
-              ),
+              builder: (_, _) => const TreasuryScreen(),
             ),
           ],
         ),
@@ -157,6 +155,25 @@ GoRouter buildRouter({
     ),
     GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
     GoRoute(path: '/habit/new', builder: (_, _) => const NewHabitScreen()),
+    GoRoute(
+      path: '/treasury/add',
+      builder: (_, s) => AddTransactionScreen(
+        editId: int.tryParse(s.uri.queryParameters['edit'] ?? ''),
+        initialKind: s.uri.queryParameters['kind'] == 'income'
+            ? 'income'
+            : 'expense',
+      ),
+    ),
+    GoRoute(
+      path: '/treasury/transactions',
+      builder: (_, _) => const TransactionsScreen(),
+    ),
+    GoRoute(
+      path: '/treasury/budgets',
+      builder: (_, _) => const BudgetsScreen(),
+    ),
+    GoRoute(path: '/treasury/goals', builder: (_, _) => const GoalsScreen()),
+    GoRoute(path: '/treasury/bills', builder: (_, _) => const BillsScreen()),
     GoRoute(path: '/classes', builder: (_, _) => const ClassesScreen()),
     GoRoute(
       path: '/class/:id',

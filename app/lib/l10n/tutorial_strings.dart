@@ -154,8 +154,9 @@ abstract final class TutorialStrings {
   static const checklistHabitCreate = 'Save the habit';
   static const checklistClassPick = 'Choose a target class';
   static const checklistTodoAdd = 'Add a to-do';
+  static const checklistExpenseLog = 'Log an expense';
   static const checklistLater =
-      'Log an expense and open the privacy center arrive with their features.';
+      'Opening the privacy center arrives with its feature.';
   static const checklistHabitDone =
       '"Done here. Tonight it checks itself. That one is a First Quest."';
 
