@@ -83,7 +83,8 @@ final Map<AnalyticsEvent, Map<String, PropRule>> analyticsSchema = {
   AnalyticsEvent.appOpened: {},
   AnalyticsEvent.screenViewed: {'screen': const OneOf(screenNames)},
   AnalyticsEvent.trainingChapter: {
-    'chapter': const IntBetween(1, 6),
+    // not chapter 6: clearing it needs an expense
+    'chapter': const IntBetween(1, 5),
     'action': const OneOf({'cleared', 'skipped'}),
   },
   // which Trial, never its result

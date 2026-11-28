@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:relife/core/analytics/analytics.dart';
 import 'package:relife/core/analytics/analytics_providers.dart';
+import 'package:relife/core/config/env.dart';
 import 'package:relife/core/crash/crash_reporting.dart';
 import 'package:relife/core/providers.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
@@ -167,6 +168,43 @@ void main() {
       expect(await t.db.getMeta('analytics.install_id'), isNot(first));
     });
 
+    test('the id sent with an event follows the consent', () async {
+      final t = newRepo();
+      final sink = _Sink();
+      final c = ProviderContainer(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(t.db),
+          analyticsSinkProvider.overrideWithValue(sink),
+        ],
+      );
+      addTearDown(c.dispose);
+      await c.read(analyticsConsentProvider.future);
+      // off: nothing goes
+      c.read(analyticsProvider).track(AnalyticsEvent.appOpened);
+      expect(sink.sent, isEmpty);
+
+      Future<String> idNow() async {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        c.read(analyticsProvider).track(AnalyticsEvent.appOpened);
+        return sink.sent.last.$3;
+      }
+
+      await c.read(analyticsConsentProvider.notifier).set(true);
+      c.read(analyticsProvider);
+      final first = await idNow();
+      expect(first, hasLength(32));
+      expect(first, await t.db.getMeta('analytics.install_id'));
+
+      await c.read(analyticsConsentProvider.notifier).set(false);
+      final before = sink.sent.length;
+      c.read(analyticsProvider).track(AnalyticsEvent.appOpened);
+      expect(sink.sent.length, before);
+
+      await c.read(analyticsConsentProvider.notifier).set(true);
+      c.read(analyticsProvider);
+      expect(await idNow(), isNot(first));
+    });
+
     test('install ids are random and not an account id', () {
       final a = newInstallId(Random(1));
       final b = newInstallId(Random(2));
@@ -223,26 +261,27 @@ void main() {
         SentryEvent(message: SentryMessage('weight 72.5 kg at 1234')),
       )!;
       expect(e.message!.formatted, 'weight # kg at #');
+      final m = scrubEvent(
+        SentryEvent(message: SentryMessage('failed for alice@example.com')),
+      )!;
+      expect(m.message!.formatted, 'failed for <email>');
     });
 
-    test(
-      'an error text keeps its type but loses numbers; the phone name goes',
-      () {
-        final e = scrubEvent(
-          SentryEvent(
-            exceptions: [
-              SentryException(type: 'FormatException', value: 'bad 72.5'),
-            ],
-            contexts: Contexts(
-              device: SentryDevice(name: "Alice's iPhone", model: 'iPhone15,2'),
-            ),
+    test('an error text is dropped, its type kept; the phone name goes', () {
+      final e = scrubEvent(
+        SentryEvent(
+          exceptions: [
+            SentryException(type: 'FormatException', value: 'bad 72.5'),
+          ],
+          contexts: Contexts(
+            device: SentryDevice(name: "Alice's iPhone", model: 'iPhone15,2'),
           ),
-        )!;
-        expect(e.exceptions!.single.type, 'FormatException');
-        expect(e.exceptions!.single.value, 'bad #');
-        expect(e.contexts.device!.name, isNull);
-      },
-    );
+        ),
+      )!;
+      expect(e.exceptions!.single.type, 'FormatException');
+      expect(e.exceptions!.single.value, isNull);
+      expect(e.contexts.device!.name, isNull);
+    });
 
     test('only navigation and lifecycle breadcrumbs survive, without data', () {
       final hint = Hint();
@@ -283,7 +322,22 @@ void main() {
           release: 'r',
           app: () async => ran++,
         );
-        expect(ran, 2);
+        await runWithCrashReporting(
+          dsn:
+              const AppEnv(
+                flavor: 'prod',
+                supabaseUrl: '',
+                supabaseAnonKey: '',
+                sentryDsn: '__TODO_SENTRY_DSN__',
+              ).hasSentry
+              ? '__TODO_SENTRY_DSN__'
+              : '',
+          consent: true,
+          environment: 'prod',
+          release: 'r',
+          app: () async => ran++,
+        );
+        expect(ran, 3);
         expect(Sentry.isEnabled, isFalse);
       },
     );

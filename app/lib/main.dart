@@ -15,7 +15,7 @@ Future<void> main() async {
   // Crash reports start only when there is a DSN and the person said yes in Settings.
   final consent = await container.read(analyticsConsentProvider.future);
   await runWithCrashReporting(
-    dsn: env.sentryDsn,
+    dsn: env.hasSentry ? env.sentryDsn : '',
     consent: consent,
     environment: env.flavor,
     release: 'relife@0.1.0+1',

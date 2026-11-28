@@ -10,7 +10,7 @@ What is built, what the owner must do to open the beta, and how "crash-free sess
   (`a11y_test.dart`, `a11y_prologue_test.dart`).
 - **Crash reports (Sentry).** Only if a DSN is set at build time **and** the person turned on "Help improve ReLife" in
   Settings (off by default). No user, no request, no device name, no screenshots, no HTTP bodies, breadcrumbs reduced
-  to navigation and lifecycle with no data, error texts reduced to a number-free shape. Takes effect on the next launch.
+  to navigation and lifecycle with no data, error texts dropped (the error type and stack trace stay). Takes effect on the next launch.
 - **Usage counts.** Eight events (`app/lib/core/analytics/analytics.dart`), each with a closed list of allowed
   properties. A property that is not on the list throws in tests and debug builds, and the event is dropped in release.
   No health value, money value, name, email, free text or location can be sent, and Treasury screens are reported as
