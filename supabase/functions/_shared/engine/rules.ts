@@ -47,6 +47,8 @@ export interface FocusRules {
   max_minutes: number;
   max_interruptions: number;
   max_interruption_s: number;
+  /** A session must be reported within this many minutes of ending: the server cannot see the past. */
+  max_report_delay_min: number;
   tag_skill: Record<string, string>;
   coding_overlap_guard: boolean;
 }
@@ -178,6 +180,11 @@ export function validateRules(r: Rules, skillIds: string[]): void {
   for (const [cat, list] of Object.entries(r.todo_categories)) {
     for (const id of list) if (!ids.has(id)) problems.push(`todo_categories.${cat}: unknown skill '${id}'`);
   }
+  for (const [t, id] of Object.entries(r.trials.skill)) if (!ids.has(id)) problems.push(`trials.skill.${t}: unknown skill '${id}'`);
+  for (const [tag, id] of Object.entries(r.focus.tag_skill)) if (!ids.has(id)) problems.push(`focus.tag_skill.${tag}: unknown skill '${id}'`);
+  for (const [t, a] of Object.entries(r.trials.attr)) if (!['STR', 'AGI', 'VIT'].includes(a)) problems.push(`trials.attr.${t}: '${a}' is not a measured attribute`);
+  for (const t of ['pushups', 'plank', 'cooper'] as const) if (!(t in r.trials.signal_kind)) problems.push(`trials.signal_kind.${t}: missing`);
+  if (!(r.focus.max_report_delay_min > 0)) problems.push('focus.max_report_delay_min must be positive');
   if (r.quests.daily_count < 1 || r.quests.weekly_count < 1) problems.push('quests: counts must be at least 1');
   if (problems.length) throw new Error(`Invalid rules v${r.version}:\n- ${problems.join('\n- ')}`);
 }

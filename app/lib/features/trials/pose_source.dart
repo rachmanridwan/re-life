@@ -68,7 +68,7 @@ class VisionPoseSource implements PoseSource {
       if (cams.isEmpty) {
         throw const PoseUnavailable('No camera found on this device.');
       }
-      // Propped on the floor, screen up: the front camera sees the person from the side.
+      // Stood upright on the floor, screen facing the person: the front camera sees them from the side.
       final cam = cams.firstWhere(
         (c) => c.lensDirection == CameraLensDirection.front,
         orElse: () => cams.first,

@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:relife/core/cache/measure_service.dart';
 import 'package:relife/core/cache/onboarding_service.dart';
 import 'package:relife/core/cache/projection_providers.dart';
+import 'package:relife/core/screen_awake.dart';
 import 'package:relife/core/providers.dart';
 import 'package:relife/design_system/design_system.dart';
 import 'package:relife/features/focus/focus_screen.dart';
@@ -103,6 +104,13 @@ class FakeGps implements GpsSource {
   Stream<GpsFix> fixes() => controller.stream;
 }
 
+class FakeAwake implements ScreenAwake {
+  final calls = <bool>[];
+  bool get on => calls.isNotEmpty && calls.last;
+  @override
+  Future<void> set(bool on) async => calls.add(on);
+}
+
 class FakeOnboardingSvc implements OnboardingService {
   @override
   Future<void> saveCharacter({
@@ -120,7 +128,8 @@ class FakeOnboardingSvc implements OnboardingService {
 }
 
 class Env {
-  Env(this.measure, this.pose, this.gps, this.router, this.setNow);
+  Env(this.measure, this.pose, this.gps, this.router, this.setNow, this.awake);
+  final FakeAwake awake;
   final FakeMeasure measure;
   final FakePose pose;
   final FakeGps gps;
@@ -149,6 +158,7 @@ Future<Env> boot(
   final measure = FakeMeasure();
   final pose = FakePose();
   final gps = FakeGps();
+  final awake = FakeAwake();
   final c = ProviderContainer(
     overrides: [
       currentUserIdProvider.overrideWithValue('u-sample'),
@@ -158,6 +168,7 @@ Future<Env> boot(
       onboardingServiceProvider.overrideWithValue(FakeOnboardingSvc()),
       poseSourceProvider.overrideWithValue(pose),
       gpsSourceProvider.overrideWithValue(gps),
+      screenAwakeProvider.overrideWithValue(awake),
       clockProvider.overrideWithValue(() => now),
     ],
   );
@@ -203,7 +214,7 @@ Future<Env> boot(
     ),
   );
   await settle(tester);
-  return Env(measure, pose, gps, router, (d) => now = d);
+  return Env(measure, pose, gps, router, (d) => now = d, awake);
 }
 
 Future<void> settle(WidgetTester tester, {int rounds = 6}) async {
@@ -708,6 +719,89 @@ void main() {
         expect(find.textContaining('Verified'), findsOneWidget);
       },
     );
+  });
+
+  group('the screen stays awake only while something is running', () {
+    testWidgets('push-ups: on from the countdown, off when the run ends', (
+      tester,
+    ) async {
+      final env = await boot(tester, '/trials/pushups');
+      expect(env.awake.calls, isEmpty);
+      await tester.tap(find.text('Start'));
+      await settle(tester);
+      expect(env.awake.on, isTrue);
+      for (var i = 0; i < 3; i++) {
+        await tester.pump(const Duration(seconds: 1));
+      }
+      env.setNow(_t0);
+      await settle(tester, rounds: 2);
+      feedReps(env.pose, 3);
+      await advance(tester, env, _t0.add(const Duration(seconds: 61)));
+      await settle(tester);
+      expect(env.awake.calls, [true, false]);
+    });
+
+    testWidgets('a camera that will not start never turns it on', (
+      tester,
+    ) async {
+      final env = await boot(tester, '/trials/pushups');
+      env.pose.failStart = const PoseUnavailable('no');
+      await tester.tap(find.text('Start'));
+      await settle(tester);
+      expect(env.awake.calls, isEmpty);
+    });
+
+    testWidgets('Cooper: stopping early turns it off', (tester) async {
+      final env = await boot(tester, '/trials/cooper');
+      await tester.tap(find.text('Start'));
+      await settle(tester);
+      expect(env.awake.on, isTrue);
+      for (var i = 0; i < 3; i++) {
+        await tester.pump(const Duration(seconds: 1));
+      }
+      env.setNow(_t0);
+      await settle(tester, rounds: 2);
+      await tester.tap(find.textContaining('Stop (this will not count)'));
+      await settle(tester);
+      expect(env.awake.calls, [true, false]);
+    });
+
+    testWidgets('leaving the screen mid-run (back, a deep link) turns it off', (
+      tester,
+    ) async {
+      final env = await boot(tester, '/trials/plank');
+      await tester.tap(find.text('Start'));
+      await settle(tester);
+      for (var i = 0; i < 3; i++) {
+        await tester.pump(const Duration(seconds: 1));
+      }
+      env.setNow(_t0);
+      await settle(tester, rounds: 2);
+      expect(env.awake.on, isTrue);
+      env.router.go('/');
+      await settle(tester);
+      expect(env.awake.calls, [true, false]);
+    });
+
+    testWidgets('focus: on at the start, off when it ends', (tester) async {
+      final env = await boot(tester, '/focus?tag=study&minutes=2');
+      expect(env.awake.calls, isEmpty);
+      await tester.tap(find.text('Start focus · 2 min'));
+      await tester.pump(const Duration(seconds: 1));
+      expect(env.awake.on, isTrue);
+      await advance(tester, env, _t0.add(const Duration(seconds: 121)));
+      await settle(tester);
+      expect(env.awake.calls, [true, false]);
+    });
+
+    testWidgets('focus: leaving mid-session turns it off', (tester) async {
+      final env = await boot(tester, '/focus?tag=study&minutes=10');
+      await tester.tap(find.text('Start focus · 10 min'));
+      await tester.pump(const Duration(seconds: 1));
+      env.router.go('/');
+      await settle(tester);
+      expect(env.awake.calls, [true, false]);
+    });
   });
 
   group('Training chapters 2 and 3', () {

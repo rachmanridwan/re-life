@@ -7,6 +7,7 @@ import { wearableSignals } from './capability.ts';
 import { cooperVo2max, interpolate, plankPercentile, pushupPercentile, vo2maxPercentile } from './norms.ts';
 import { project } from './project.ts';
 import type { EngineEvent, EngineInput } from './project.ts';
+import { validateRules } from './rules.ts';
 import type { Rules } from './rules.ts';
 import { checkCooperTrack, cooldownRemainingDays, evaluateFocus, evaluateTrial, haversine } from './trials.ts';
 import type { Tier } from './types.ts';
@@ -221,6 +222,7 @@ test('focus sessions that cannot be real are refused', () => {
   assert.equal(why({ started_at: '2026-11-29T08:00:00Z', ended_at: '2026-11-29T08:25:00Z' }), 'in_the_future');
   assert.equal(why({ started_at: '2026-11-28T01:00:00Z', ended_at: '2026-11-28T09:00:00Z' }), 'too_long');
   assert.equal(why({ planned_min: 0 }), 'bad_plan');
+  assert.equal(why({ started_at: '2026-11-28T01:00:00Z', ended_at: '2026-11-28T01:25:00Z' }), 'too_old', 'reported long after it ended');
   assert.equal(why({ interruptions: [{ at_s: 5000, away_s: 1 }] }), 'bad_interruptions');
   assert.equal(why({ interruptions: [{ at_s: 1, away_s: -5 }] }), 'bad_interruptions');
   assert.equal(why({ started_at: '2026-11-28T08:00:00Z', ended_at: '2026-11-28T08:00:20Z' }), 'too_short');
@@ -309,9 +311,23 @@ test('a watch VO2max becomes an AGI capability signal; a typed one does not (rul
   assert.deepEqual(wearableSignals([metric(44, 'S', '2026-01-01T00:00:00Z')], p, now, rules), [], 'too old');
   assert.deepEqual(wearableSignals([metric(400, 'S')], p, now, rules), [], 'not a plausible reading');
   assert.deepEqual(wearableSignals([metric(44, 'S', '2026-11-25T01:00:00Z', { hold_reason: 'x' })], p, now, rules), []);
-  const latest = wearableSignals([metric(40, 'S', '2026-11-20T01:00:00Z'), metric(50, 'S', '2026-11-25T01:00:00Z')], p, now, rules);
-  assert.equal(latest.length, 1);
-  assert.equal(latest[0].value, 50);
+  const both = wearableSignals([metric(50, 'S', '2026-11-25T01:00:00Z'), metric(40, 'S', '2026-11-20T01:00:00Z')], p, now, rules);
+  assert.deepEqual(both.map((x) => x.value), [40, 50], 'every reading is kept, oldest first');
+});
+
+test('every watch reading rates AGI from its own day: earlier days stay rated, and a lower reading declines', () => {
+  const now = new Date('2026-11-27T00:00:00Z');
+  const p = { birth_year: 1996, sex_for_norms: 'male' as const };
+  const readings = [metric(54, 'S', '2026-10-01T01:00:00Z'), metric(40.5, 'S', '2026-11-20T01:00:00Z')];
+  const run = [baseline, ...readings];
+  const proj = project(input(run, { signals: wearableSignals(readings, p, now, rules) }), rules);
+  const agi = proj.snapshots.filter((s) => s.attr === 'AGI');
+  const day = (list: typeof agi, d: string) => list.find((s) => s.date === d);
+  const unrated = (s: (typeof agi)[number] | undefined) => s === undefined || (s.reason as { unrated: boolean }).unrated;
+  assert.equal(unrated(day(agi, '2026-10-15')), false, 'rated since the first reading');
+  const newestOnly = project(input(run, { signals: wearableSignals([readings[1]], p, now, rules) }), rules).snapshots.filter((s) => s.attr === 'AGI');
+  assert.equal(unrated(day(newestOnly, '2026-10-15')), true, 'keeping only the newest reading would leave that day Unrated');
+  assert.ok(day(agi, '2026-11-26')!.capability! < day(agi, '2026-11-15')!.capability!, 'the lower, newer reading (40th percentile) replaces the higher one');
 });
 
 // ---------------------------------------------------------------- Touch grass
@@ -322,6 +338,16 @@ test('a verified Cooper Trial completes Touch grass; a tier-C one does not', () 
   const prog = (tier: Tier) => questProgress(q, { stats: dayStats([cooper(tier)], TZ, rules), nights: new Map(), checks: [], activeDayMinutes: 20, today: '2026-11-27' });
   assert.equal(prog('S').reachedOn, '2026-11-26');
   assert.equal(prog('C').reachedOn, null);
+});
+
+test('validateRules catches a bad Trial or focus mapping at load time', () => {
+  const skillIds = JSON.parse(readFileSync(new URL('config/skills.json', root), 'utf8')).skills.map((s: { id: string }) => s.id);
+  validateRules(rules, skillIds);
+  const bad = clone(rules);
+  bad.trials.skill.cooper = 'flying';
+  bad.focus.tag_skill.study = 'nope';
+  bad.trials.attr.plank = 'WIL' as 'STR';
+  assert.throws(() => validateRules(bad, skillIds), (e: Error) => /trials\.skill\.cooper/.test(e.message) && /focus\.tag_skill\.study/.test(e.message) && /trials\.attr\.plank/.test(e.message));
 });
 
 test('rules: retake cooldown and the Cooper formula live in config, not in code', () => {

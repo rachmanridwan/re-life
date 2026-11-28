@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/cache/measure_service.dart';
 import '../../core/cache/projection_providers.dart';
+import '../../core/screen_awake.dart';
 import '../../design_system/design_system.dart';
 import '../../l10n/measure_strings.dart';
 import '../prologue/prologue_widgets.dart';
@@ -41,6 +42,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen>
   FocusTracker? _tracker;
   Timer? _timer;
   String _clientId = newClientId();
+  late final AwakeLease _awake;
   FocusReport? _report;
   FocusSubmit? _result;
   String? _problem;
@@ -52,12 +54,14 @@ class _FocusScreenState extends ConsumerState<FocusScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _awake = AwakeLease(ref.read(screenAwakeProvider));
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
+    _awake.release();
     super.dispose();
   }
 
@@ -93,6 +97,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen>
       now: _now,
       limits: _limits,
     );
+    _awake.acquire();
     setState(() => _phase = _Phase.running);
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
@@ -108,6 +113,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen>
   Future<void> _finish() async {
     if (_phase != _Phase.running) return;
     _timer?.cancel();
+    _awake.release();
     _report = _tracker!.finish();
     await _deliver();
   }
@@ -149,6 +155,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen>
 
   void _cancel() {
     _timer?.cancel();
+    _awake.release();
     leave(context, fallback: '/quests');
   }
 

@@ -175,6 +175,8 @@ export function evaluateFocus(s: FocusSubmission, now: Date, r: Rules): FocusVer
   const end = Date.parse(s.ended_at);
   if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) return { ok: false, reason: 'bad_times' };
   if (end > now.getTime() + 60_000) return { ok: false, reason: 'in_the_future' };
+  // The server cannot see the past: a session must be reported soon after it ends, so history cannot be written later.
+  if (end < now.getTime() - f.max_report_delay_min * 60_000) return { ok: false, reason: 'too_old' };
   const wallMin = (end - start) / 60_000;
   if (wallMin > f.max_minutes) return { ok: false, reason: 'too_long' };
   if (!finite(s.planned_min) || s.planned_min < f.min_minutes || s.planned_min > f.max_minutes) return { ok: false, reason: 'bad_plan' };
